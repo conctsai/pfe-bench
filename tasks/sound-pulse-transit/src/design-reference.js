@@ -40,16 +40,16 @@ export function createDesignPolicy(state,renderer,view,readDisplay) {
   yield* set('cursorA',a/tb);yield* set('cursorB',b/tb);
  }
  function* tubeActions() {
-  note('tube-overview','单麦克风：以首波作时间自参考，闭端回波走过两倍管长',false);
-  yield* photo('tube-apparatus','开口处细探头、弹簧弹指源和刚性闭端；声波在管内传播',tubeView(state));
-  yield* photo('tube-length','读取管口测量面到内端面的原生毫米标尺和校准长度牌',lengthView(state));
+  note('tube-overview','Single microphone: Using the first wave as a time reference, the closed-end echo travels twice the length of the tube.',false);
+  yield* photo('tube-apparatus','A narrow probe at the opening, a spring-loaded source, and a rigid closed end; sound waves propagate within the tube.',tubeView(state));
+  yield* photo('tube-length','Read the millimeter scale and calibration plate for the distance from the tube-mouth measurement plane to the inner face of the closed end.',lengthView(state));
   const length=readDisplay().lengthMm;
   yield front();if(!state.on)yield camera.hit('power','press');
   yield* set('timebase',4);yield* set('gain',3);
   yield camera.hit('arm','press');
-  yield* photo('tube-armed','ARM 后等待麦克风上升沿；此时还没有声波记录',scopeView(state));
+  yield* photo('tube-armed','Arm the recorder and wait for the microphone’s rising edge. The acoustic trace begins after the trigger.',scopeView(state));
   yield front();yield camera.hit('fire','press');yield wait(.018);
-  yield* photo('tube-motion','释放的簧片按弹簧动力学运动，尚未碰到上方止挡',strikerView(state));
+  yield* photo('tube-motion','The released reed moves according to spring dynamics, having not yet touched the upper stop.',strikerView(state));
   yield wait(.12);
   if(readDisplay().clipped) {
    yield front();yield* set('gain',4);yield camera.hit('arm','press');yield camera.hit('fire','press');yield wait(.14);
@@ -58,7 +58,7 @@ export function createDesignPolicy(state,renderer,view,readDisplay) {
   if(peaks.length<2)throw Error('First arrival and first echo are not resolved');
   yield* cursors(peaks[0].timeMs,peaks[1].timeMs);
   yield* set('gain',2); // digital expansion of the held, unclipped ADC record
-  yield* photo('tube-cursors','A 对准首波峰，B 对准第一次正回声峰；读取手动游标时差',scopeView(state));
+  yield* photo('tube-cursors','Set cursor A on the first incident peak and B on the first positive echo peak. Read the time difference.',scopeView(state));
   const reading=readDisplay(),answer=Number((2*length/(reading.cursorB_ms-reading.cursorA_ms)).toFixed(2));
   summary.method='single microphone, first arrival / rigid-end echo';
   summary.readings.push({lengthMm:length,A_ms:reading.cursorA_ms,B_ms:reading.cursorB_ms,deltaMs:(reading.cursorB_ms-reading.cursorA_ms)});
@@ -67,8 +67,8 @@ export function createDesignPolicy(state,renderer,view,readDisplay) {
   yield {action:'answer',c:answer};
  }
  function* pulseActions() {
-  note('overview','沿导轨逐点采集两路电压波形；独立读取空间间距和时刻',false);
-  yield* photo('apparatus','换能器、导轨与实际反射板',railView(state));
+  note('overview','Acquire voltage waveforms at each point along the guide rail; independently measure the spatial spacing and time.',false);
+  yield* photo('apparatus','Transducer, guide rail, and actual reflecting plate',railView(state));
   yield front();if(!state.on)yield camera.hit('power','press');
   yield* turnTo('lateral',0,()=>state.lateralMm,G.lateralRate);
   yield* set('timebase',3);yield* set('gain',3);yield* set('level',1);
@@ -76,7 +76,7 @@ export function createDesignPolicy(state,renderer,view,readDisplay) {
   for(const x of [240,410,610,810]) {
    yield front();yield* turnTo('range',x,()=>state.commandedMm,G.rangeRate);
    yield* settle(Math.abs(state.positionMm-x)/G.motorSpeed+1.8);
-   yield* photo('range-'+x,'从实际位置示值读取端面间距',rangeView(state));
+   yield* photo('range-'+x,'Reading end face distance from the actual position indication',rangeView(state));
    yield front();yield camera.hit('arm','press');yield camera.hit('fire','press');yield wait(.12);
    const raw=measured(),tx=positivePeaks(raw.samples,1),rx=positivePeaks(raw.samples,2);
    // Identify a separate received packet in the actual voltage raster. Early
@@ -86,7 +86,7 @@ export function createDesignPolicy(state,renderer,view,readDisplay) {
    const maximum=Math.max(...candidates.map(q=>q.volts));
    const b=candidates.find(q=>q.volts>.8*maximum);
    yield* cursors(a.timeMs,b.timeMs);
-   yield* photo('wave-'+x,'手动游标分别位于参考包与最早分离的声学包',scopeView(state));
+   yield* photo('wave-'+x,'The manual cursors are located at the reference packet and the earliest separated acoustic packet.',scopeView(state));
    const r=readDisplay(),row={pathMm:Math.hypot(r.axialMm,r.lateralMm),A_ms:r.cursorA_ms,B_ms:r.cursorB_ms,deltaMs:r.cursorB_ms-r.cursorA_ms};
    rows.push(row);summary.readings.push(row);
   }
@@ -96,7 +96,7 @@ export function createDesignPolicy(state,renderer,view,readDisplay) {
   summary.answer={c};summary.calculated_c=c;summary.method='OLS arrival-time differences versus independently read path length, free intercept';
   summary.differentialCheck=(rows.at(-1).pathMm-rows[0].pathMm)/(rows.at(-1).deltaMs-rows[0].deltaMs);
   summary.calculation={slopeMsPerMm:slope,interceptMs:my-slope*mx,c};summary.calculationCalls=8;
-  note('result','由四个空间位置的传播延迟斜率反演速度；截距作为独立未知量',true,5);
+  note('result','Determine the speed from the slope of travel time against distance at four positions. Fit the intercept independently.',true,5);
   yield {action:'answer',c};
  }
  const iterator=state.instrument.design==='tube-echo'?tubeActions():pulseActions();

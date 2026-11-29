@@ -28,10 +28,10 @@ export function createPhasorPolicy(state,renderer,view,readDisplay) {
   note(name,caption);yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
  }
  function* actions() {
-  note('phasor-overview','双通道幅相测量：信号源、串联参考电阻和同地示波器',false);
-  yield* photo('phasor-ground','核对 A–线圈–B–参考电阻–G；两通道的屏蔽层都接 G',phasorCircuitView());
+  note('phasor-overview','Measure amplitude and phase with a source, a series reference resistor, and a two-channel oscilloscope with a common ground.',false);
+  yield* photo('phasor-ground','Check the path A–coil–B–reference resistor–G. Both channel shields connect to G.',phasorCircuitView());
   yield front();
-  yield* photo('phasor-calibration','读取通道增益、单极点带宽、时延与 1 MΩ 输入校准数据',phasorCalibrationView());
+  yield* photo('phasor-calibration','Read the channel gains, single-pole bandwidth, delay, and 1 MΩ input calibration.',phasorCalibrationView());
   yield front();
   if(!readDisplay().running)yield camera.hit('run','press');
   yield* set('frequency','frequencyHz',400,P.frequencyPitch);
@@ -41,30 +41,30 @@ export function createPhasorPolicy(state,renderer,view,readDisplay) {
   yield* set('ch2','ch2Index',4,P.switchPitch);
   if(!readDisplay().output)yield camera.hit('output','press');
   yield wait(.00035);
-  yield* photo('phasor-startup','输出接通后 0.35 ms：线圈电流和采集进度仍在真实时间中建立');
+  yield* photo('phasor-startup','At 0.35 ms after switch-on, coil current is still rising and acquisition is in progress.');
   yield front();
   yield wait(.08);
   const first=read();
-  yield* photo('phasor-wave-400','400 Hz：两条同地波形、1 V/div、500 µs/div；记录 RMS 和 CH2 滞后时间');
+  yield* photo('phasor-wave-400','At 400 Hz, record RMS amplitudes and CH2 lag from the two common-ground traces at 1 V/div and 500 µs/div.');
   yield front();
-  yield* photo('phasor-source-400','2.400 V RMS 为开路设定；50 Ω 源阻抗使 CH1 实测端电压不同',phasorSourceView());
+  yield* photo('phasor-source-400','The source is set to 2.400 V RMS open circuit. Its 50 Ω impedance changes the terminal voltage measured on CH1.',phasorSourceView());
   yield front();
   yield* set('frequency','frequencyHz',800,P.frequencyPitch);
   yield* set('timebase','timebaseIndex',2,P.switchPitch);
   yield* set('ch2','ch2Index',3,P.switchPitch);
   yield wait(.08);
   const second=read();
-  yield* photo('phasor-wave-800','800 Hz：改为 200 µs/div、CH2 500 mV/div，再测两通道幅值和时差');
+  yield* photo('phasor-wave-800','At 800 Hz, set 200 µs/div and 500 mV/div on CH2. Measure both amplitudes and the time lag again.');
   yield front();
-  yield* photo('phasor-source-800','复读第二个频率，检验相同线圈的实部与虚部能分别确定',phasorSourceView());
+  yield* photo('phasor-source-800','Confirm the second frequency and determine the real and imaginary parts of the same coil impedance separately.',phasorSourceView());
   yield front();
   yield camera.hit('run','press');
-  yield* photo('phasor-hold','停止采集保留第二组原始波形；停止并不改变电路');
+  yield* photo('phasor-hold','Stop acquisition to retain the second pair of waveforms. The circuit continues to operate.');
   const a=fromScope(first),b=fromScope(second);
   if(!(a.R>0&&a.L>0&&Math.abs(a.L-b.L)<.5&&Math.abs(a.R-b.R)<.7))
    throw Error('Independent frequency measurements are inconsistent');
   const L=(a.L+b.L)/2,R=(a.R+b.R)/2;
-  note('phasor-result','按 Zx = (Rref∥Rin2)(VA/VB−1) 校正通道响应，两次测量平均：L = '+L.toFixed(2)+' mH，R = '+R.toFixed(2)+' Ω',true,6);
+  note('phasor-result','Correct the channel response using Zx = (Rref∥Rin2)(VA/VB−1) and average the two measurements. L = '+L.toFixed(2)+' mH, R = '+R.toFixed(2)+' Ω',true,6);
   yield {action:'answer',L,R};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

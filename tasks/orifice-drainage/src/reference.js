@@ -15,7 +15,7 @@ export function createPolicy(state,renderer,view,readVisible) {
  };
  const hydraulic=()=>{
   const r=acquire('hydraulic');
-  if(r.overload||![r.headMm,r.massG,r.elapsedS].every(Number.isFinite))throw Error('需要有效的仪表读数');
+  if(r.overload||![r.headMm,r.massG,r.elapsedS].every(Number.isFinite))throw Error('Valid instrument readings');
   return {...r,rawHeadMm:r.headMm,headMm:r.headMm-headZero,calibration}; // previously observed certificate, not an off-view read
  };
  function* photo(name,caption,p=meterView(state)) {
@@ -26,15 +26,15 @@ export function createPolicy(state,renderer,view,readVisible) {
   note(name,typeof caption==='function'?caption():caption,false);
  }
  function* actions() {
-  note('overview','初态全景：源容器、孔口闸板、轨道接水器与称量计时台；尚未开始本次测量。',false);
+  note('overview','Inspect the reservoir, orifice gate, movable collector, and weighing and timing station before starting.',false);
   yield front();
   yield* photo('initial',()=>{
    const r=summary.initial=hydraulic();
-   return `初态实屏：h = ${r.headMm.toFixed(1)} mm，m = ${r.massG.toFixed(1)} g，t = ${r.elapsedS.toFixed(2)} s；闸板 ${r.gatePercent.toFixed(1)}%，车位 ${r.carriageMm.toFixed(1)} mm，补水${r.pump?'开':'关'}，时钟${r.timerRunning?'运行':'保持'}。`;
+   return `Initial conditions: h = ${r.headMm.toFixed(1)} mm, m = ${r.massG.toFixed(1)} g, t = ${r.elapsedS.toFixed(2)} s; gate plate ${r.gatePercent.toFixed(1)}%, parking space ${r.carriageMm.toFixed(1)} mm, water replenishment ${r.pump?'on':'off'}, clock ${r.timerRunning?'Running':'Hold'}.`;
   });
   const initial=summary.initial;
   yield front();
-  yield* photo('calibration','水力校准铭牌：孔口规格、容器截面积、密度、重力加速度及仪表分辨率。',calibrationView(state));
+  yield* photo('calibration','Hydraulic Calibration Plate: Orifice size, container cross-sectional area, density, gravitational acceleration, and instrument resolution.',calibrationView(state));
   calibration=acquire('calibration');
   yield front();yield camera.hit('gate','turn',-4);
   if(initial.pump)yield camera.hit('pump','press');
@@ -43,7 +43,7 @@ export function createPolicy(state,renderer,view,readVisible) {
   yield camera.hit('gate','turn',4);
   let previousHead=null;
   for(let j=0;j<18;j++){
-   yield wait(30);yield* photo('empty-level-'+j,'等待排水后的原始液位读数。');const h=hydraulic().headMm;
+   yield wait(30);yield* photo('empty-level-'+j,'Waiting for the original liquid level reading after drainage.');const h=hydraulic().headMm;
    if(previousHead!==null&&Math.abs(h-previousHead)<.051){headZero=h;summary.headZero=h;break;}
    previousHead=h;yield front();
   }
@@ -52,7 +52,7 @@ export function createPolicy(state,renderer,view,readVisible) {
   const holeMm=state.variant==='bench'?(yield* measureAperture({camera,front,acquire,photo,summary})):calibration.holeMm;
   yield wait(2);yield camera.hit('empty','press');yield wait(2);yield camera.hit('tare','press');
   // The receiver has not moved since its visible initial indication.
-  yield* photo('before-fill','补水前实屏：静态水头、去皮质量及接水车位置。');
+  yield* photo('before-fill','Before refilling, read the static head, tared mass, and position of the collecting cart.');
   const beforeFill=hydraulic();
   yield front();
   if(beforeFill.headMm<280) {
@@ -60,39 +60,39 @@ export function createPolicy(state,renderer,view,readVisible) {
    yield wait((280-beforeFill.headMm)*calibration.areaCm2*1e-7/G.pumpM3s);
    yield camera.hit('pump','press');yield wait(.5);
   }
-  yield* photo('prepare','第一段起点实屏：泵已停，闸板关闭，接水车就位；质量与时钟读数均为实际起点。');
+  yield* photo('prepare','Start of the first interval. With the pump stopped, gate closed, and collector in place, record the starting mass and time.');
   let start=hydraulic();
   const estimates=[];
   for(let trial=1;trial<=2;trial++) {
    yield front();
    if(trial>1) {
     yield camera.hit('reset','press');
-    yield* photo('second-start','第二段起点实屏：静态水头、质量与复位后的时钟。');
+    yield* photo('second-start','Static head, mass, and clock after reset.');
     start=hydraulic();yield front();
    }
    yield camera.hit('timer','press');yield camera.hit('gate','turn',4);
    if(trial===1) {
     yield wait(10);yield front();
-    yield* photo('jet','全开排水：射流从孔口进入接水容器，射流末端与容器口部均在视野内。流动时天平有冲击载荷。',jetView(state));
+    yield* photo('jet','With the drain fully open, check that the jet enters the collecting vessel. Keep the jet tip and vessel rim in view. The flowing jet exerts an impact force on the balance.',jetView(state));
     yield wait(10);
    } else yield wait(20);
    yield front();yield camera.hit('gate','turn',-4);yield camera.hit('timer','press');yield wait(2);
    let end;
    yield* photo(trial===1?'first':'second',()=>{
     end=hydraulic();
-    return `第 ${trial} 段末实屏：h = ${end.headMm.toFixed(1)} mm，m = ${end.massG.toFixed(1)} g，t = ${end.elapsedS.toFixed(2)} s；关闸后的静态读数。`;
+    return `At the end of paragraph ${trial}, the real screen shows: h = ${end.headMm.toFixed(1)} mm, m = ${end.massG.toFixed(1)} g, t = ${end.elapsedS.toFixed(2)} s; static readings after the gate is closed.`;
    });
    const massG=end.massG-start.massG,timeS=end.elapsedS-start.elapsedS,c=calibration;
    const inventoryG=(start.headMm-end.headMm)/1000*c.areaCm2*1e-4*c.rho*1000;
    const recovery=massG/inventoryG;
-   if(!(recovery>.985&&recovery<1.015))throw Error('集水与液位下降不闭合，请检查漏接或溢出');
+   if(!(recovery>.985&&recovery<1.015))throw Error('The collected volume disagrees with the measured level drop. Check for spillage or missed collection.');
    const a=Math.PI*(holeMm/2000)**2,rootMean=(Math.sqrt(start.headMm/1000)+Math.sqrt(end.headMm/1000))/2;
    const cd=massG/1000/(c.rho*a*Math.sqrt(2*c.g)*timeS*rootMean);
    estimates.push(cd);
    summary.readings.push({trial,start,end,holeMm,massG:Number(massG.toFixed(1)),timeS:Number(timeS.toFixed(2)),recovery,coefficient:cd});
   }
   const coefficient=Number(((estimates[0]+estimates[1])/2).toFixed(4));
-  note('result','终章：仪表保持第二段末的液位、静态质量和时间读数；已由测量数据提交无量纲流量系数。',true,5.5);
+  note('result','The instruments hold the final liquid level, static mass, and time from the second interval. Use the measurements to submit the dimensionless discharge coefficient.',true,5.5);
   yield {action:'answer',coefficient};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

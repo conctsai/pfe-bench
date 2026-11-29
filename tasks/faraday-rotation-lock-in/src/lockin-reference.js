@@ -19,16 +19,16 @@ export function createLockinPolicy(state,renderer,view,readDisplay) {
   return z;
  }
  function* actions() {
-  note('overview','玻璃、线圈、原始电流计与双相锁相放大器。',false,4);
-  yield* photo('calibration','记录样品与绕组的制造规格。',views.calibration());
-  yield* photo('rotor','实际检偏器、轴承与角度刻度。',views.rotor());
+  note('overview','Inspect the glass sample, coil, ammeter, and dual-phase lock-in amplifier.',false,4);
+  yield* photo('calibration','Record the specifications marked on the sample and coil.',views.calibration());
+  yield* photo('rotor','Inspect the analyzer, its bearing, and its angular scale.',views.rotor());
   yield front();if(readDisplay().power)yield camera.hit('power','press');
   yield* set('tau',.5);yield* set('phase',0);yield wait(5);
   const samples=[];
   for(const a of [0,45,90,135]) {
    yield front();yield* set('analyzer',a);yield wait(3);
    yield camera.lookAt(views.readout().target,views.readout().horizontal,views.readout().vertical,views.readout().zoom);
-   samples.push(save('zero-'+a));note('zero-'+a,'原始 DC 光功率与角度读数。',false,3);
+   samples.push(save('zero-'+a));note('zero-'+a,'Read the DC optical power and analyzer angle.',false,3);
   }
   const cal=opticalCalibration(samples);
   calc('hypot(P0-P90,P45-P135)',cal.spanUW);calc('atan2(P45-P135,P0-P90)/2',cal.betaDeg*Math.PI/180);
@@ -46,8 +46,8 @@ export function createLockinPolicy(state,renderer,view,readDisplay) {
     for(const a of [nearest(cal.betaDeg+45,.01),nearest(cal.betaDeg+135,.01)]) {
      yield front();yield* set('analyzer',a);yield wait(6);
      yield camera.lookAt(views.readout().target,views.readout().horizontal,views.readout().vertical,views.readout().zoom);
-     rows.push(save('sample-'+I+'-'+polarity+'-'+a));note('sample-'+rows.length+'-'+I,'记录 DC、X、Y 与检偏器角度。',false,3);
-     yield* photo('current-'+rows.length+'-'+I,'原始电流 RMS 与电参考相位。',views.driver());
+     rows.push(save('sample-'+I+'-'+polarity+'-'+a));note('sample-'+rows.length+'-'+I,'Record DC, X, Y, and the analyzer angle.',false,3);
+     yield* photo('current-'+rows.length+'-'+I,'Read the RMS current and the phase of the electrical reference.',views.driver());
     }
    }
    const [p0,p1,m0,m1]=rows;
@@ -65,7 +65,7 @@ export function createLockinPolicy(state,renderer,view,readDisplay) {
   summary.calculation={calibration:cal,geometricBLperA:B,estimates,verdet};
   summary.publicCallsIncludingArithmetic=state.action_index+2+summary.arithmetic.length;
   if(summary.publicCallsIncludingArithmetic>250)throw Error('Reference public-call budget exceeded');
-  note('result',`测得维尔德常数 ${verdet.toFixed(3)} rad/(T·m)。`,true,5);
+  note('result',`The measured Verdet constant is ${verdet.toFixed(3)} rad/(T·m).`,true,5);
   yield {action:'answer',verdet};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

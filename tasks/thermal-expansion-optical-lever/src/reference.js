@@ -14,11 +14,11 @@ export function createThermalPolicy(state, renderer, view, read) {
  const thermometer = () => camera.lookAt(p.thermometerFace, 0, 84, 11);
  const plate = [DIM.anchorX + 103, 85, 31.04];
  function* actions() {
-  note('overview', '测量固体试样的线膨胀系数', false);
-  note('length', '读取试样的标定长度 ' + read().L0mm + ' mm');
+  note('overview', 'Measuring the linear expansion coefficient of solid specimens', false);
+  note('length', 'Read the calibrated specimen length, ' + read().L0mm + ' mm');
   yield camera.lookAt(plate, 0, 76, 11);
   yield front();
-  note('contact', '量杆右端与弹簧测头接触，伸长时推动测头');
+  note('contact', 'The right end of the measuring rod contacts the spring probe, and when it extends, it pushes the probe.');
   yield camera.lookAt([p.referenceEndX + 2, DIM.sampleY - 1, DIM.sampleZ], 0, 12, 14);
   yield front();
   if (state.controls.power) yield camera.hit('power', 'press');
@@ -29,25 +29,25 @@ export function createThermalPolicy(state, renderer, view, read) {
   const cold = read();
   const places = state.instrument === 'mechanical' ? 2 : 3;
   result.readings.push(cold);
-  note('cold-temperature', '冷态温度 ' + cold.temperatureC.toFixed(1) + ' °C');
+  note('cold-temperature', 'Cold temperature = ' + cold.temperatureC.toFixed(1) + ' °C');
   yield thermometer();
   yield front();
-  note('cold-length', '冷态位移表读数 ' + cold.gaugeMm.toFixed(places) + ' mm');
+  note('cold-length', 'Cold displacement-gauge reading = ' + cold.gaugeMm.toFixed(places) + ' mm');
   yield gauge();
   yield front();
   yield camera.hit('target', 'turn', DIM.targetTravelTurns);
-  note('heating', '接通加热，量杆伸长推动接触式测头');
+  note('heating', 'Turn on the heating, and the extended rod pushes the contact probe.');
   yield camera.hit('power', 'press');
   for (let i = 0; i < 22; i++) yield {action: 'wait', seconds: 30};
   const hot = read();
   result.readings.push(hot);
-  note('hot-temperature', '热态温度 ' + hot.temperatureC.toFixed(1) + ' °C');
+  note('hot-temperature', 'Hot temperature = ' + hot.temperatureC.toFixed(1) + ' °C');
   yield thermometer();
   yield front();
-  note('hot-length', '热态位移表读数 ' + hot.gaugeMm.toFixed(places) + ' mm');
+  note('hot-length', 'Hot displacement-gauge reading = ' + hot.gaugeMm.toFixed(places) + ' mm');
   yield gauge();
   const alpha = 1e6 * (hot.gaugeMm - cold.gaugeMm) / (hot.L0mm * (hot.temperatureC - cold.temperatureC));
-  note('result', '用位移差除以标定长度和温差，线膨胀系数为 ' + alpha.toFixed(2) + ' × 10^-6/K', true, 5.5);
+  note('result', 'Divide the change in displacement by the calibrated length and temperature change to obtain a linear expansion coefficient of ' + alpha.toFixed(2) + ' × 10^-6/K', true, 5.5);
   yield {action: 'answer', alpha};
  }
  const iterator = actions();

@@ -23,13 +23,13 @@ export function createHayPolicy(s,renderer,view,readDisplay){
    const amplitude=Math.abs(read().signedMV);
    yield* select('range',amplitude<.9?3:amplitude<9?2:amplitude<90?1:0);
    values.push(read().signedMV);
-   note(name+'-'+label,'手动读取原生 '+label+' 电压窗口',false);
+   note(name+'-'+label,'Read the '+label+' voltage display directly.',false);
   }
   const [re,im]=values;
   return {re,im};
  }
  function* actions(){
-  note('overview','手动标准替换与多频原始电压测量',false);
+  note('overview','Substitute standards manually and measure the voltages at several frequencies.',false);
   yield* pose(hayCarriageView());yield camera.hit('collar','pick');
   yield {action:'move',right:180,down:0,lift:0,frame:'world'};
   yield {action:'release'};
@@ -45,13 +45,13 @@ export function createHayPolicy(s,renderer,view,readDisplay){
    if(i===40)throw Error('Thermometer not at reference temperature');
    yield wait(2);
   }
-  yield* photo('fixture','实物电阻与电容的标称刻度',hayFixtureView());
+  yield* photo('fixture','Read the nominal resistance and capacitance scales.',hayFixtureView());
   const observations=[];
   for(const [band,dial]of [[0,800],[0,1200],[0,2000],[1,2000]]){
    yield* pose(haySourceView());
    if(read().band!==band)yield camera.hit('band','press');
    yield* turnTo('frequency',dial,()=>read().frequencyHz,100);
-   note('source-'+band+'-'+dial,'手动设置频段与频率刻度',false);
+   note('source-'+band+'-'+dial,'Set the frequency band and dial manually.',false);
    const name=band+'-'+dial;
    const open=yield* complex(name+'-open',2);
    const short=yield* complex(name+'-short',1);
@@ -64,7 +64,7 @@ export function createHayPolicy(s,renderer,view,readDisplay){
     nominalHz:read().frequencyHz*(read().band?10:1)});
   }
   const {L,R}=recoverMeasuredWinding(observations,REFERENCES.resistanceOhm,REFERENCES.capacitanceNF);
-  note('result',`由原始标准替换电压计算：L=${L.toFixed(2)} mH，R=${R.toFixed(2)} ohm`,false);
+  note('result',`The measured substitution voltages give L = ${L.toFixed(2)} mH and R = ${R.toFixed(2)} ohm.`,false);
   yield {action:'answer',L,R};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

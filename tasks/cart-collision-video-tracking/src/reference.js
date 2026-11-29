@@ -10,7 +10,7 @@ export function createPolicy(state, renderer, view, read) {
   summary.chapters.push({name,caption,step:state.action_index+Number(after),duration});
  const move = right => ({action:'move',right,down:0,lift:0,frame:'world'});
  function* actions() {
-  note('overview','用光电门测量两滑块碰撞前后的速度',false);
+  note('overview','Measuring the velocities of two sliders before and after collision using a photoelectric gate',false);
   const a = state.carts[0];
   if (a.x !== G.launcher.seatCenterX) {
    yield camera.hit('cart-a','pick');
@@ -21,12 +21,12 @@ export function createPolicy(state, renderer, view, read) {
   while (Math.abs(state.carts[1].x-42) > .0001) {
    yield move(Math.max(-250,Math.min(250,42-state.carts[1].x)));
   }
-  note('position','将第二辆滑块放在两道光电门之间');
+  note('position','Place the second slider between the two photoelectric gates.');
   yield {action:'release'};
   if (state.launch.compressionMM < 55) yield camera.hit('spring','turn',6.2);
   yield camera.hit('reset','press');
   yield camera.hit('launch','press');
-  note('impact','接触时两滑块交换冲量，轻车回弹');
+  note('impact','During contact, the two sliders exchange impulses, resulting in a light rebound.');
   yield {action:'wait',seconds:.8};
   yield {action:'wait',seconds:1.7};
   for (let i=0;i<3;i++) {
@@ -41,10 +41,10 @@ export function createPolicy(state, renderer, view, read) {
   const uA = speed(left[0]), vA = speed(left[1]), vB = speed(right[0]);
   const e = (vB-vA)/uA;
   summary.readings.push({uA,vA,vB});
-  note('readout','读入射与回弹速度，光电门计时款用挡光片宽度除以时间');
+  note('readout','Determine the incident and rebound speeds, and calculate the time using the width of the light-blocking plate divided by the time.');
   const timer = CLOSEUPS.timer;
   yield camera.lookAt(timer.target,timer.horizontal,timer.vertical,timer.zoom);
-  note('result','分离相对速度 '+(vB-vA).toFixed(3)+' m/s，接近相对速度 '+uA.toFixed(3)+' m/s，恢复系数 '+e.toFixed(3),true,5.5);
+  note('result','Relative separation speed = '+(vB-vA).toFixed(3)+' m/s, relative approach speed = '+uA.toFixed(3)+' m/s, coefficient of restitution = '+e.toFixed(3),true,5.5);
   yield {action:'answer',e};
  }
  const iterator = actions();

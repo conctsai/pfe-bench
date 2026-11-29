@@ -11,11 +11,11 @@ export function createHalflifePolicy(s,getRenderer,getView){
  }
  function* exposure(label){
   yield {action:'front'};yield hit('reset');yield hit('run');yield wait(60);yield hit('run');
-  yield* photo(label,'计数器和独立计时器原始示值。',[320,-234.4,77],4);
+  yield* photo(label,'Original values of the counter and independent timer.',[320,-234.4,77],4);
  }
  function* actions(){
-  summary.chapters.push({name:'overview',caption:'放射源、遮板、探测器和计数计时器。',step:0,duration:4});
-  yield* photo('counter-spec','探测器恢复时间铭牌。',[105,-170,2.2],5,0,65);
+  summary.chapters.push({name:'overview',caption:'Radioactive source, shield, detector, and counting timer.',step:0,duration:4});
+  yield* photo('counter-spec','Detector recovery time label.',[105,-170,2.2],5,0,65);
   const tau=Number((s.deadTime*1e6).toFixed(1))*1e-6;
   yield {action:'front'};yield hit('voltage','turn',{turns:(600-Number(s.voltage.toFixed(1)))/100});
   yield hit('detector:height','turn',{turns:(120-s.detector.z)/5});yield hit('detector:lateral','turn',{turns:-s.detector.y/2});
@@ -32,7 +32,7 @@ export function createHalflifePolicy(s,getRenderer,getView){
   }
   const fit=fitOffsetDecay(rows,tau,150,summary.arithmetic);summary.calculation=fit;
   summary.publicCallsIncludingArithmetic=s.action_index+2+summary.arithmetic.length;
-  summary.chapters.push({name:'answer',caption:'半衰期 '+fit.T_half.toFixed(2)+' s。',step:s.action_index+1,duration:5});
+  summary.chapters.push({name:'answer',caption:'Half-life = '+fit.T_half.toFixed(2)+' s.',step:s.action_index+1,duration:5});
   yield {action:'answer',T_half:fit.T_half};
  }
  const it=actions();return {next:()=>it.next().value??null};

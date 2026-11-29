@@ -12,13 +12,13 @@ export function createPolicy(state,renderer,view) {
  }
 
  function* actions() {
-  note('overview','在角度标尺上测量双透镜望远镜的放大率',false);
+  note('overview','Measuring the magnification of a double-lens telescope on an angle scale',false);
   if(!state.power)yield camera.hit('power','press');
-  yield* photo('target','读取目标相邻刻线的角间距',objectiveView(state));
+  yield* photo('target','Reading the angular spacing of adjacent lines on the target',objectiveView(state));
   yield front();
   yield* turnTo('iris',G.apertureMax,()=>state.apertureMM,G.aperturePitch);
   yield* length(state.variant==='kepler'?170:155);
-  yield* photo('blurred','观察离焦时目标刻线的宽度',meterView(state));
+  yield* photo('blurred','Observe the width of the defocused target lines.',meterView(state));
   yield front();
   let bestLength=state.lengthMM,bestWidth=Infinity;
   const check=()=>{
@@ -38,7 +38,7 @@ export function createPolicy(state,renderer,view) {
    check();
   }
   yield* length(bestLength);
-  yield* photo('rail','在刻线清晰时读取光具座上的镜间距',railView(state));
+  yield* photo('rail','Once the lines are sharp, read the lens spacing on the optical bench.',railView(state));
   yield front();
   const visible=state.marks.filter(mark=>Math.abs(mark.angleDeg)<G.fieldHalfDeg-.4)
    .sort((a,b)=>a.angleDeg-b.angleDeg);
@@ -47,8 +47,8 @@ export function createPolicy(state,renderer,view) {
   const left=nearest(first.angleDeg,.025),right=nearest(last.angleDeg,.025);
   const M=(right-left)/(Math.abs(last.id-first.id)*G.targetStepDeg);
   summary.readings.push({left,right,count:Math.abs(last.id-first.id),length:state.lengthMM});
-  yield* photo('focused','从清晰像中读多条刻线的角位置',meterView(state));
-  note('result','用视场角间距与目标角间距求得约 '+M.toFixed(2)+' 倍',true,5.5);
+  yield* photo('focused','Determine the angular positions of multiple engraved lines in a clear image.',meterView(state));
+  note('result','The angular spacings in the field of view and on the target give a magnification of about '+M.toFixed(2)+'×.',true,5.5);
   yield {action:'answer',M};
  }
  const iterator=actions();

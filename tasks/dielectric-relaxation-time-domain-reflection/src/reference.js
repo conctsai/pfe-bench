@@ -10,7 +10,7 @@ export function createPolicy(state,renderer,view,readDisplay) {
  const read=()=>{
   const d=readDisplay();
   if(d.status!=='READY'||d.overload||![d.fKHz,d.capacitancePf,d.conductanceNS].every(Number.isFinite))
-   throw Error('参考流程需要已落座、稳定且未过载的电桥读数');
+   throw Error('Reference procedure requires the bridge reader to be seated, stable, and not overloaded.');
   return {fKHz:d.fKHz,CpPf:d.capacitancePf,GpNS:d.conductanceNS};
  };
  function* photo(name,caption,pose) {
@@ -23,22 +23,22 @@ export function createPolicy(state,renderer,view,readDisplay) {
   yield* setFrequency(f);
   yield wait(2.4);
   const d=read(); summary.readings.push(d);
-  yield* photo(name,`${caption}：${d.fKHz.toFixed(3)} kHz，Cp = ${d.CpPf.toFixed(2)} pF，Gp = ${d.GpNS.toFixed(1)} nS`,bridgeView(state));
+  yield* photo(name,`${caption}: ${d.fKHz.toFixed(3)} kHz, Cp = ${d.CpPf.toFixed(2)} pF, Gp = ${d.GpNS.toFixed(1)} nS`,bridgeView(state));
   return d;
  }
  function* actions() {
-  note('overview','介电谱：由储能与损耗的频率响应测量单一弛豫时间',false);
-  yield* photo('fixture','识别试样、上电极护环和升降丝杆；先检查接触状态',fixtureView(state));
+  note('overview','Dielectric spectrum: measuring a single relaxation time from the frequency response of energy storage and loss',false);
+  yield* photo('fixture','Identify the specimen, upper electrode guard ring, and lifting screw; first check the contact status.',fixtureView(state));
   yield front();
   if(!readDisplay().power) yield camera.hit('power','press');
   yield camera.hit('lift','turn',20);
   yield wait(2.4);
-  yield* photo('seated','顺时针落座至机械止挡；电极不能压入试样',fixtureView(state));
-  yield* photo('calibration','查看铭牌：接触态被动等效电路、几何尺寸、寄生电容、量程分度与额定激励',calibrationView(state));
-  const a=yield* measure(2,'low','第一频点，记录储能电容与并联电导');
-  yield* photo('source','核对真实频率计与小信号激励；频率旋钮每圈改变半个十倍频程',sourceView(state));
-  const b=yield* measure(4,'middle','频率加倍，等待积分读数稳定');
-  const c=yield* measure(8,'high','再次加倍；储能下降而损耗电导增加');
+  yield* photo('seated','Sit in a clockwise direction until reaching the mechanical stop; the electrode must not be pressed into the specimen.',fixtureView(state));
+  yield* photo('calibration','View the nameplate: contact state passive equivalent circuit, geometric dimensions, parasitic capacitance, range division and rated excitation.',calibrationView(state));
+  const a=yield* measure(2,'low','First frequency point: Record the energy storage capacitance and parallel conductance');
+  yield* photo('source','Verify the true frequency meter and small signal excitation; the frequency knob changes half a ten-octave step per turn.',sourceView(state));
+  const b=yield* measure(4,'middle','Frequency doubling, wait for the integration reading to stabilize.');
+  const c=yield* measure(8,'high','doubling again; energy storage decreases while loss of conductivity increases');
   // Both estimates use only the numbers printed on the bridge LCD.
   const R=(a.CpPf-b.CpPf)/(b.CpPf-c.CpPf);
   const u2=(4*R-1)/(16-4*R);
@@ -47,10 +47,10 @@ export function createPolicy(state,renderer,view,readDisplay) {
   const tauLossUs=1000*(a.CpPf-c.CpPf)/(c.GpNS-a.GpNS);
   if(!(u2>0)||!Number.isFinite(tauLossUs)||tauLossUs<=0||
    Math.abs(tauStorageUs-tauLossUs)>.03*tauLossUs)
-   throw Error('量化读数的储能与损耗交叉检查不一致');
-  summary.readings.push({calculation:'仅由屏幕读数计算',R,tauStorageUs,tauLossUs});
-  yield* photo('verification',`三点储能法得 ${tauStorageUs.toFixed(2)} µs；电容／电导差分得 ${tauLossUs.toFixed(2)} µs，恒定漏电与寄生电容已消去`,bridgeView(state));
-  note('result',`提交弛豫时间 τ ≈ ${tauLossUs.toFixed(2)} µs；没有把总损耗峰当成弛豫峰`,true,5.5);
+   throw Error('The cross-checks of energy storage and loss in quantitative readings are inconsistent.');
+  summary.readings.push({calculation:'Calculation Based on Screen Readings Only',R,tauStorageUs,tauLossUs});
+  yield* photo('verification',`The three-point stored-energy method gives ${tauStorageUs.toFixed(2)} µs. Differencing capacitance and conductance gives ${tauLossUs.toFixed(2)} µs and cancels constant leakage and parasitic capacitance.`,bridgeView(state));
+  note('result',`The relaxation time τ ≈ ${tauLossUs.toFixed(2)} µs is submitted; the total loss peak is not considered as a relaxation peak.`,true,5.5);
   yield {action:'answer',tau:tauLossUs};
  }
  const iterator=actions();

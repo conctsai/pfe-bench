@@ -49,7 +49,7 @@ export function makeRenderer(canvas,state,renderSize,readDisplay) {
  const lcd=texture(1536,Math.round(1536*sh/sw),()=>{});
  const lcdFace=panel(root,[sw,sh],[sx,sy,sz],lcd);
  if(lcdFace) lcdFace.castShadow=false;
- const statusCN={READY:'就绪',RUN:'积分中',DONE:'完成',HALT:'已停止',ABORT:'已中断'};
+ const statusText={READY:'Ready',RUN:'Counting',DONE:'Complete',HALT:'Stopped',ABORT:'Interrupted'};
  const zeros=(v,n)=>String(v).padStart(n,'0');
  function drawLCD(r) {
   if(!lcd)return;
@@ -58,8 +58,8 @@ export function makeRenderer(canvas,state,renderSize,readDisplay) {
   if(!r.power) {c.fillStyle='#394d43';c.font=`${t*.13}px sans-serif`;c.textAlign='center';c.fillText('POWER OFF',w/2,t*.54);return;}
   c.fillStyle='#18382e';c.textBaseline='middle';c.textAlign='left';
   c.font=`600 ${t*.071}px sans-serif`;
-  c.fillText(`选择 ${r.selection}   |   A ${r.sourceA?'开':'关'}   B ${r.sourceB?'开':'关'}`,w*.032,t*.082);
-  c.textAlign='right';c.fillText(`${r.mode??'—'}  ${statusCN[r.status]??r.status}`,w*.968,t*.082);
+  c.fillText(`Select ${r.selection}   |   A ${r.sourceA?'on':'off'}   B ${r.sourceB?'on':'off'}`,w*.032,t*.082);
+  c.textAlign='right';c.fillText(`${r.mode??'—'}  ${statusText[r.status]??r.status}`,w*.968,t*.082);
   c.textAlign='left';c.font=`600 ${t*.095}px sans-serif`;c.fillText('N  / counts',w*.035,t*.239);
   c.font=`600 ${t*.246}px monospace`;c.textAlign='right';
   c.fillText(r.overflow?'OVERFLOW':zeros(r.count,8),w*.965,t*.29,w*.65);
@@ -99,9 +99,9 @@ export function makeRenderer(canvas,state,renderSize,readDisplay) {
    cylinder(root,2.8,1.3,[x+20,y,face+1.5],mat);
   }
  }
- button('sourceA','A 通道',blue);button('sourceB','B 通道',amber);
- button('power','电源 POWER',m.black);button('start','开始 / 停止',green);
- button('reset','清零 RESET',m.black);
+ button('sourceA','Channel A',blue);button('sourceB','Channel B',amber);
+ button('power','Power',m.black);button('start','Start / Stop',green);
+ button('reset','Reset',m.black);
  const [gx,gy]=L.controls.gate;
  const scale=texture(512,512,c=>{
   c.clearRect(0,0,512,512);c.strokeStyle='#2b4248';c.fillStyle='#2b4248';
@@ -119,7 +119,7 @@ export function makeRenderer(canvas,state,renderSize,readDisplay) {
  ring(root,23,26,2,[gx,gy,face+4],m.metal,'z');
  const knob=h.dialKnob(root,[gx,gy,face+G.knob.centerOffset],G.knob.radius);
  stage.register('gate',knob,['turn']);
- label('GATE  积分时间',[116,8.5],[gx,gy-48,face+.3]);
+ label('Gate time',[116,8.5],[gx,gy-48,face+.3]);
  label('60 s / rev  ↻   •   1 s / div',[147,7],[gx,gy-61,face+.3]);
  label('10 … 1200 s  •  STOP',[137,6.5],[gx,gy-73,face+.3]);
 

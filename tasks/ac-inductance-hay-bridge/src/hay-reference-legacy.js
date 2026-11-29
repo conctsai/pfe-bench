@@ -40,38 +40,38 @@ export function createLegacyHayPolicy(state, renderer, view, readDisplay) {
   yield wait(2);
  }
  function* actions() {
-  note('overview','海氏电桥：串联电容标准测高品质因数线圈',false);
-  yield* photo('circuit','核对 A–B 未知线圈、C–E–D 串联标准及两个比率臂',hayBridgeView());
+  note('overview','Measure a high-Q coil with a Hay bridge and a series capacitor standard.',false);
+  yield* photo('circuit','Check the unknown coil between A and B, the series standard along C–E–D, and the two ratio arms.',hayBridgeView());
   yield front();
   if(!readDisplay().power)yield camera.hit('power','press');
   yield* turnTo('frequency',1000,()=>readDisplay().frequencyHz,H.frequencyPitch);
   yield* turnTo('rs',80,()=>readDisplay().rsOhm,H.rsPitch);
   yield* turnTo('cap',.1400,()=>readDisplay().capUF,H.capPitch);
   yield wait(2);
-  yield* photo('oscillator','读取交流源频率和额定有效值',haySourceView());
+  yield* photo('oscillator','Read the AC source frequency and rated RMS voltage.',haySourceView());
   yield front();
   const before=read();
-  yield* photo('unbalanced','记录失衡时 B−C 的同相 X、正交 Y 电压');
+  yield* photo('unbalanced','Record the in-phase (X) and quadrature (Y) components of the B−C imbalance voltage.');
   yield front();
   yield* tune(before);
   read();
-  yield* photo('first-null','在 1 kHz 调节串联 Rs 和 Cs，使两个分量接近零');
+  yield* photo('first-null','At 1 kHz, adjust the series Rs and Cs until both components approach zero.');
   yield front();
   yield* turnTo('frequency',1500,()=>readDisplay().frequencyHz,H.frequencyPitch);
   yield wait(2);
   const shifted=read();
-  yield* photo('frequency-shift','只改变频率：原标准值不再平衡，不能套用并联标准公式');
+  yield* photo('frequency-shift','Change only the frequency. The original settings lose balance, as expected for a series standard.');
   yield front();
-  yield* photo('frequency','复读当前工作频率',haySourceView());
+  yield* photo('frequency','Read the operating frequency again.',haySourceView());
   yield front();
   yield* tune(shifted);
   const balanced=read();
   if(Math.hypot(balanced.xMV,balanced.yMV)>.5) throw Error('Hay reference did not reach the readable null');
-  yield* photo('null','重新平衡并确认 X、Y 均接近零');
+  yield* photo('null','Rebalance the bridge and verify that both X and Y approach zero.');
   yield front();
-  yield* photo('standards','读取平衡时的串联电阻 Rs 和电容 Cs',hayStandardsView());
+  yield* photo('standards','Read the series resistance Rs and capacitance Cs at balance.',hayStandardsView());
   const {L,R}=fromBalance(balanced);
-  note('result','用实际频率和有限损耗公式计算：L = '+L.toFixed(2)+' mH，R = '+R.toFixed(2)+' Ω',true,5.5);
+  note('result','Using the measured frequency and finite-loss formula gives L = '+L.toFixed(2)+' mH, R = '+R.toFixed(2)+' Ω',true,5.5);
   yield {action:'answer',L,R};
  }
  const iterator=actions();

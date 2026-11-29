@@ -55,16 +55,16 @@ export function createPolicy(state, renderer, view, readDisplay) {
   const result = {sample: g.sample, center, points}; summary.readings.push(result); return result;
  }
  function* actions() {
-  note('仪器总览', '用硅标样校准角度零位，再由多个粉末衍射峰测量立方晶格常数。', false);
-  yield* photo('测角机构', '固定铜靶光源、双毛细管换样器与绕样品转动的计数探测器；防护罩为教学剖视。', ringView(state));
-  yield* photo('参考常数', '读取铭牌上的波长、硅标样峰位及面心立方晶体的指标序列。', constantsView(state));
+  note('Instrument Overview', 'Using a silicon standard sample to calibrate the angle zero position, and then measuring the cubic lattice constant from multiple powder diffraction peaks.', false);
+  yield* photo('Angle measuring mechanism', 'A fixed copper target light source, a dual capillary sample changer, and a counting detector that rotates around the sample; the protective cover is for teaching purposes only.', ringView(state));
+  yield* photo('reference constant', 'Reading the wavelength on the nameplate, the peak position of the silicon standard sample, and the index sequence of the face-centered cubic crystal.', constantsView(state));
   yield front();
   if (!read().power) yield camera.hit('power', 'press');
   if (read().sample !== 'Si') yield camera.hit('sample', 'press');
   yield* set('zero', 0); yield* set('dwell', 1);
   yield* set('start', 27); yield* set('end', 58); yield wait(2);
   yield camera.hit('run', 'press'); yield* finishScan();
-  yield* photo('硅标样', '扫描 27°—58°，曲线来自每隔 0.04°、每点 0.25 s 的实际计数。');
+  yield* photo('silicon standard sample', 'Scanning at angles of 27° to 58°, the curves are derived from actual counts at intervals of 0.04° and at a rate of 0.25 s per point.');
   yield front();
   const silicon = peaksOnScreen();
   if (silicon.length !== 3) throw Error('Expected three visible silicon peaks');
@@ -77,11 +77,11 @@ export function createPolicy(state, renderer, view, readDisplay) {
   if (trim < G.zeroMin || trim > G.zeroMax) throw Error('Measured zero correction exceeds travel');
   yield* set('zero', trim);
   summary.readings.push({calibrationPeaks: known, observedOffsets: errors, zeroTrim: trim});
-  yield* photo('零位标定', `三个硅峰的平均示值偏差为 ${error.toFixed(3)}°；零位修正设为 ${trim.toFixed(2)}°。存储曲线保留采集时零位。`, controlsView(state));
+  yield* photo('Zero calibration', `The average deviation of the three silicon peaks is ${error.toFixed(3)}°; the zero-point correction is set to ${trim.toFixed(2)}°. The stored curve retains the zero-point state at the time of acquisition.`, controlsView(state));
   yield front(); yield camera.hit('sample', 'press');
   yield* set('start', 34); yield* set('end', 92);
   yield camera.hit('run', 'press'); yield* finishScan();
-  yield* photo('未知样品', '切换到未知面心立方粉末，扫描 34°—92°。按 sin²θ 比值核对五个峰的指标次序。');
+  yield* photo('unknown sample', 'Switch to the unknown face-centered cubic powder, scan at 34°—92°. Verify the order of the five peaks according to the sin²θ ratio.');
   yield front(); const observed = peaksOnScreen();
   if (observed.length !== 5) throw Error('Expected five resolved FCC reflections');
   const N = [3, 4, 8, 11, 12], names = ['111', '200', '220', '311', '222'], estimates = [];
@@ -89,7 +89,7 @@ export function createPolicy(state, renderer, view, readDisplay) {
    const p = yield* centerPeak(observed[i]);
    const lattice = .15406 * Math.sqrt(N[i]) / (2 * Math.sin(p.center * Math.PI / 360));
    estimates.push(lattice);
-   yield* photo(names[i] + ' 衍射峰', `游标读取峰顶邻域九个计数点，扣除图上本底后重心得 2θ≈${p.center.toFixed(3)}°；对应 a≈${lattice.toFixed(5)} nm。`);
+   yield* photo(names[i] + ' diffraction peak', `The cursor read nine counting points in the vicinity of the peak. After deducting the background on the graph, the measured 2θ was approximately ${p.center.toFixed(3)}°; corresponding to a of approximately ${lattice.toFixed(5)} nm.`);
    yield front();
   }
   if (Math.max(...estimates) - Math.min(...estimates) > .0012) throw Error('Measured cubic reflections are inconsistent');
@@ -99,7 +99,7 @@ export function createPolicy(state, renderer, view, readDisplay) {
   yield front();
   const finalView = screenView(state);
   yield camera.lookAt(finalView.target, finalView.horizontal, finalView.vertical, finalView.zoom);
-  note('晶格计算', `按 a=λ√N/(2sinθ) 分别计算并提交均值：${lattice.toFixed(5)} nm。角度量化及计数涨落限制最后几位。`, true, 5.5);
+  note('Lattice calculation', `Compute a = λ√N/(2sinθ) for each peak and submit the mean of ${lattice.toFixed(5)} nm. Angle quantization and counting noise limit the last digits.`, true, 5.5);
   yield {action: 'answer', lattice: Number(lattice.toFixed(6))};
  }
  const iterator = actions(); return {next: () => iterator.next().value ?? null};

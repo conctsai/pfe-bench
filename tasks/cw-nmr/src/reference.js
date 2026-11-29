@@ -47,7 +47,7 @@ export function createPolicy(state, renderer, view, readDisplay) {
   }
   yield* frequency(largest.f);
   if (chapter === 'resonance-a') {
-   note('sweep', '扫频后的明显响应：同时观察 Hall 场、检测信号和射频频率读数');
+   note('sweep', 'After the frequency sweep, inspect the Hall field, detector signal, and RF frequency together at the resonance response.');
    yield photo(meterView());
    yield front();
   }
@@ -64,7 +64,7 @@ export function createPolicy(state, renderer, view, readDisplay) {
    if (rows[min].signal > -1) throw Error('Both dispersion extrema were not resolved');
    if (chapter === 'resonance-a') {
     yield* frequency(rows[min].f);
-    note('negative', '色散检测器的负信号一侧，以及同时显示的 Hall 场与射频频率');
+    note('negative', 'Inspect the negative side of the dispersion signal together with the Hall field and RF frequency.');
     yield photo(meterView());
     yield front();
    }
@@ -75,18 +75,18 @@ export function createPolicy(state, renderer, view, readDisplay) {
   yield* frequency(nearest(f0, .001));
   const pair = {kind: 'resonance', B, f0: read().frequencyMHz};
   summary.readings.push(pair);
-  note(chapter, (read().variant === 'dispersion' ? '色散信号中心' : '吸收信号峰位') +
-   '：Hall 场 ' + B.toFixed(4) + ' T，射频 ' + pair.f0.toFixed(3) + ' MHz');
+  note(chapter, (read().variant === 'dispersion' ? 'Dispersion Center of the Signal' : 'absorption peak position') +
+   '. Hall field = ' + B.toFixed(4) + ' T, RF frequency = ' + pair.f0.toFixed(3) + ' MHz');
   yield photo(meterView());
   return pair;
  }
  function* actions() {
-  note('overview', '连续波共振装置：电磁铁、检测器与射频振荡器的初始状态', false);
+  note('overview', 'Continuous Wave Resonance Device: Initial States of Electromagnets, Detectors, and Radio Frequency Oscillators', false);
   if (!read().power) yield camera.hit('power', 'press');
-  note('magnet', '磁极间隙中的射频线圈、样品架与偏离样品的 Hall 探头');
+  note('magnet', 'RF coils in the magnetic pole gap, sample holders, and Hall probes with samples that are offset');
   yield photo(magnetView());
   yield front();
-  note('radio', '射频振荡器的频率显示与校准调谐旋钮');
+  note('radio', 'Frequency display and calibration of the radio frequency oscillator with the tuning knob');
   yield photo(radioView());
   const a = yield* resonance(.33, 'resonance-a');
   const b = yield* resonance(.43, 'resonance-b');
@@ -97,7 +97,7 @@ export function createPolicy(state, renderer, view, readDisplay) {
    wrong: {gamma: gamma * 1.1, expectedSuccess: false},
    nearWrong: {gamma: gamma * 1.025, expectedSuccess: false},
   };
-  note('result', '最终的 Hall 场、检测信号和射频读数；已提交以 MHz/T 表示的测量结果', true, 5.5);
+  note('result', 'Final Hall field, detection signal, and radio frequency readings; measurement results submitted in MHz/T', true, 5.5);
   yield {action: 'answer', gamma};
  }
  const iterator = actions();
@@ -148,7 +148,7 @@ function createHistoryPolicy(state,renderer,view,readDisplay) {
    const y=(yield* voltage())-zero;
    angles.push({f:read().frequencyMHz,value:Math.atan2(y,x)*180/Math.PI});
   }
-  note('electrical-reference','ZERO 与 CAL 原始电压、回路电流、手动相位刻度');
+  note('electrical-reference','ZERO and CAL original voltage, loop current, manual phase scale');
   yield photo(meterView());
   yield* input('SAMPLE');
  }
@@ -166,7 +166,7 @@ function createHistoryPolicy(state,renderer,view,readDisplay) {
   yield camera.hit('carriage','pick');
   yield {action:'move',right:0,down:0,lift:mm-read().stageMM,frame:'world'};
   yield {action:'release'};
-  note(label,'滑台毫米刻度与移动参考样品标记');
+  note(label,'Millimeter scale of the slide platform and marking of the moving reference sample');
   yield photo(carriageView());
   yield front(); yield photo(meterView());
  }
@@ -260,7 +260,7 @@ function createHistoryPolicy(state,renderer,view,readDisplay) {
   }
   const result={frequencies,f:Math.sqrt(transitionInvariant(frequencies)),I:read().dcCurrentA,B:read().fieldT};
   summary.readings.push({kind:'resonance',label,stage:read().stageMM,...result});
-  note(label,'检测电压、手动相位、回路电流和当前 Hall 指示');
+  note(label,'Testing voltage, manual phase, loop current, and current Hall indication');
   return result;
  }
  let currentPitch=null;
@@ -287,7 +287,7 @@ function createHistoryPolicy(state,renderer,view,readDisplay) {
   return pairs;
  }
  function* run() {
-  note('overview','含参考样品的连续波装置初态',false);yield front();
+  note('overview','Initial State of a Continuous Wave Device with Reference Sample',false);yield front();
   if(!read().power)yield camera.hit('power','press');
   yield* calibrate();
   yield* position(0,'unknown-position');
@@ -300,7 +300,7 @@ function createHistoryPolicy(state,renderer,view,readDisplay) {
   summary.singleLineCurvature={gamma:read().standardGamma*Math.sqrt(
    squaredFrequencyCurvature(x.map(r=>({...r,f:r.frequencies[0]})))/squaredFrequencyCurvature(refs))};
   summary.controls={positive:{gamma,expectedSuccess:true},wrong:{gamma:gamma*1.1,expectedSuccess:false}};
-  note('result','最终参考样品读数与测量提交',true,5.5);yield {action:'answer',gamma};
+  note('result','Final Reference Sample Readings and Measurement Submissions',true,5.5);yield {action:'answer',gamma};
  }
  const it=run();return compactReference(it,view,REFERENCE_FRONT);
 }

@@ -19,17 +19,17 @@ export function createPolicy(state, renderer, view, readDisplay) {
     // State operates the screw/switch/camera only; it is NOT metrological data.
     yield* turnTo('position',position,()=>state.position,G.pitch);
     yield* photo(check?'check-position':'position',
-      `红色指标对准 ${position} mm；零端接地，全长 200 mm`,railView(),2.8);
+      `The red indicator is aligned to ${position} mm; the zero terminal is grounded, and the total length is 200 mm.`,railView(),2.8);
     yield front();
-    yield* photo(check?'check-open':'open','LOAD OUT：记录空载 W / 0 V 电压',meterView(state));
+    yield* photo(check?'check-open':'open','LOAD OUT: Recording no-load W / 0 V voltage',meterView(state));
     const open=voltage();
     yield front();
     yield camera.hit('load','press');
     if (!check) {
-      yield* photo('switch','拨至 IN：标准电阻接在外部 W 与 0 V 之间，位置不变',loadView(state));
+      yield* photo('switch','Plug in: Standard resistor connected between external W and 0 V, position unchanged',loadView(state));
       yield front();
     }
-    yield* photo(check?'check-loaded':'loaded','LOAD IN：读取同一位置的有载 W / 0 V 电压',meterView(state));
+    yield* photo(check?'check-loaded':'loaded','LOAD IN: Reading a loaded W/0 V voltage at the same position',meterView(state));
     const loaded=voltage();
     if (!(loaded<open)) throw Error('The load did not lower the voltage');
     // Only engraved source/load ratings and quantized native readings enter here.
@@ -43,14 +43,14 @@ export function createPolicy(state, renderer, view, readDisplay) {
     return reading;
   }
   function* measure() {
-    note('overview','测量两固定端之间的整段电阻；W 是触靴之后的外部输出端',false);
+    note('overview','Measuring the entire resistance between two fixed ends; W is the external output terminal after the contact shoe.',false);
     yield front();
     if (state.loaded) yield camera.hit('load','press');
-    yield* photo('source','读取稳压源的原生电压显示',sourceView(state),2.8);
+    yield* photo('source','Read the voltage on the regulated power supply.',sourceView(state),2.8);
     yield front();
-    yield* photo('standard','读取标准负载的阻值标记；观察 OUT / IN 开关',loadView(state),2.8);
+    yield* photo('standard','Reading the resistance value mark of the standard load; observing the OUT/IN switch',loadView(state),2.8);
     yield front();
-    yield* photo('contact','深色触靴接触电阻丝；上方弹片及接柱的绿色引线为 W 输出',contactView(state),3.4);
+    yield* photo('contact','The dark contact boots touch the resistance wire; the green leads of the upper spring piece and the connecting post are for W output.',contactView(state),3.4);
     const first=yield* pair(100);
     const second=yield* pair(180,true);
     // Stable contact resistance is the common intercept, NOT part of the target.
@@ -59,9 +59,9 @@ export function createPolicy(state, renderer, view, readDisplay) {
       (first.coefficient-second.coefficient);
     summary.inference='Y=RL(U0/U−1), q=f(1−f), f=U0/Us. Y=R q+constant contact term; slope gives R.';
     summary.estimate_ohm=resistance;
-    note('result',`表上仍是末点有载电压 ${second.loaded_V.toFixed(3)} V，并非电阻示值。`+
-      `用两组原生读数求 Y=RL(U₀/U−1)、q=f(1−f)，斜率 ΔY/Δq 消去稳定接触项；`+
-      `提交整段电阻 ${resistance.toFixed(1)} Ω。`,true,6);
+    note('result',`The load voltage of the terminal on the table is still ${second.loaded_V.toFixed(3)} V, which is not the resistance value.`+
+      `Using two sets of raw readings to eliminate the stabilizing contact term in the equations Y=RL(U₀/U−1) and q=f(1−f), by calculating the slopes ΔY/Δq.`+
+      `Submit the entire resistance of ${resistance.toFixed(1)} Ω.`,true,6);
     yield {action:'answer',resistance};
   }
   const iterator=measure();

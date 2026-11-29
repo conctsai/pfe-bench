@@ -36,25 +36,25 @@ export function createBraggPolicy(state,renderer,view,readDisplay){
   const q=vertex(local.slice(best-1,best+2),key),fine=[];
   for(const dq of [-.004,0,.004]){yield* angle(q+dq);fine.push(observe(name+'-bracket'));}
   yield* angle(vertex(fine,key));const peak=observe(name+'-maximum');
-  yield* photo(name,`固定 f = ${peak.frequencyMHz.toFixed(2)} MHz；细调转台，在通道 ${key==='rightMw'?'3':'1'} 功率最大处读 θ = ${peak.encoderDeg.toFixed(4)}°，P = ${peak[key].toFixed(4)} mW。`,braggViews.meter());
+  yield* photo(name,`At f = ${peak.frequencyMHz.toFixed(2)} MHz, fine-tune the stage to maximize channel ${key==='rightMw'?'3':'1'} power. Read θ = ${peak.encoderDeg.toFixed(4)}° and P = ${peak[key].toFixed(4)} mW.`,braggViews.meter());
   return peak;
  }
  function* actions(){
-  note('bragg-overview','测量晶体中的声速。',false,3);
-  yield* photo('bragg-calibration','读取光源上的 632.8 nm 波长标示。',{target:[600,-278,170],zoom:5,vertical:70,horizontal:0});
+  note('bragg-overview','Measure the speed of sound in the crystal.',false,3);
+  yield* photo('bragg-calibration','Read the 632.8 nm wavelength marked on the source.',{target:[600,-278,170],zoom:5,vertical:70,horizontal:0});
   yield front();
   if(read().rf){yield camera.hit('rf','press');yield wait(1.8);}
   if(read().laser)yield camera.hit('laser','press');
   yield* frequency(90);yield* power(.64);yield* angle(0);
   yield camera.hit('laser','press');
   yield wait(1.8);const zero=observe('rf-off-baseline');
-  yield* photo('bragg-baseline',`关闭射频时的光功率：通道 2 = ${zero.zeroMw.toFixed(4)} mW。`,braggViews.meter());
+  yield* photo('bragg-baseline',`With RF off, the optical power on channel 2 is ${zero.zeroMw.toFixed(4)} mW.`,braggViews.meter());
   yield front();const dark=[];for(const a of [-.8,.8]){yield* angle(a);dark.push(observe('rf-off-angular-background'));}baseline=dark;summary.opticalBackground=dark;yield* angle(0);yield camera.hit('rf','press');yield wait(1.8);observe('unmatched');
-  yield* photo('bragg-drive','设定射频为 90.00 MHz、0.64 W。',braggViews.source());
+  yield* photo('bragg-drive','Set RF to 90.00 MHz and 0.64 W.',braggViews.source());
   yield front();const coarse=[];
   for(let i=0;i<=32;i++){
    yield* angle(-.8+i*.05);const d=observe('coarse-scan');coarse.push(d);
-   if(i===0){yield* photo('bragg-scan','逐点扫描角度，等待后记录三个通道的光功率。',braggViews.meter());yield front();}
+   if(i===0){yield* photo('bragg-scan','Scan the angle point by point. After settling, record optical power on all three channels.',braggViews.meter());yield front();}
   }
   const maximum=key=>coarse.reduce((a,b)=>b[key]>a[key]?b:a);
   const negative=yield* refine(maximum('rightMw'),'rightMw','bragg-negative-peak');
@@ -64,7 +64,7 @@ export function createBraggPolicy(state,renderer,view,readDisplay){
   // removed refractive-index inscription is required to determine the speed.
   const period=positive.wavelengthNm*1e-9/(2*Math.sin(air));
   const speed=positive.frequencyMHz*1e6*period;
-  note('bragg-result',`两侧峰差的一半 α = ${airDeg.toFixed(4)}°，消除安装零偏。结合布拉格条件与折射关系，Λ = λ₀/(2 sin α) ≈ ${(period*1e6).toFixed(2)} μm；v = fΛ = ${speed.toFixed(0)} m/s。`,true,5);
+  note('bragg-result',`Half the separation of the two peaks, α = ${airDeg.toFixed(4)}°, cancels the mounting offset. The Bragg and refraction relations give Λ = λ₀/(2 sin α) ≈ ${(period*1e6).toFixed(2)} μm and v = fΛ = ${speed.toFixed(0)} m/s.`,true,5);
   yield {action:'answer',speed};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

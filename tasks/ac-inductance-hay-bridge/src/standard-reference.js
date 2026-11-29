@@ -21,21 +21,21 @@ export function createStandardPolicy(state,renderer,view,readDisplay) {
   note(name,caption);yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
  }
  function* actions() {
-  note('standard-overview','标准电感比较桥：未知线圈、带自身损耗的电感标准、串联电阻箱和不等比率臂',false);
-  yield* photo('standard-topology','核对 A–B 未知线圈；A–E 标准电感，E–C 电阻箱；B–D 为 1000 Ω，C–D 为 100 Ω',standardBridgeView());
+  note('standard-overview','Compare the unknown coil with a lossy inductance standard, a series resistance box, and unequal ratio arms.',false);
+  yield* photo('standard-topology','Check the coil on A–B, the inductance standard on A–E, the resistance box on E–C, and the 1000 Ω and 100 Ω arms on B–D and C–D.',standardBridgeView());
   yield front();
-  yield* photo('standard-ratio-arms','读取 P：B–D 为 1000.00 Ω，Q：C–D 为 100.00 Ω；臂的标号和方向不能颠倒',standardRatioView());
+  yield* photo('standard-ratio-arms','Read P = 1000.00 Ω on B–D and Q = 100.00 Ω on C–D. Keep the ratio arms in this order.',standardRatioView());
   yield front();
-  yield* photo('standard-calibration','读取标准自身串联电阻 rs = 3.600 Ω；Ls 窗口和非均匀刻度均为已校准的 mH',standardCalibrationView());
+  yield* photo('standard-calibration','The standard has a series resistance rs = 3.600 Ω. The Ls display and the nonlinear scale are calibrated in mH.',standardCalibrationView());
   yield front();
   yield* set('frequency','frequencyHz',600,S.frequencyPitch);
   yield* rotor(90);yield* box(14);
   if(!readDisplay().power)yield camera.hit('power','press');
   yield wait(.04);
-  yield* photo('standard-startup','输出接通后 0.04 s：两个电感电流和同步检波积分器按物理时间建立，不应立即读平衡');
+  yield* photo('standard-startup','At 0.04 s after switch-on, the inductor currents and synchronous detector are still settling. Wait before reading the balance.');
   yield front();yield wait(2);
   let base=read('initial-unbalance');
-  yield* photo('standard-unbalanced','600 Hz 下记录两个非零分量；只消去 X 或只消去 Y 都不足以平衡复阻抗');
+  yield* photo('standard-unbalanced','Record both imbalance components at 600 Hz. Balancing a complex impedance requires nulling X and Y together.');
   yield front();
   // Measured 2x2 sensitivity: perturb each physical control independently, then
   // use the two observed phase directions for a small manual Newton correction.
@@ -45,12 +45,12 @@ export function createStandardPolicy(state,renderer,view,readDisplay) {
    yield* rotor(base.rotorDeg+da);yield wait(2);
    const a=read('rotor-probe-'+(iteration+1));
    if(iteration===0) {
-    yield* photo('standard-rotor-response','只转动标准电感转子，记录 X、Y 的变化方向；齿轮每圈使转子转 18°');yield front();
+    yield* photo('standard-rotor-response','Turn only the inductance rotor and record how X and Y change. One gear turn rotates the rotor by 18°.');yield front();
    }
    yield* rotor(base.rotorDeg);yield* box(base.boxOhm+db);yield wait(2);
    const b=read('resistance-probe-'+(iteration+1));
    if(iteration===0) {
-    yield* photo('standard-resistance-response','恢复电感后只增加电阻箱；第二个独立的相位响应决定损耗平衡');yield front();
+    yield* photo('standard-resistance-response','Restore the inductance and increase only the resistance box setting. The second phase response determines the loss balance.');yield front();
    }
    const ax=(a.xMV-base.xMV)/(a.rotorDeg-base.rotorDeg),ay=(a.yMV-base.yMV)/(a.rotorDeg-base.rotorDeg);
    const bx=(b.xMV-base.xMV)/(b.boxOhm-base.boxOhm),by=(b.yMV-base.yMV)/(b.boxOhm-base.boxOhm);
@@ -63,22 +63,22 @@ export function createStandardPolicy(state,renderer,view,readDisplay) {
    yield* box(bound(base.boxOhm+bound(deltaB,-15,15),S.boxMin,S.boxMax));
    yield wait(2);base=read('corrected-'+(iteration+1));
    if(iteration===0) {
-    yield* photo('standard-first-correction','按两次实测响应联合修正两个旋钮；等待后继续微调，而不是把一次零读数当成两个条件');yield front();
+    yield* photo('standard-first-correction','Use both measured responses to adjust the two controls. Let the readings settle before fine adjustment.');yield front();
    }
   }
   if(norm(base)>.08)throw Error('Comparison reference did not reach the readable complex null');
-  yield* photo('standard-null-600','600 Hz：X、Y 同时接近零，标准臂和未知臂的复阻抗比例已平衡');yield front();
-  yield* photo('standard-dial-final','读取平衡时的 Ls（mH），同时核对转子角度与非均匀标度',standardDialView());yield front();
-  yield* photo('standard-box-final','读取平衡时电阻箱 Rb（Ω）；还须计入标准电感自身的 rs',standardBoxView());yield front();
+  yield* photo('standard-null-600','At 600 Hz, X and Y both approach zero when the complex impedances of the standard and unknown arms balance.');yield front();
+  yield* photo('standard-dial-final','Read Ls in mH at balance and check the rotor angle against the nonlinear scale.',standardDialView());yield front();
+  yield* photo('standard-box-final','Read the balanced resistance Rb in ohms and include the inductance standard’s own resistance rs.',standardBoxView());yield front();
   yield* set('frequency','frequencyHz',900,S.frequencyPitch);yield wait(2);
   const check=read('frequency-check');
   if(norm(check)>.15)throw Error('Two-frequency comparison null is inconsistent');
-  yield* photo('standard-null-900','只改为 900 Hz，原标准值仍接近平衡；两个串联 R–L 臂的比例与频率无关');yield front();
-  yield* photo('standard-frequency-final','复读源的频率与 1.000 V RMS 标定；不是用关断源获得零读数',standardSourceView());
+  yield* photo('standard-null-900','Change only the frequency to 900 Hz. The series R–L arms have a frequency-independent ratio and remain nearly balanced.');yield front();
+  yield* photo('standard-frequency-final','Confirm the source frequency and the 1.000 V RMS calibration with the source on.',standardSourceView());
   const ratio=check.calibration.pOhm/check.calibration.qOhm;
   const L=ratio*check.standardLmH,R=ratio*(check.boxOhm+check.calibration.standardLossOhm);
-  note('standard-result','由 Zx/P = (Rb + rs + jωLs)/Q：L = (P/Q)Ls = '+L.toFixed(2)+
-   ' mH；R = (P/Q)(Rb + rs) = '+R.toFixed(2)+' Ω。两个未知量同时提交。',true,6);
+  note('standard-result','From Zx/P = (Rb + rs + jωLs)/Q, L = (P/Q)Ls = '+L.toFixed(2)+
+   ' mH; R = (P/Q)(Rb + rs) = '+R.toFixed(2)+' Ω. Submit both quantities together.',true,6);
   yield {action:'answer',L,R};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

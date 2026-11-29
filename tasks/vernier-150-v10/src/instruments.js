@@ -1,8 +1,8 @@
 export const INSTRUMENTS=Object.freeze({
- 'vernier-150':{id:'vernier-150',label:'机械游标 · 150 mm',kind:'vernier',range:150,resolution:.02},
- 'vernier-200':{id:'vernier-200',label:'机械游标 · 200 mm',kind:'vernier',range:200,resolution:.02},
- 'digital-150':{id:'digital-150',label:'数显卡尺 · 150 mm',kind:'digital',range:150,resolution:.01},
- 'digital-200':{id:'digital-200',label:'数显卡尺 · 200 mm',kind:'digital',range:200,resolution:.01},
+ 'vernier-150':{id:'vernier-150',label:'Vernier caliper · 150 mm',kind:'vernier',range:150,resolution:.02},
+ 'vernier-200':{id:'vernier-200',label:'Vernier caliper · 200 mm',kind:'vernier',range:200,resolution:.02},
+ 'digital-150':{id:'digital-150',label:'Digital caliper · 150 mm',kind:'digital',range:150,resolution:.01},
+ 'digital-200':{id:'digital-200',label:'Digital caliper · 200 mm',kind:'digital',range:200,resolution:.01},
 });
 export const VERNIER_DIVISIONS=Object.freeze([10,20,50]);
 export function vernierScaleSpec(divisions=50){

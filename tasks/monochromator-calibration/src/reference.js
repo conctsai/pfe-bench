@@ -30,18 +30,18 @@ export function createPolicy(state,renderer,view,readDisplay) {
   }
  }
  function* align(name) {
-  yield* photo(name+'-beam','入射刀口上的光斑与共面毫米刻线',slitView());
+  yield* photo(name+'-beam','Light Spot on the Incident Edge and Common-Mean Millimeter Marking',slitView());
   const field=read('beam');
   summary.readings.push({source:activeSource,beamMM:field.beamMM});
   if(Math.abs(field.beamMM)>.05) {
-   yield* photo(name+'-height','光源升降台的位移与螺距标牌',heightView());
+   yield* photo(name+'-height','Displacement of the light source platform and pitch mark plate',heightView());
    const old=read('height');
    // Lead is engraved here; the correction comes from the observed stripe,
    // not an internal port location, target wavelength or hidden ray trace.
    yield camera.hit('height','turn',-field.beamMM/.50); lastResponse=null;
    yield {action:'wait',seconds:settle};
    summary.readings.push({launchBeforeMM:old.heightMM,launchAfterMM:read('height').heightMM});
-   yield* photo(name+'-beam-check','升降后的入射光斑与毫米刻线',slitView());
+   yield* photo(name+'-beam-check','Injected light spot after lifting and millimeter scale markings',slitView());
    const measured=read('beam');
    if(Math.abs(measured.beamMM)>.15) throw Error('Observed input is not on the optical datum');
    summary.readings.push({source:activeSource,beamMM:measured.beamMM});
@@ -96,20 +96,20 @@ export function createPolicy(state,renderer,view,readDisplay) {
   for(let i=-4;i<=4;i++) rows.push(yield* reading(mid+i*.04));
   const x=centerOfPeak(rows);
   yield* position(x-.15);yield* position(x);
-  yield* photo(chapter+'-drum',caption+'：粗圈数与细分鼓轮',drumView());
+  yield* photo(chapter+'-drum',caption+'. Read the whole-turn count and the graduated drum.',drumView());
   const m=read('scan'),check=nativePosition(m);
   if(Math.abs(check-dial)>.011) throw Error('Observed drum disagrees with counted turns');
   summary.readings.push({source:activeSource,nativePosition:check,
    ...(m.variant==='micrometer'?{turns:m.turns,drumMM:m.drumMM}:{}),centerFromSamples:x});
   dial=check;
   // The following console view includes the same native detector reading.
-  yield* photo(chapter+'-console','扫描机构、狭缝宽度与光强表',meterView());
+  yield* photo(chapter+'-console','Scanning mechanism, slit width, and light intensity meter',meterView());
   return x;
  }
  function* actions() {
-  note('overview','光源状态、扫描机构、光源升降台与光电探测器',false);
+  note('overview','Light source status, scanning mechanism, light source lifting platform, and photodetector',false);
   const status=read('status'); activeSource=status.source;
-  yield* photo('native-scale','粗圈数与鼓轮细分刻度',drumView());
+  yield* photo('native-scale','Whole turns and fine drum divisions',drumView());
   const initial=read('scan');dial=nativePosition(initial);
   summary.readings.push({initialNativePosition:dial,
    ...(initial.variant==='micrometer'?{turns:initial.turns,drumMM:initial.drumMM}:{})});
@@ -117,33 +117,33 @@ export function createPolicy(state,renderer,view,readDisplay) {
   if(!status.power) yield camera.hit('power','press');
   if(activeSource!=='reference') yield camera.hit('source','press');
   activeSource=read('status').source;
-  yield* photo('detector-spec','光电表的 mV 刻度与时间常数标牌',detectorView());
+  yield* photo('detector-spec','Photoelectric meter\'s mV scale and time constant label',detectorView());
   tau=read('detector').tauS;
   settle=Math.min(2,5*tau); // fixed public schema: each wait is at most 2 s
   yield {action:'wait',seconds:settle}; lastResponse=null;
   yield* align('reference-input');
-  yield* photo('calibration','Hg 标准谱线卡，单位 nm',calibrationView());
+  yield* photo('calibration','Hg Standard Spectrum Line Card, unit: nm',calibrationView());
   refNM=read('standards').wavelengthsNM.slice(0,2);
-  yield* photo('console','狭缝宽度、扫描刻度与探测器',meterView());
+  yield* photo('console','Slit width, scanning scale, and detector',meterView());
   yield* slit(.36);
   const [a,b]=yield* findLines(2);
   yield* slit(.080);
   // The input slit was inspected during the physical beam-alignment step.
   // Exit-slit construction is inspected separately; the measured slit readout is on the console.
-  yield* photo('scan','宽度 0.080 mm；扫描机构与光强表',meterView());
-  const x1=yield* measure(a,'reference-blue','标准蓝线');
-  const x2=yield* measure(b,'reference-green','标准绿线');
-  yield front();note('source','切换待测输入');
+  yield* photo('scan','Width: 0.080 mm; Scanning mechanism and light intensity meter',meterView());
+  const x1=yield* measure(a,'reference-blue','standard blue line');
+  const x2=yield* measure(b,'reference-green','standard green line');
+  yield front();note('source','Switching Input to Test');
   yield camera.hit('source','press'); activeSource=read('status').source;
   lastResponse=null; yield {action:'wait',seconds:settle};
   yield* align('unknown-input');
-  yield* photo('unknown-scan','待测输入的扫描与光强读数',meterView());
+  yield* photo('unknown-scan','Input scanning and light intensity readings to be measured',meterView());
   yield* slit(.36);
   const [u]=yield* findLines(1);
   yield* slit(.080);
-  const x=yield* measure(u,'unknown-line','待测谱线');
+  const x=yield* measure(u,'unknown-line','target spectral line');
   const lambda=refNM[0]+(refNM[1]-refNM[0])*(x-x1)/(x2-x1);
-  note('result','仪器保持待测谱线位置；提交定标换算的波长',true,5.5);
+  note('result','The instrument maintains the position of the spectral line to be measured; submit the wavelength after calibration conversion.',true,5.5);
   yield {action:'answer',lambda};
  }
  const iterator=actions();return compactReference(iterator,view,REFERENCE_FRONT);

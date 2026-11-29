@@ -45,7 +45,7 @@ export function createPeriodPolicy(state,renderer,view,read){
   const iz=read().currentA;
   yield front();yield camera.hit('meter','turn',1);const im=read().currentA;
   yield camera.hit('meter','turn',1);
-  yield* photo('meter-reference','独立 0.1000 A、0.2000 A 电流源经同一读出表观测。',periodCurrentView());
+  yield* photo('meter-reference','Independent current sources of 0.1000 A and 0.2000 A were observed through the same readout meter.',periodCurrentView());
   const ip=read().currentA;
   const cq=((ip-iz)-2*(im-iz))/.02,ig=((im-iz)-cq*.01)/.1;
   const inverseMeter=v=>{const u=v-iz;return (-ig+Math.sqrt(ig*ig+4*cq*u))/(2*cq);};

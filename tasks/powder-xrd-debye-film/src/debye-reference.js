@@ -51,25 +51,25 @@ export function createFilmPolicy(state, renderer, view, readDisplay) {
   summary.readings.push(measured); return measured;
  }
  function* actions() {
-  note('胶片相机总览', '铜靶德拜相机：同时记录粉末衍射锥，显影后在毫米刻度下读弧线，不扫描计数管。', false);
-  yield* photo('圆筒与束向', '光束沿 +x 穿过中心毛细管；胶片绕竖直轴弯成直径 114.60 mm 的圆筒。射线本身不可见。', cameraView());
-  yield* photo('胶片测角常数', '读取 Cu 波长、相机半径和硅标准参考角；未知粉末仅标为 FCC。依公共任务的圆筒几何，在赤道 z=0 用 2θ=s/R；指标由已知 FCC 选择定则确定，不由铭牌提供。', filmConstantsView());
+  note('Film Camera Overview', 'Copper target Debye camera: Records powder diffraction cones simultaneously. After development, the arcs are read on a millimeter scale without scanning the counting tube.', false);
+  yield* photo('Cylinder and beam direction', 'A beam of light passes through the central capillary along the +x direction; the film is bent around the vertical axis to form a cylinder with a diameter of 114.60 mm. The ray itself is invisible.', cameraView());
+  yield* photo('Film Angle Constant', 'Read the Cu wavelength, camera radius, and silicon reference angle. The unknown powder is marked FCC. At the cylindrical camera’s equator (z = 0), use 2θ = s/R and index the reflections using the FCC selection rules.', filmConstantsView());
   yield front();
   if (!read().power) yield camera.hit('power', 'press');
   if (read().sample !== 'Si') { yield camera.hit('sample', 'press'); yield wait(1); }
   yield* set('zero', 0); yield* set('exposure', 120); yield* set('scale', 0); yield* set('cursor', 0); yield wait(2);
   yield camera.hit('run', 'press'); yield wait(30);
-  yield* photo('曝光时序', '只曝光了 30 s，乳剂内仍是潜影。曝光期间换样和定时器锁定；没有可偷读的峰位。', exposureControlsView());
+  yield* photo('Exposure timing', 'Only 30 seconds of exposure was applied, and latent images were still present within the emulsion. The experiment involved changing samples and locking the timer during the exposure period; no peaks that could be misread were observed.', exposureControlsView());
   yield front(); yield wait(90); yield camera.hit('process', 'press'); yield wait(30);
-  yield* photo('暗盒显影', '曝光 120 s 后，密闭处理器显影 60 s；此时只完成一半，阅片台尚无新照片。', exposureControlsView());
+  yield* photo('dark box development', 'After exposure for 120 seconds, the closed processor develops for 60 seconds; at this point, only half of the process is completed, and there are no new images on the viewing table.', exposureControlsView());
   yield front(); yield wait(30);
-  yield* photo('硅环照片', '1× 显示展开的整张硅胶片。衍射锥与圆筒相交成对称弧线；孔洞不是衍射环。');
+  yield* photo('Silicon ring photo', '1× Display the entire silicone sheet in detail. The diffraction cone intersects with the cylinder to form symmetrical arcs; the holes are not diffraction rings.');
   const standards = arcs(read().film, 20, 60).slice(0, 3), known = [28.442, 47.302, 56.121];
   if (standards.length !== 3) throw Error('Three silicon calibration arcs are required');
   const calibration = [];
   for (let i = 0; i < 3; i++) {
    const p = yield* measure(standards[i]); calibration.push({x:57.30*known[i]*Math.PI/180,y:p.sMm});
-   yield* photo(['硅111刻度', '硅220刻度', '硅311刻度'][i], `8× 阅片，在 z=0 对准弧线：s=${p.sMm.toFixed(2)} mm；与硅参考弧长比较。`);
+   yield* photo(['Silicon 111 scale', 'Silicon 220 scale', 'Silicon 311 scale'][i], `8× review of films, aligned with the z=0 arc: s=${p.sMm.toFixed(2)} mm; comparison with the silicon reference arc length.`);
   }
   const mx=calibration.reduce((s,p)=>s+p.x,0)/calibration.length,my=calibration.reduce((s,p)=>s+p.y,0)/calibration.length;
   const gain=calibration.reduce((s,p)=>s+(p.x-mx)*(p.y-my),0)/calibration.reduce((s,p)=>s+(p.x-mx)**2,0);
@@ -78,7 +78,7 @@ export function createFilmPolicy(state, renderer, view, readDisplay) {
   yield front(); yield camera.hit('sample', 'press'); yield wait(1);
   yield camera.hit('run', 'press'); yield wait(120); yield camera.hit('process', 'press'); yield wait(60);
   yield* set('scale', 0); yield* set('cursor', 0);
-  yield* photo('未知环照片', '未知 FCC 新胶片曝光 120 s 后显影。按正 s 方向从低角读前五环；高角还可能有更高阶反射。');
+  yield* photo('Unknown ring photo', 'The unknown FCC new film was exposed for 120 seconds and then developed. The first five rings were read from the low angle in the positive s direction; there may be higher-order reflections in the high angle.');
   const observed = arcs(read().film, 30, 110).slice(0, 5);
   if (observed.length !== 5) throw Error('Five unknown FCC rings must be visible');
   // Known FCC indexing from the canonical public task/model, not plate text.
@@ -86,7 +86,7 @@ export function createFilmPolicy(state, renderer, view, readDisplay) {
   for (let i = 0; i < observed.length; i++) {
    const p = yield* measure(observed[i]), theta = ((p.sMm-origin)/gain) / (2 * 57.30);
    const a = .15406 * Math.sqrt(N[i]) / (2 * Math.sin(theta)); values.push(a); sin2.push(Math.sin(theta) ** 2);
-   yield* photo(names[i] + '环测距', `s=${p.sMm.toFixed(2)} mm → 2θ=${p.twoThetaDeg.toFixed(3)}°；${names[i]}，N=${N[i]}，a≈${a.toFixed(5)} nm。`);
+   yield* photo(names[i] + 'Ring Measurement', `s=${p.sMm.toFixed(2)} mm → 2θ=${p.twoThetaDeg.toFixed(3)}°; ${names[i]}, N=${N[i]}, a≈${a.toFixed(5)} nm.`);
   }
   const ratios = sin2.map(v => v / sin2[0]);
   if (ratios.some((v, i) => Math.abs(v - N[i] / 3) > .02) || Math.max(...values) - Math.min(...values) > .0006)
@@ -95,7 +95,7 @@ export function createFilmPolicy(state, renderer, view, readDisplay) {
   summary.readings.push({indices: names, measuredSinSquaredRatios: ratios, latticeNm: values, meanLatticeNm: lattice});
   yield front(); const pose = filmView();
   yield camera.lookAt(pose.target, pose.horizontal, pose.vertical, pose.zoom);
-  note('胶片晶格计算', `核对 sin²θ 比为 3:4:8:11:12，由五个实测弧长求均值 ${lattice.toFixed(5)} nm。答案仍为 lattice（nm）。`, true, 5.5);
+  note('Film lattice calculation', `Verify that the ratio of sin²θ is 3:4:8:11:12. Calculate the mean value of the measured arc lengths from five measurements, denoted as ${lattice.toFixed(5)} nm. The final answer is still in lattice (nm).`, true, 5.5);
   yield {action: 'answer', lattice: Number(lattice.toFixed(6))};
  }
  const iterator = actions(); return {next: () => iterator.next().value ?? null};

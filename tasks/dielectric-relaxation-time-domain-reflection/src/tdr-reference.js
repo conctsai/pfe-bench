@@ -24,74 +24,74 @@ export function createTdrPolicy(state,renderer,view,readDisplay) {
  function* displayMeasurement(name,caption,medium) {
   yield wait(2.4);
   const r=reading(medium);
-  yield* photo(name,`${caption}：T=${r.widthUs.toFixed(3)} µs，Vr=${r.reflectedMv.toFixed(4)} mV，D=${r.deficitUv.toFixed(1)} µV`,reflectionView());
+  yield* photo(name,`${caption}: T=${r.widthUs.toFixed(3)} µs, Vr=${r.reflectedMv.toFixed(4)} mV, D=${r.deficitUv.toFixed(1)} µV`,reflectionView());
   return r;
  }
  function* legacyActions() {
-  note('tdr-overview','双脉宽时域反射：五杆探头、空气／参考液标定和绝缘体样品；不是原有电桥',false);
-  yield* photo('tdr-rods','中心信号杆及四根回流杆；先升至空气位置。反射线缆参考面已校准',probeView(state));
+  note('tdr-overview','Dual-mode Time Domain Reflection: Five-rod probe, air/reference liquid calibration, and insulator samples; not the original bridge.',false);
+  yield* photo('tdr-rods','Central signal pole and four return rods; first raise them to the air position. The reference surface of the reflective cable has been calibrated.',probeView(state));
   yield front();
   if(!readDisplay().power) yield camera.hit('power','press');
   yield* setDepth(0);
   if(state.depthMm>0) yield wait(state.depthMm/TDR.mechanics.depthSpeed+.1);
   yield* setWidth(.020);
-  const air=yield* displayMeasurement('tdr-air','空气脉冲用于识别探头和支架的背景电容','AIR');
-  yield* photo('tdr-model','读取模型和量纲：已知参考液 εr=2.50；试样 ε∞=3.40，忽略直流漏电；先数值标定再反演',modelView());
+  const air=yield* displayMeasurement('tdr-air','Air pulse is used to identify the background capacitance of the probe and bracket.','AIR');
+  yield* photo('tdr-model','Reading Model and Dimensioning: Given reference fluid εr=2.50; sample ε∞=3.40, DC leakage is ignored. First, perform numerical calibration, then inversion.',modelView());
   yield front();
   if(state.trayMm!==0) {yield camera.hit('bath','press');yield wait(2.6);}
   yield* setDepth(82);
   yield wait(2);
-  yield* photo('tdr-immersion-motion','升降电机以 16 mm/s 行进；旋钮是设定值，杆的真实浸入长度仍在变化',probeView(state));
+  yield* photo('tdr-immersion-motion','The lifting motor moves at a speed of 16 mm/s; the knob sets the value, and the actual immersion length of the rod is still changing.',probeView(state));
   yield wait(3.3);
-  yield* photo('tdr-reference-seated','到达 82 mm 下降止挡：60 mm 杆全部浸入参考液，杆尖离槽底 18 mm',probeView(state));
-  const oil=yield* displayMeasurement('tdr-oil','同一短脉冲读取已知参考液的反射幅度','REF OIL');
+  yield* photo('tdr-reference-seated','Reaching a 82 mm drop stop: The entire 60 mm rod is immersed in the reference fluid, with the tip of the rod 18 mm from the bottom of the groove.',probeView(state));
+  const oil=yield* displayMeasurement('tdr-oil','Reading the reflection amplitude of a known reference fluid with the same short pulse','REF OIL');
   const calibration=calibrateProbe(air,oil);
   if(Math.abs(calibration.calibrationToFiniteModel-1)>.15) throw Error('Probe calibration is inconsistent with its visible rod geometry');
   summary.readings.push({calculation:'AIR / REF crest calibration; numerical five-conductor field model',...calibration});
-  yield* photo('tdr-calibrated',`仅由两个标定读数求得 C0=${calibration.vacuumPf.toFixed(3)} pF、Cs=${calibration.strayPf.toFixed(3)} pF；二维场模型加有限长度修正`,modelView());
+  yield* photo('tdr-calibrated',`C0=${calibration.vacuumPf.toFixed(3)} pF, Cs=${calibration.strayPf.toFixed(3)} pF are obtained from two calibrated readings; the two-dimensional field model with finite length correction is added.`,modelView());
   yield front();yield* setDepth(0);yield wait(5.2);
   yield camera.hit('bath','press');yield wait(1);
-  yield* photo('tdr-tray-motion','仅在上限位允许换槽；托盘以 60 mm/s 移动，探头在杯口上方保持净空',trayView());
+  yield* photo('tdr-tray-motion','Change baths only at the upper stop. The tray moves at 60 mm/s with the probe clear of the cup rim.',trayView());
   yield wait(1.6);
   yield front();yield* setDepth(82);yield wait(5.2);
-  yield* photo('tdr-sample','绝缘乳液体样品已经全浸入；与原夹片或导电 KCl 样品的边界条件不同',probeView(state));
+  yield* photo('tdr-sample','The insulating milk liquid sample has been fully immersed; the boundary conditions are different from those of the original clamping plate or the conductive KCl sample.',probeView(state));
   yield front();yield* setWidth(20);
-  const first=yield* displayMeasurement('tdr-short','第一针脉冲宽度；在入射峰时采样反射幅度，不是电容读数','SAMPLE');
+  const first=yield* displayMeasurement('tdr-short','First pulse width; sampling the reflected amplitude at the incident peak, not the capacitance reading','SAMPLE');
   yield front();yield* setWidth(100);
-  const second=yield* displayMeasurement('tdr-long','第二脉冲宽度；同一探头及浸入长度，极化有更长时间响应','SAMPLE');
+  const second=yield* displayMeasurement('tdr-long','Second pulse width; same probe and immersion length, polarization has a longer response time.','SAMPLE');
   const fit=invertPulsePair(first,second,calibration);
   const check=slowPulseCheck(first,second,fit.ciPf);
   if(fit.residualUv>.11||Math.abs(fit.tauUs-check.tauUs)>.01*fit.tauUs+.02)
    throw Error('Exact transient fit and independent slow-pulse check disagree');
   summary.readings.push({calculation:'joint forward-model inversion from the TWO measured sample crests',...fit,slowPulseCheckUs:check.tauUs,ratio:check.ratio});
-  yield* photo('tdr-verification',`两个反射幅度联合拟合：τ=${fit.tauUs.toFixed(2)} µs；慢脉冲近似复核 ${check.tauUs.toFixed(2)} µs。介电强度同时作为未知量拟合`,reflectionView());
-  note('tdr-result',`提交 τ≈${fit.tauUs.toFixed(2)} µs；答案来自标定及公开幅度读数，未把电缆飞行时间或脉宽当作弛豫时间`,true,5.5);
+  yield* photo('tdr-verification',`Two reflection amplitudes jointly fitted: τ=${fit.tauUs.toFixed(2)} µs; slow pulse approximate rechecked at ${check.tauUs.toFixed(2)} µs. Dielectric strength is also fitted as an unknown quantity.`,reflectionView());
+  note('tdr-result',`Submission time τ≈${fit.tauUs.toFixed(2)} µs; the answer is based on calibrated and publicly available amplitude readings, and the cable flight time or pulse width is not considered as the relaxation time.`,true,5.5);
   yield {action:'answer',tau:fit.tauUs};
  }
  function* hardActions(){
-  note('tdr-overview','真实有限上升沿、固定探头极化和样品介电响应的联合测量',false);
-  yield* photo('tdr-rods','杆的实际浸入长度决定介质几何因子',probeView(state));
-  yield* photo('tdr-model','读取原生被动电路和参考液规格；固定夹具极化也需要独立测量',modelView());
+  note('tdr-overview','Joint measurement of true finite rising edge, fixed probe polarization, and sample dielectric response',false);
+  yield* photo('tdr-rods','The actual immersion length of the rod determines the geometric factors of the medium.',probeView(state));
+  yield* photo('tdr-model','Read the passive circuit and reference liquid specifications. Measure the fixture polarization separately.',modelView());
   yield front();if(!readDisplay().power)yield camera.hit('power','press');
   yield* setDepth(0);yield wait(6);if(readDisplay().trayMm!==0){yield camera.hit('bath','press');yield wait(3);}
-  const air=[];for(const T of [.5,3,15,80]){yield front();yield* setWidth(T);air.push(yield* displayMeasurement('air-'+T,'空气中的固定夹具响应','AIR'));}
+  const air=[];for(const T of [.5,3,15,80]){yield front();yield* setWidth(T);air.push(yield* displayMeasurement('air-'+T,'Airborne fixing fixture response','AIR'));}
   const riseUs=readDisplay().rise1090Us/Math.log(9);summary.readings.push({channel:'independent incident edge 10-90',riseUs});
   yield front();yield* setDepth(82);yield wait(6);
-  const oil=[];for(const T of [3,80]){yield front();yield* setWidth(T);oil.push(yield* displayMeasurement('oil-'+T,'已知参考液响应','REF OIL'));}
+  const oil=[];for(const T of [3,80]){yield front();yield* setWidth(T);oil.push(yield* displayMeasurement('oil-'+T,'Known reference fluid response','REF OIL'));}
   const cal=calibrateFixture(air,oil,riseUs);summary.readings.push({calculation:'multi-width independent AIR/REF fixture calibration',...cal});
-  yield* photo('tdr-calibrated','空气多脉宽与参考液分离 C0、固定电容和夹具的慢响应',reflectionView());
+  yield* photo('tdr-calibrated','Slow response of air multi-width and reference liquid separation C0, fixed capacitance, and fixture',reflectionView());
   yield front();yield* setDepth(0);yield wait(6);yield camera.hit('bath','press');yield wait(3);
   const sample=[];
   for(const depth of [60,82]){
    yield front();yield* setDepth(depth);yield wait(6);
-   yield* photo('depth-'+depth,'实际杆与液面：核对浸入长度',probeView(state));
-   for(const T of [8,25,100]){yield front();yield* setWidth(T);const expected=depth===82?'SAMPLE':'PARTIAL SAMPLE';sample.push(yield* displayMeasurement('sample-'+depth+'-'+T,'样品反射幅度',expected));}
+   yield* photo('depth-'+depth,'Actual Rod and Liquid Surface: Verification of Immersion Length',probeView(state));
+   for(const T of [8,25,100]){yield front();yield* setWidth(T);const expected=depth===82?'SAMPLE':'PARTIAL SAMPLE';sample.push(yield* displayMeasurement('sample-'+depth+'-'+T,'Sample reflection amplitude',expected));}
   }
   const fit=fitSample(sample,cal);if(fit.residual>.00001)throw Error('Sample transient fit inconsistent');
   const partial=fitSample(sample.slice(0,3),cal),full=fitSample(sample.slice(3),cal);
   if(Math.abs(partial.tauUs-full.tauUs)>.03*fit.tauUs)throw Error('Independent immersion check failed');
   summary.readings.push({calculation:'joint sample inversion with depth cross-check',...fit,partialTauUs:partial.tauUs,fullTauUs:full.tauUs});
-  note('tdr-result',`参考测量去除夹具极化与上升沿；两种深度共同给出 τ=${fit.tauUs.toFixed(3)} µs`,true,6);
+  note('tdr-result',`Reference measurement to remove fixture polarization and rising edge; both depths together give τ=${fit.tauUs.toFixed(3)} µs`,true,6);
   yield {action:'answer',tau:fit.tauUs};
  }
  function* minimalActions(){

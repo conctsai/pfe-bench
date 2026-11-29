@@ -7,14 +7,14 @@ import {G,counterView,sourceView,opticsView,signalView} from './ratio-geometry.j
 export function createRatioPolicy(state,renderer,view,readDisplay) {
  const {camera,summary,note,front,wait}=referenceTools(state,renderer,view);
  const read=()=>structuredClone(readDisplay());
- note('ratio-overview','双激光共用两臂与动镜；同一门控内比较两路条纹数，不读绝对位移。',false);
+ note('ratio-overview','Both lasers share the interferometer arms and moving mirror. Compare their fringe counts over the same gate interval.',false);
  function* photo(name,caption,pose) {
   yield front();note(name,caption);
   yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
  }
  function* actions() {
-  yield* photo('ratio-sources','R 为已知 632.800 nm 参考激光，X 为待测激光；两束正交偏振光同时工作。',sourceView());
-  yield* photo('ratio-optics','输入 PBS 合束，50:50 分束器形成两臂；输出 PBS 将 R、X 分到独立探测头。',opticsView());
+  yield* photo('ratio-sources','Let R be the known reference laser with a wavelength of 632.800 nm, and let X be the laser to be measured. Both beams of orthogonal polarized light are used in the experiment.',sourceView());
+  yield* photo('ratio-optics','The input polarizing beam splitter combines the beams. A 50:50 splitter forms the two arms, and the output polarizing splitter sends R and X to separate detectors.',opticsView());
   yield front();
   if(read().gate)yield camera.hit('counter:gate','press');
   if(read().running){yield camera.hit('scan:run','press');yield wait(1);}
@@ -24,9 +24,9 @@ export function createRatioPolicy(state,renderer,view,readDisplay) {
   yield camera.hit('scan:run','press');yield wait(2);
   if(read().limit){yield camera.hit('scan:direction','press');yield camera.hit('scan:run','press');yield wait(2);}
   yield camera.hit('counter:reset','press');
-  yield* photo('ratio-zero','先单向运行以消除齿隙和启动瞬态；门关闭时同时清零，两路均为 000000。',counterView());
+  yield* photo('ratio-zero','Run in one direction to take up backlash and settle the motion. Close the gate and reset both counters to 000000.',counterView());
   summary.readings.push({stage:'zero',...read()});
-  note('ratio-gate','开启共同计数门；两路计数来自各自光电信号的上升沿。');
+  note('ratio-gate','Open the common gate. Each counter records the rising edges of its own detector signal.');
   yield camera.hit('counter:gate','press');
   let middle=false,signal=false;
   for(let i=0;read().R<600;i++) {
@@ -38,27 +38,27 @@ export function createRatioPolicy(state,renderer,view,readDisplay) {
     yield camera.hit('counter:gate','press');yield front();
     yield camera.hit('scan:direction','press');yield camera.hit('scan:run','press');yield wait(2);
     yield camera.hit('counter:reset','press');
-    yield* photo('ratio-return','到达行程开关，反向预运行后重新清零，使用完整的共同计数窗口。',counterView());
+    yield* photo('ratio-return','Reach the travel switch, reverse pre-run, then reset again. Use the complete common counting window.',counterView());
     yield camera.hit('counter:gate','press');
    }
    if(!signal&&r.R>=100) {
     signal=true;
-    yield* photo('ratio-signals','两路单色相机与中央光电探测使用同一传播场；滚动示波迹线是实际采样电压。',signalView());
+    yield* photo('ratio-signals','The two monochromatic cameras and the central photodetector use the same propagation field; the rolling trace lines represent the actual sampling voltages.',signalView());
     yield wait(.2);yield front();
     const pose=counterView();yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
    }
    if(!middle&&r.R>=300) {
-    middle=true;note('ratio-progress','同一次移镜，两路条纹数同步增长，但增长率不同。');yield wait(.2);
+    middle=true;note('ratio-progress','During one mirror displacement, both fringe counts rise together at different rates.');yield wait(.2);
    }
   }
   yield camera.hit('counter:gate','press');
   const measured=read();summary.readings.push({stage:'held',...measured});
   if(measured.X<300)throw Error('Insufficient test-light counts');
   yield front();if(read().running)yield camera.hit('scan:run','press');yield wait(1);
-  yield* photo('ratio-counts',`共同门已关闭：N_R=${measured.R}，N_X=${measured.X}。停止电机不会改写保持值。`,counterView());
+  yield* photo('ratio-counts',`The common gate is closed. N_R = ${measured.R} and N_X = ${measured.X}. Stopping the motor preserves these counts.`,counterView());
   const lambda=measured.referenceNm*measured.R/measured.X;
   summary.calculation={referenceNm:measured.referenceNm,referenceCount:measured.R,testCount:measured.X,wavelengthNm:lambda};
-  note('ratio-result',`λ_X = 632.800 × ${measured.R} / ${measured.X} = ${lambda.toFixed(2)} nm；整数端点的不确定度由数百条条纹摊薄。`,true,5.5);
+  note('ratio-result',`λ_X = 632.800 × ${measured.R} / ${measured.X} = ${lambda.toFixed(2)} nm. Counting several hundred fringes reduces the relative uncertainty of the integer endpoints.`,true,5.5);
   yield {action:'answer',lambda:Number(lambda.toFixed(3))};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

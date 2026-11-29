@@ -47,11 +47,11 @@ export function createPolicy(state,renderer,view) {
   if(!alreadyAtBridge)yield* bridgeInput();
   const a=readSelected();
   // These captions bind to the already returned real measuring frame.
-  note(name+'-bridge','BRIDGE '+a.mV.toFixed(1)+' mV；Pt100 '+a.rtdOhm.toFixed(2)+' Ω',false);
+  note(name+'-bridge','BRIDGE '+a.mV.toFixed(1)+' mV; Pt100 '+a.rtdOhm.toFixed(2)+' Ω',false);
   yield camera.hit('select','press');
   const b=readSelected();
   if(a.rtdOhm!==b.rtdOhm)throw Error('Probe changed during time-frozen input commutation');
-  note(name+'-D1','D1 '+b.mV.toFixed(1)+' mV；Pt100 '+b.rtdOhm.toFixed(2)+' Ω',false);
+  note(name+'-D1','D1 '+b.mV.toFixed(1)+' mV; Pt100 '+b.rtdOhm.toFixed(2)+' Ω',false);
   yield camera.hit('select','press');
   return {...a,bridgeMV:a.mV,diodeMV:b.mV};
  }
@@ -67,36 +67,36 @@ export function createPolicy(state,renderer,view) {
   throw Error('Native bridge/Pt100 readings did not stabilize within 360 s');
  }
  function* actions() {
-  note('overview','硅结探头、切换式加载检测器和 Pt100',false);
-  yield* photo('bridge-plate','电桥：1.200 V DC，三个 10.000 kΩ 标准臂',bridgePlateView);
-  yield front();yield* photo('input-box','检测器输入选择与 10.000 kΩ 输入并联负载',terminationView);
-  yield front();yield* photo('rtd-certificate','Pt100 四线标定证书',rtdCertificateView);
+  note('overview','Silicon junction probe, detector with switchable input load, and Pt100',false);
+  yield* photo('bridge-plate','Bridge: 1.200 V DC, three standard arms of 10.000 kΩ each',bridgePlateView);
+  yield front();yield* photo('input-box','Detector input selection connected in parallel with a 10.000 kΩ input load',terminationView);
+  yield front();yield* photo('rtd-certificate','Pt100 Four-Wire Calibration Certificate',rtdCertificateView);
   if(state.variant!=='analog') {
-   yield front();yield* photo('circuit','探头电路：D1、NTC LINK、并联调理器与 SHUNT',circuitView);
+   yield front();yield* photo('circuit','Probe Circuit: D1, NTC LINK, parallel regulator, and SHUNT',circuitView);
   }
   yield front();yield lookAt(shuntView);
   // A real screw travel to the mechanical seat, not an alignment macro.
   yield camera.hit('depth','turn',20);
   if(state.ptHigh)yield camera.hit('pt-current','press');
   if(state.variant!=='analog') {
-   yield front();yield* photo('head-depth-current','Pt100 插芯：原生深度及电流指示',wellHeadView);
-   yield front();yield* photo('support-clearance','套管导向环及外接支臂',wellSupportView);
+   yield front();yield* photo('head-depth-current','Pt100 insert depth and current readings',wellHeadView);
+   yield front();yield* photo('support-clearance','Casing Guide Ring and External Support Arm',wellSupportView);
    yield front();yield lookAt(bathView);
-   yield* photo('closed-tip-front','封闭玻璃端部、铜座、固定 NTC 与 Pt100 插芯',wellView);
+   yield* photo('closed-tip-front','Sealed glass ends, copper bases, fixed NTC and Pt100 sensors.',wellView);
    yield front();yield lookAt(bathView);
-   yield* photo('closed-tip-side','同一测温座侧面；插芯位移未改变',wellSideView);
+   yield* photo('closed-tip-side','Side view of the same probe mount with the insert at the same depth',wellSideView);
    yield front();yield lookAt(shuntView);
   }
   if(!state.ntcConnected)yield camera.hit('link','press');
   if(!state.shortClosed)yield camera.hit('short','press');
-  note('short-contact','SHUNT SHORT，NTC LINK IN',false);
+  note('short-contact','SHUNT SHORT, NTC LINK IN',false);
   yield front();const short=yield* pair('short');
   yield front();if(state.variant!=='analog')yield lookAt(shuntView);
   yield camera.hit('short','press');yield camera.hit('link','press');
-  note('isolated-contact','SHUNT OPEN，NTC LINK OUT',false);
+  note('isolated-contact','SHUNT OPEN, NTC LINK OUT',false);
   yield front();const isolated=yield* pair('isolated');
   yield front();if(state.variant!=='analog')yield lookAt(shuntView);yield camera.hit('link','press');
-  note('normal-contact','SHUNT OPEN，NTC LINK IN',false);
+  note('normal-contact','SHUNT OPEN, NTC LINK IN',false);
   yield front();if(state.heater)yield camera.hit('heater','press');
   yield* settled();const cold=yield* pair('cold',true);
   const normals=[cold];
@@ -105,7 +105,7 @@ export function createPolicy(state,renderer,view) {
   const warmTargets=state.variant==='analog'?[30,42,56,72]:[67];
   for(const warmTarget of warmTargets) {
    yield front();yield* turnTo('set',warmTarget,()=>Number(state.targetC.toFixed(1)),G.setPitch);
-   note('heat-'+warmTarget,'恒温设定 '+warmTarget.toFixed(1)+' °C');
+   note('heat-'+warmTarget,'Thermostat setpoint = '+warmTarget.toFixed(1)+' °C');
    if(!state.heater)yield camera.hit('heater','press');
    yield* settled();normals.push(yield* pair('warm-'+warmTarget,true));
   }
@@ -124,8 +124,8 @@ export function createPolicy(state,renderer,view) {
   const characteristic=normals.map(recover),{beta,R25}=fitCharacteristic(characteristic);
   summary.calibration={short,isolated,fit,leadKOhm,parallelKOhm};
   summary.characteristic=characteristic;summary.readings.push(characteristic[0],characteristic.at(-1));
-  note('hot','BRIDGE '+hot.bridgeMV.toFixed(1)+' mV；Pt100 '+hot.rtdOhm.toFixed(2)+' Ω',false);
-  note('result','原生读数与输入切换校准已记录；参数提交',true,4);
+  note('hot','BRIDGE '+hot.bridgeMV.toFixed(1)+' mV; Pt100 '+hot.rtdOhm.toFixed(2)+' Ω',false);
+  note('result','Record the instrument readings and switched-input calibration, then submit the parameters.',true,4);
   yield {action:'answer',beta,R25};
  }
  const it=actions();return {next:()=>it.next().value??null};

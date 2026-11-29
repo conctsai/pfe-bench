@@ -42,7 +42,7 @@ export function createDesignPolicy(state,renderer,getView,read) {
   for(const focus of [-.0001,0,.0001]){yield* setFocus(focus);const p=read.spot(id);if(!p)throw new Lost('Focus obscured');widths.push(p.sigma*p.sigma);}
   const [l,m,r]=widths,den=l-2*m+r,x=den>1e-6?clamp((l-r)/(2*den),-1.1,1.1):0;
   yield* setFocus(x*.0001);
-  if(!measurements.length)note('focus','用可见光斑宽度调焦；标尺每小格 0.10 mm，秒表独立连续计时。');
+  if(!measurements.length)note('focus','Focus using the width of the visible light spot; the scale division is 0.10 mm, and the stopwatch records time independently and continuously.');
   return id;
  }
  function* leg(id,sign,edge,kind){
@@ -68,14 +68,14 @@ export function createDesignPolicy(state,renderer,getView,read) {
   if(!(down>up&&up>0))throw new Lost('Pilot did not bracket gravity');
   const chosen=Math.abs(pilotUp.voltage)*2*(down-up)/(down+up);
   yield* front();yield* voltage(chosen);yield* view(supplyView);
-  if(!measurements.length)note('amplitude','仅由两段有场试测选择幅值；换向时不改动幅值旋钮。');
+  if(!measurements.length)note('amplitude','Use the two trial runs with the field on to select the field magnitude. Keep that setting fixed when reversing polarity.');
   yield* front();yield* view(measurementView);
   const legs=[];
   for(let cycle=0;cycle<4;cycle++){
    yield* reverse();const d=yield* leg(id,-1,-edge,'negative');legs.push({...d,cycle:cycle+1});
-   if(!measurements.length&&cycle===0)note('negative','负向电场与重力同向：记录多点下降 z(t)，不是无场落速。');
+   if(!measurements.length&&cycle===0)note('negative','Negative electric field and gravity are in the same direction: recording z(t) as it drops at multiple points, rather than a field-free fall rate.');
    yield* reverse();const u=yield* leg(id,1,edge,'positive');legs.push({...u,cycle:cycle+1});
-   if(!measurements.length&&cycle===0)note('positive','正向等幅电场：记录多点上升 z(t)。两速度之差的一半才是等效无场落速。');
+   if(!measurements.length&&cycle===0)note('positive','Reverse the field at the same magnitude and record the rising drop’s z(t) at several points. Half the difference between the two speeds gives the equivalent field-free fall speed.');
   }
   const average=(key,positive)=>legs.filter(p=>(p.kind==='positive')===positive).reduce((sum,p)=>sum+p[key],0)/4;
   const vd=-average('slope',false),vu=average('slope',true),V=(average('voltage',true)-average('voltage',false))/2;
@@ -85,7 +85,7 @@ export function createDesignPolicy(state,renderer,getView,read) {
  function* nullBalance(id){
   const fall=yield* leg(id,-1,-known.gap*.19,'grounded fall'),falls=[fall];let vf=-fall.slope;
   if(!(vf>0))throw new Lost('No resolved free fall');
-  if(!measurements.length)note('free-fall','极板接地，按下降标尺与秒表拟合无场落速；随后只找悬浮电压，不测上升速率。');
+  if(!measurements.length)note('free-fall','Ground the plates. Fit field-free fall speed from the scale and stopwatch readings, then find the voltage that suspends the drop.');
   // Coarse sign bracketing is for operating the null control, not a charge
   // estimate. Short observations avoid losing a droplet at a bad trial bias.
   let lo=0,hi=null,V=100,bracket=[];
@@ -119,7 +119,7 @@ export function createDesignPolicy(state,renderer,getView,read) {
   // unbiased large-sample drift estimator; interior points verify identity.
   vf=falls.reduce((sum,f)=>sum+f.points[0].z-f.points.at(-1).z,0)/fallTime;
   yield* front();yield* voltage(balanceSetting);yield click('field');yield* view(measurementView);yield* wait(.6);
-  if(!measurements.length)note('repeated-falls',`同滴重复 ${falls.length} 次无场下落，共 ${fallTime.toFixed(1)} s；送回起点的有场运动不参与电量反算。`);
+  if(!measurements.length)note('repeated-falls',`The same drop is repeated ${falls.length} times without any field influence, for a total of ${fallTime.toFixed(1)} s; the field-driven movement back to the starting point does not participate in the calculation of electric charge.`);
   // Move only the microscope's calibrated stage, not the droplet, to put the
   // balance region at the fine null reticle. Respect its +/-0.5 mm stops.
   const shift=clamp(read.controls().stage+sample(id).z,-.0005,.0005);
@@ -137,34 +137,34 @@ export function createDesignPolicy(state,renderer,getView,read) {
    const end=points.at(-1),volts=points.reduce((sum,p)=>sum+p.V,0)/points.length;
    holds.push({warmup:i<4,V:volts,start,end,points});
    if(i===3){base=holds.slice(-3).reduce((sum,h)=>sum+h.V,0)/3;origin=end.z;}
-   if(!measurements.length&&i===4)note('null-observation','用微调保持标线附近，连续观察均值漂移；单帧静止不算悬浮，布朗运动仍存在。');
+   if(!measurements.length&&i===4)note('null-observation','Keep the fine adjustment near the marked line, and observe the mean drift continuously. A single-frame stillness does not count as suspension, and Brownian motion still exists.');
   }
   const stable=holds.filter(h=>!h.warmup),duration=stable.reduce((sum,h)=>sum+h.end.t-h.start.t,0);
   const V0=stable.reduce((sum,h)=>sum+h.V*(h.end.t-h.start.t),0)/duration;
   const row={number:measurements.length+1,protocol:'grounded fall and prolonged position null',vf,V0,
    ...suspensionCharge(vf,V0,known),fall,falls,fallTime,bracket,holds,duration,
    netNullDisplacement:stable.at(-1).end.z-stable[0].start.z};
-  if(!measurements.length)note('suspension-voltage',`连续 ${duration.toFixed(0)} s 的悬浮电压均值 ${V0.toFixed(2)} V；保留完整位置、时间及电压记录。`);
+  if(!measurements.length)note('suspension-voltage',`The average suspended voltage over the consecutive ${duration.toFixed(0)} s is ${V0.toFixed(2)} V. Keep complete records of time, position, and voltage.`);
   return row;
  }
  function* run(){
-  note('initial',reversing?'双极源有两个稳定触点，无中位档；等幅换向测速。':'接地下降、精密直流悬浮；滤波电源与细标线用于长时间判定平均漂移。');
+  note('initial',reversing?'The bipolar source has two stable contacts, without a mid-position stop; it operates with equal-amplitude commutation for speed measurement.':'Measure the fall with grounded plates and suspend the drop with precision DC. Use the filtered supply and fine scale marks to track mean drift over time.');
   yield* front();if(!read.controls().lamp)yield click('lamp');
   if(read.controls().timerRunning)yield click('timer:start');yield click('timer:reset');yield click('timer:start');
   const stage=read.controls().stage;if(Math.abs(stage)>1e-9)yield click('stage','turn',-stage/.0001);
-  yield* view(calibrationView);known=read.known();note('calibration','读取极板间距、温度、气压、油密度及黏度；计算时包含空气浮力和滑移修正。');yield* front();
+  yield* view(calibrationView);known=read.known();note('calibration','Reading the electrode spacing, temperature, air pressure, oil density, and viscosity; the calculation includes air buoyancy and slip corrections.');yield* front();
   while(measurements.length<10){
    if(attempts++>=36)throw Error('Not enough independent measurable droplets');
-   try{const id=yield* prepare();const row=reversing?yield* reversal(id):yield* nullBalance(id);measurements.push(row);summary.readings.push({number:row.number,q:row.q,voltage:row.V??row.V0,fall:row.fall?.slope??row.fall,duration:row.duration});note('drop-'+row.number,`第 ${row.number} 滴：V = ${(row.V??row.V0).toFixed(2)} V，q = ${row.q.toExponential(5)} C。`);}
+   try{const id=yield* prepare();const row=reversing?yield* reversal(id):yield* nullBalance(id);measurements.push(row);summary.readings.push({number:row.number,q:row.q,voltage:row.V??row.V0,fall:row.fall?.slope??row.fall,duration:row.duration});note('drop-'+row.number,`Drop ${row.number}: V = ${(row.V??row.V0).toFixed(2)} V, q = ${row.q.toExponential(5)} C.`);}
    catch(e){if(!(e instanceof Lost))throw e;summary.readings.push({discarded:e.message,attempt:attempts});}
   }
   fit=commonCharge(measurements.map(m=>m.q),reversing?.015:.02);complete=true;
   // Author-only measurement metadata: pure public replay need not invoke the
   // policy to reproduce every physical snapshot field.
   summary.report=report();
-  note('result',`由 ${measurements.length} 滴的电量拟合共同电荷单位：e = ${fit.e.toExponential(6)} C。不是代入现实常数。`,true);
+  note('result',`Fit a common charge unit to the charges on ${measurements.length} drops. The measured e is ${fit.e.toExponential(6)} C.`,true);
   yield {action:'answer',e:Number(fit.e.toPrecision(7))};
  }
- note('initial',reversing?'双极源有两个稳定触点，无中位档；等幅换向测速。':'接地下降、精密直流悬浮；滤波电源与细标线用于长时间判定平均漂移。');
+ note('initial',reversing?'The bipolar source has two stable contacts, without a mid-position stop; it operates with equal-amplitude commutation for speed measurement.':'Measure the fall with grounded plates and suspend the drop with precision DC. Use the filtered supply and fine scale marks to track mean drift over time.');
  const iterator=run();return {next:()=>{const n=iterator.next();return n.done?null:n.value;},report};
 }

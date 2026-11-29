@@ -30,11 +30,11 @@ export function createPolicy(state,renderer,view,readDisplay) {
    throw Error('Reference requires a completed, non-overflowing displayed gate');
   records[key]={N:r.count,T:r.time,...(r.hardened?{startS}:{})};
   summary.readings.push({channel:key,count:r.count,time_s:r.time,...(r.hardened?{startS}:{})});
-  yield* photo(name,`${caption}：N = ${r.count}，T = ${r.time.toFixed(2)} s。`,meterView(state));
+  yield* photo(name,`${caption}: N = ${r.count}, T = ${r.time.toFixed(2)} s.`,meterView(state));
  }
  function* actions() {
-  note('overview','从本底、A、B、A+B 四次整数计数测量 G–M 管的非延长型死时间。',false,4.5);
-  yield* photo('detector','观察封闭的虚拟计数室。A、B 独立选择，测量过程中不改变几何。',detectorView(state));
+  note('overview','Use four counts to measure the nonparalyzable dead time of the Geiger–Müller tube. Record background alone, source A, source B, and A and B together.',false,4.5);
+  yield* photo('detector','Inspect the enclosed counting chamber. Select sources A and B independently and keep their geometry fixed during counting.',detectorView(state));
   yield front();
   if(!read().power)yield camera.hit('power','press');
   if(read().running)yield camera.hit('start','press');
@@ -46,11 +46,11 @@ export function createPolicy(state,renderer,view,readDisplay) {
   }
   yield* select(false,false);
   yield* turnTo('gate',1200,()=>read().gateSeconds,G.gatePitch);
-  yield* photo('controls','设积分时间 1200 s；旋钮每圈 60 s，每小格 1 s，有上下限。',controlsView(state));
-  yield* measure('background',false,false,'background','两通道关闭，测本底');
-  yield* measure('a',true,false,'source-a','只开 A，计数含本底');
-  yield* measure('b',false,true,'source-b','只开 B，计数含本底');
-  yield* measure('ab',true,true,'combined','同时开 A+B，计数含本底');
+  yield* photo('controls','Set the gate time to 1200 s. Each full turn changes the setting by 60 s and each division by 1 s, within the knob’s travel limits.',controlsView(state));
+  yield* measure('background',false,false,'background','Close both source channels and measure the background count.');
+  yield* measure('a',true,false,'source-a','Open only A and record the count, including background.');
+  yield* measure('b',false,true,'source-b','Open only B and record the count, including background.');
+  yield* measure('ab',true,true,'combined','Open both A and B and record the count, including background.');
   const rates=Object.fromEntries(Object.entries(records).map(([k,r])=>[k,r.N/r.T]));
   const tau=read().hardened?decayTwoSourceDeadTime(records):twoSourceDeadTime(rates);
   // Renewal-count uncertainty, propagated through the four-rate equation.
@@ -64,8 +64,8 @@ export function createPolicy(state,renderer,view,readDisplay) {
   const deadTime=tau*1e6;
   summary.estimate={deadTime,standardUncertaintyUS:uncertaintyUS};summary.controls={positive:{deadTime,expectedSuccess:true},wrong:{deadTime:deadTime*1.25,expectedSuccess:false}};
   yield front();
-  yield* photo('record','当前原始计数与实时间读数。',meterView(state));
-  note('result',`测得死时间约 ${deadTime.toFixed(1)} µs，统计标准不确定度约 ${uncertaintyUS.toFixed(1)} µs。提交 deadTime，单位 µs。`,true,6);
+  yield* photo('record','Read the accumulated count and elapsed time.',meterView(state));
+  note('result',`The measured dead time is ${deadTime.toFixed(1)} µs with statistical standard uncertainty ${uncertaintyUS.toFixed(1)} µs. Submit deadTime in µs.`,true,6);
   yield {action:'answer',deadTime:Number(deadTime.toFixed(2))};
  }
  const iterator=actions();

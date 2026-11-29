@@ -29,20 +29,20 @@ export function createDiffractionPolicy(state,renderer,view,read){
   summary.readings.push({kind,B:q.B.x,ADU_B:q.B.adu,frameTime:q.frameTime});return q.B;
  }
  function* gain(value){while(read(['gain']).gain!==value)yield camera.hit('gain','press');}
- note('overview','细丝衍射装置：准直高斯光源、横移夹具、傅里叶透镜、轴向相机平台和原始信号显示器。',false);
+ note('overview','Fine-wire Diffraction Device: Collimated Gaussian Light Source, Transverse Movement Fixture, Fourier Lens, Axial Camera Platform, and Original Signal Monitor.',false);
  function* actions(){
-  yield* photo('control-scales','激光铭牌和位移控制器：光束半径、实际位置、SET 指令及每圈行程。',calibrationView());
+  yield* photo('control-scales','Laser Label and Displacement Controller: Beam radius, actual position, SET command, and per-turn stroke.',calibrationView());
   const controls=read(['wireMm','beamRadiusMm','wavelengthNm']);yield front();
   const wireShot={...specimenView(),target:[G.wireX,G.axisY+controls.wireMm,G.axisZ]};
-  yield* photo('wire-mount','竖直细丝固定在上下夹头内；横移平台与透镜之间留有光路间隙。',wireShot);
-  yield front();yield* photo('initial-camera','初始相机屏幕：校准数据、ND 滤光片规格、原始游标数值和激光状态。');
+  yield* photo('wire-mount','The vertical wire is held between the upper and lower clamps. The translation stage leaves the optical path to the lens clear.',wireShot);
+  yield front();yield* photo('initial-camera','Initial Camera Screen: Calibration data, ND filter specifications, original cursor values, and laser status.');
   const cal=read(['power','focalMm','wavelengthNm','pixelMm','wireLensMm','darkADU']);yield front();
-  yield* photo('position-commands','位置控制器分别显示 SET 指令与实际编码器位置。',calibrationView());
+  yield* photo('position-commands','The position controller displays both the SET command and the actual encoder position.',calibrationView());
   if(!cal.power)yield camera.hit('laser','press'); // warm-up occurs during real carriage travel
   yield* target('focus',cal.focalMm);yield* target('wire',G.wireMin);yield wait(.2);yield front();
-  yield* photo('carriage-motion','轴向相机平台、探测面和缆线；准直示意光线在碰到不透明细丝时终止。',opticsView());
+  yield* photo('carriage-motion','Axial camera platform, detection surface, and cable; the collimation indicates that the light is terminated when it encounters an opaque filament.',opticsView());
   yield wait(2);yield wait(1);yield front();
-  yield* photo('blank-plane','细丝处于横移端点；相机显示未遮挡光束、沿阵列 s 坐标和原始 ADU。',measuringView());
+  yield* photo('blank-plane','The thin filament is at the end point of its lateral movement; the camera shows no obstruction of the light beam, along the array s coordinates and the original ADU.',measuringView());
   for(let i=0;Math.abs(read(['focusMm']).focusMm-cal.focalMm)>.001||Math.abs(read(['wireMm']).wireMm-G.wireMin)>.001;i++){
    if(i===12)throw Error('Visible carriage encoder did not settle');yield wait(1);
   }
@@ -65,10 +65,10 @@ export function createDiffractionPolicy(state,renderer,view,read){
   const asymmetry=blank.reduce((n,p)=>n+Math.log(p.plus/p.minus),0);
   const sine=Math.sign(asymmetry)*Math.sqrt(1-cosine*cosine),Dmat=1-cal.wireLensMm/cal.focalMm;
   summary.readings.push({kind:'blank-calibration',cosine,sine,observedK});
-  yield* photo('blank-calibration','未遮挡高斯光束的两侧翼部游标；原始 ADU 和阵列坐标可直接读出。');
-  yield front();yield* photo('return-wire','横移编码器及 SET 指令；同一根细丝仍固定在原夹具内。',calibrationView());
+  yield* photo('blank-calibration','The unobstructed Gaussian beam has both wings visible; the original ADU and array coordinates can be read directly.');
+  yield front();yield* photo('return-wire','Horizontal displacement encoder and SET command; the same thin filament is still fixed in the original fixture.',calibrationView());
   yield* target('wire',0);yield wait(2);yield wait(1);yield front();
-  yield* photo('focal-plane-live','细丝重新进入光束；显示器横坐标是沿实际阵列的 s，而非另一坐标方向的投影。',measuringView());
+  yield* photo('focal-plane-live','The thin filament re-enters the beam; the horizontal coordinate of the display corresponds to the s along the actual array, not the projection in another coordinate direction.',measuringView());
   if(Math.abs(read(['wireMm']).wireMm)>.001)throw Error('Wire has not settled in the beam');
   while(read(['spanMm']).spanMm!==G.spans.at(-1))yield camera.hit('span','press');
   const optical=s=>s*cosine*cal.focalMm/(cal.focalMm+Dmat*s*sine);
@@ -116,7 +116,7 @@ export function createDiffractionPolicy(state,renderer,view,read){
   if(intervals<2)throw Error('Too little usable detector range for a separated interval');
   const span=G.spans.find(s=>s>end+.3*period)??G.spans.at(-1);
   while(read(['spanMm']).spanMm!==span)yield camera.hit('span','press');
-  note('outer-window','当前量程包含同侧的外部暗纹；显示的刻度、游标和 ADU 都是原始读数。',false);
+  note('outer-window','The current range includes the external dark lines on the same side; the displayed scale, vernier, and ADU are all original readings.',false);
   // The first endpoint already has an independent native-pixel refinement.
   yield* target('cursorA',first);
   const centre=nearest(end,pixel),step=3*pixel,samples=[];
@@ -129,7 +129,7 @@ export function createDiffractionPolicy(state,renderer,view,read){
   yield* target('cursorB',vertexFromADU(centre,step,samples));const q=read(['A','B']);
   summary.readings.push({kind:'outer-interval',A:q.A.x,B:q.B.x,intervals,ADU_A:q.A.adu,ADU_B:q.B.adu,
    wavelengthNm:cal.wavelengthNm,focalMm:cal.focalMm,beamRadiusMm:w,wireLensMm:cal.wireLensMm,cosine,sine});
-  yield* photo('outer-fringes','同侧外部暗纹的游标：A = '+q.A.x.toFixed(4)+' mm，B = '+q.B.x.toFixed(4)+' mm。两处原始 ADU 同时显示。');
+  yield* photo('outer-fringes','Cursors on outer dark fringes on the same side. A = '+q.A.x.toFixed(4)+' mm, B = '+q.B.x.toFixed(4)+' mm. The raw ADU values at both points are displayed together.');
   const coefficient=lambdaF**2/(2*Math.PI**2*w*w);
   const corrected=s=>{const y=optical(s);return y-coefficient/y;};
   const slope=(corrected(q.B.x)-corrected(q.A.x))/intervals;
@@ -137,7 +137,7 @@ export function createDiffractionPolicy(state,renderer,view,read){
   summary.readings.push({slopeMmPerFringe:slope,
    rawD:lambdaF*intervals/(optical(q.B.x)-optical(q.A.x)),
    unprojectedD:lambdaF*intervals/(q.B.x-q.A.x),D});
-  note('result','最后的游标位置与相机标定仍留在显示器上；光学模型及计算见人类操作指南。',true,6);
+  note('result','The final cursor position and camera calibration are still displayed on the monitor; details of the optical model and calculations can be found in the human operation guide.',true,6);
   yield {action:'answer',D};
  }
  const sequence=actions();return {next(){return sequence.next().value??null;}};

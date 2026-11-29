@@ -71,7 +71,7 @@ export function createPolicy(state,renderer,view,readDisplay) {
   yield* set('cursorB','cursorB',Math.round(xs.at(-1)*10)/10,G.cursor.pitch);
   const cal=read(),scale=G.calibrationUm/(cal.cursorB-cal.cursorA);
   summary.readings.push({source:'raster endpoints and displayed cursor encoders',cursorA:cal.cursorA,cursorB:cal.cursorB,scale});
-  note('标定','从标尺图像找边缘，读两只手动游标的像素位置。');
+  note('Calibration','Find edges from the scale image and read the pixel positions of the two manual cursors.');
   yield camera.hit('slide','press');yield* set('interval','intervalS',.2,G.interval.pitch);
   yield camera.hit('record','press');yield wait(76.8);
   if(read().recording||read().frameCount!==G.bufferFrames)throw Error('Incomplete raw image buffer');
@@ -81,7 +81,7 @@ export function createPolicy(state,renderer,view,readDisplay) {
   const mt=rows.reduce((q,p)=>q+p.t,0)/rows.length,my=rows.reduce((q,p)=>q+p.variance*scale**2,0)/rows.length;
   const diffusion=rows.reduce((q,p)=>q+(p.t-mt)*(p.variance*scale**2-my),0)/rows.reduce((q,p)=>q+(p.t-mt)**2,0)/4;
   summary.readings.push({source:'176 raw images; reference-side localization, linking and drift removal',rows,diffusion});
-  note('结果','参考操作者自行定位、跨帧匹配和拟合；仪器只提供原始图像与时间。');
+  note('Result','The experiment requires the operator to locate, match across frames, and fit the data manually. The instrument only provides the original images and time.');
   yield {action:'answer',diffusion};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

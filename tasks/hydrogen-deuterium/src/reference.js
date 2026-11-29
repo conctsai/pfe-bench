@@ -76,35 +76,35 @@ export function createPolicy(state,renderer,view,readDisplay) {
   return [Math.round(centre-45),Math.round(centre+45)];
  }
  function* actions() {
-  note('总览','同帧门积分光谱仪；读出为明确标定的 LN 转换器与串行 RC 前端。',false);
-  yield* photo('放电管','Ne 标准灯与 H+D 混合放电管共用光谱入口。',sourceView(state));
+  note('Overview','The spectrometer integrates gates within a single frame. The readout uses a calibrated LN converter and cascaded RC front end.',false);
+  yield* photo('discharge tube','The Ne standard lamp and the mixed H+D discharge tube share the spectrometer entrance.',sourceView(state));
   yield front();
-  yield* photo('参考刻度','标准波长、串行 RC 及 LN 转换器刻度/工厂参考代码；这些是仪器校准规格。',calibrationView(state));
+  yield* photo('Reference Scale','Read the standard wavelengths, cascaded RC specifications, and LN converter scale and factory reference codes.',calibrationView(state));
   yield front();if(!readDisplay().power)yield camera.hit('power','press');
   yield* select('H+D');yield wait(8);yield* expose();
   if(!readDisplay().zoom)yield camera.hit('zoom','press');
-  yield* photo('初始谱','初始宽缝长曝光的原始 LN ADC 波形；'+(readDisplay().overload?'实际达到 ADC 上限。':'当前帧未削顶。'));
+  yield* photo('initial spectrum','Raw LN ADC waveform from the initial long exposure with a wide slit. '+(readDisplay().overload?'Actual ADC limit reached.':'The current frame is unclipped.'));
   yield front();yield* set('exposure',1,'exposureS',G.exposure);
-  yield* photo('保持帧','SET 改为 1.0 s，HOLD 和 FRAME 仍指向之前的实际采集。');
+  yield* photo('Held frame','Set the exposure to 1.0 s. HOLD and FRAME still refer to the previous acquisition.');
   yield front();yield* expose();
-  yield* photo('宽狭缝','缩短曝光的宽缝新帧；纵轴是 LN ADC 原始代码，仍有光学重叠和 RC 拖尾。');
+  yield* photo('Wide slit','Acquire a new wide-slit frame with a shorter exposure. The raw LN ADC codes still show overlapping optical lines and RC tails.');
   yield front();yield* select('dark');yield* expose();yield* gate(200,280);
   if(readDisplay().zoom)yield camera.hit('zoom','press');
-  yield* photo('暗谱','1 s 遮光位的原始 LN 代码；暗谱不含照明连续背景。');
+  yield* photo('dark spectrum','Record the raw LN codes in a 1 s dark exposure with the light blocked. The illumination continuum is absent.');
   const dark1=linearize(reading('1 s dark raw-code mean').mean);
   yield front();yield* select('Ne');yield* set('slit',20,'slitUm',G.slit);
   yield* set('exposure',3,'exposureS',G.exposure);yield* expose();
   const bNe=yield* background(),k=nominalK();
   yield* gate(60,180);if(!readDisplay().zoom)yield camera.hit('zoom','press');
-  yield* photo('标准线一','Ne 653.2882 nm 主线及实际光栅旁线。逐像元代码由端点和原始门和之差确定；RC采用公开时钟规格。');
+  yield* photo('Standard Line One','Inspect the Ne 653.2882 nm main line and grating satellites. Recover pixel codes from the endpoint and differences of raw gate sums. Use the specified clock for the RC response.');
   const first=reading('first Ne raw group'),[l1,r1]=bounds(first.centroid);
   const s1=yield* sweep('Ne1 native codes',l1,r1);
   const ne1=analyzeNeOrders(s1,bNe,k);
   summary.readings.push({label:'Ne1 measured principal and adjacent-order areas',...ne1});
   yield* gate(Math.round(ne1.minus.centroid)-9,Math.round(ne1.plus.centroid)+9);
-  yield* photo('光栅响应','Ne 主线与两侧光学旁线；图中仍是原始 LN ADC 波形，旁线不是另一种样品元素的读数。');
+  yield* photo('Grating response','Inspect the Ne main line and its optical satellites on both sides in the raw LN ADC trace. These satellites arise from the grating.');
   yield front();yield* gate(880,990);
-  yield* photo('标准线二','Ne 659.8953 nm 主线及旁线。两个主线的恢复质心标定 Littrow 波长几何。');
+  yield* photo('Standard Line Two','Use the recovered centroids of the Ne 659.8953 nm line and the other Ne main line to calibrate the Littrow wavelength geometry. Identify the satellites separately.');
   const second=reading('second Ne raw group'),[l2,r2]=bounds(second.centroid);
   const s2=yield* sweep('Ne2 native codes',l2,r2);
   const ne2=analyzeNeOrders(s2,bNe,k);
@@ -119,7 +119,7 @@ export function createPolicy(state,renderer,view,readDisplay) {
   yield front();yield* select('dark');
   yield* set('slit',120,'slitUm',G.slit);yield* set('exposure',5,'exposureS',G.exposure);
   yield* expose();yield* gate(200,280);
-  yield* photo('长曝光暗谱','5 s 遮光原始代码，用于相同曝光的连续谱平场扣除。');
+  yield* photo('Long exposure dark spectrum','Retain the raw codes from a 5 s dark exposure for subtraction from the continuum flat field at the same exposure.');
   const dark5=linearize(reading('5 s dark raw-code mean').mean);
   yield front();yield* select('Ne');
   const flats=[];
@@ -128,16 +128,16 @@ export function createPolicy(state,renderer,view,readDisplay) {
    const blocks=yield* continuumBlocks('Ne continuum flat '+(j+1),left,right);
    flats.push(flatFromBlocks(blocks,left,right,dark5,bFlat,k));
    yield* gate(left,right);
-   yield* photo('连续谱平场 '+(j+1),'120 µm、5 s Ne 连续谱覆盖同位素像元。此门 GATE CLEAR；远处 Ne 线可饱和。已记录五像元门均值和边界作平滑相对响应标定。');
+   yield* photo('Continuum flat field '+(j+1),'A 120 µm, 5 s Ne continuous spectrum covers the isotope pixels. This gate is GATE CLEAR; the Ne lines in the distance are saturated. The mean values of five pixels at the gate and the boundary have been recorded for a smooth relative response calibration.');
   }
   const flat=averageFlats(flats);
   summary.readings.push({label:'relative response interpolated from observed continuum blocks',pixels:flat});
   yield front();yield* select('H+D');
   yield* set('slit',20,'slitUm',G.slit);yield* set('exposure',1,'exposureS',G.exposure);
   yield* expose();const bHD=yield* background();
-  yield* photo('背景','H+D 新帧的线外原始代码均值。两同位素将使用同一帧和已独立测得的相对响应。');
+  yield* photo('Background','Read the mean off-line code in the new H+D frame. Use the same frame and the independently measured relative response for both isotopes.');
   yield* gate(left-10,right+28);
-  yield* photo('双线分辨','20 µm、1.0 s 混合管主线与光学旁线；原始 LN ADC 波形未自动线性化、平场或解混。');
+  yield* photo('Resolve the doublet','At 20 µm and 1.0 s, the mixed-tube spectrum contains main lines and optical satellites. The display shows LN ADC codes before linearization, flat-field correction, or deblending.');
   const samples=yield* sweep('H+D endpoint code',left,right);
   const width=p=>pixelBandwidthRatio(p,geometryCal);
   const D=correctedOpticalGate(samples,flat,left,split,dark1,bHD,k,width);
@@ -145,15 +145,15 @@ export function createPolicy(state,renderer,view,readDisplay) {
   summary.readings.push({label:'same-frame main-window areas before grating de-mixing',short:D.area,long:H.area,k});
   yield* gate(left,split);
   const dRaw=reading('D raw log-code gate');
-  yield* photo('氘积分','氘门 '+left+'–'+split+' px，原始 LN NET '+dRaw.net+
-   ' ct；此主线区也含氢的光学旁线。恢复光学面积后用 Ne 实测系数分离。');
+  yield* photo('Deuterium Integral','Deuterium gate '+left+'–'+split+' px, raw LN NET = '+dRaw.net+
+   ' counts. This gate also includes a hydrogen optical side line. Recover the line area and separate the contributions using the measured Ne coefficients.');
   yield* gate(split+1,right);
   const hRaw=reading('H raw log-code gate');
-  yield* photo('氢积分','氢门 '+(split+1)+'–'+right+' px，原始 LN NET '+hRaw.net+
-   ' ct；此区也含氘的光学旁线。两主门仍来自同一 FRAME，最终作传递矩阵校正。');
+  yield* photo('Hydrogen Integral','Hydrogen gate '+(split+1)+'–'+right+' px, raw LN NET = '+hRaw.net+
+   ' counts. This gate also includes a deuterium side line. Apply the transfer matrix to both main gates from the same frame.');
   if(D.area<=0||H.area<=0||dRaw.serial!==hRaw.serial)throw Error('Invalid same-frame areas');
   const ratio=Math.round(opticalRatio(D.area,H.area,transferCal)*10000)/10000;
-  note('结果','由实测 Ne 主/旁线传递系数解混同帧两主门面积，I_D/I_H ≈ '+ratio.toFixed(4)+'（单位 1）。',true,5.5);
+  note('Result','Unmix the two main-gate areas from one frame using the measured Ne main- and side-line transfer coefficients. I_D/I_H ≈ '+ratio.toFixed(4)+' (dimensionless).',true,5.5);
   yield {action:'answer',ratio};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

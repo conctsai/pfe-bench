@@ -24,19 +24,19 @@ export function createOtdrPolicy(state,renderer,view,read) {
  }
  const reduce=r=>(r.A.returnDb-r.B.returnDb)/(2*(r.B.distanceKm-r.A.distanceKm));
  function* actions() {
-  note('overview','单端 OTDR：死区引纤串联待测卷盘，末端开路，无第二台探测器。',false);
+  note('overview','The single-ended OTDR connects to the test spool through a launch fiber covering the dead zone. The far end is open.',false);
   if(!read().power)yield camera.hit('power','press');
   if(read().running)yield camera.hit('run','press');
   yield* pulse(100);
-  yield* photo('calibration','读取 850 nm、群折射率及横纵刻度。纵轴为 10 log 功率比的原始返回 dB，不是已除二的单程损耗。');
+  yield* photo('calibration','Reading of 850 nm, group refractive index, and horizontal and vertical scales. The vertical axis represents the original return in dB of the 10 log power ratio, not the single-pass loss after division by two.');
   yield front();
   if(!read().connected)yield camera.hit('connect','press');
-  yield* photo('connection','将唯一的 FIBER LINK 接到 0.500 km 死区引纤；引纤之后接待测卷盘，远端只保留开路端面。',fiberView());
+  yield* photo('connection','Connect FIBER LINK to the 0.500 km launch fiber, followed by the test spool. Leave the far end of the spool open.',fiberView());
   yield front();yield camera.hit('run','press');
   yield wait(.000015);
-  yield* photo('flight','首次发射后 15 µs：只有往返光已到达的距离单元出现，远处尚未采集。');
+  yield* photo('flight','15 µs after the first launch: Only the distance units for round-trip light have been reached; distant areas have not yet been captured.');
   yield wait(.25);
-  yield* photo('trace','完整背向散射轨迹：沿程接头产生损耗台阶、反射和恢复尾；选择相邻接头之间的同质直线段。');
+  yield* photo('trace','Complete backscattering trajectory: Lossy steps are generated at the course joints, followed by reflection and recovery tails; select homogeneous straight segments between adjacent joints.');
   const snap=km=>Number((Math.round(km/O.sampleKm)*O.sampleKm).toFixed(3));
   // Scan exactly the quantized ordinates drawn on the LCD for a straight,
   // descending .55 km interval. Local steps/reflection recovery fail this check.
@@ -55,20 +55,20 @@ export function createOtdrPolicy(state,renderer,view,read) {
   }
   const [aKm,bKm]=interval(read());
   yield front();yield* cursor('cursorA',aKm);yield* cursor('cursorB',bKm);
-  yield* photo('controls','A、B 独立编码旋钮每圈 0.50 km，步长 0.005 km；两个光标均需手动放置。',cursorView());
+  yield* photo('controls','A and B independent coding knobs have a circumference of 0.50 km per turn, with a step size of 0.005 km; both cursors need to be placed manually.',cursorView());
   yield front();
-  const first=observe('100 ns 双光标');
-  yield* photo('cursors',`A ${first.A.distanceKm.toFixed(3)} km / ${first.A.returnDb.toFixed(2)} dB；B ${first.B.distanceKm.toFixed(3)} km / ${first.B.returnDb.toFixed(2)} dB。只记原始距离与返回电平。`);
+  const first=observe('100 nanoseconds dual cursor');
+  yield* photo('cursors',`A ${first.A.distanceKm.toFixed(3)} km / ${first.A.returnDb.toFixed(2)} dB; B ${first.B.distanceKm.toFixed(3)} km / ${first.B.returnDb.toFixed(2)} dB. Only record the original distance and return level.`);
   yield front();yield* pulse(200);yield wait(.25);
   const [repeatA,repeatB]=interval(read(),aKm+.03);
   yield* cursor('cursorA',repeatA);yield* cursor('cursorB',repeatB);
   yield camera.hit('run','press');
-  const repeat=observe('200 ns 换点复测');
-  yield* photo('repeat',`增宽脉冲后重新采集并 HOLD。A ${repeat.A.distanceKm.toFixed(3)} km / ${repeat.A.returnDb.toFixed(2)} dB；B ${repeat.B.distanceKm.toFixed(3)} km / ${repeat.B.returnDb.toFixed(2)} dB。脉宽影响返回电平与空间分辨率，不应改变均匀段斜率。`);
+  const repeat=observe('200 nanoseconds point re-measurement');
+  yield* photo('repeat',`After widening the pulse, re-collect and HOLD. A ${repeat.A.distanceKm.toFixed(3)} km / ${repeat.A.returnDb.toFixed(2)} dB; B ${repeat.B.distanceKm.toFixed(3)} km / ${repeat.B.returnDb.toFixed(2)} dB. Pulse width affects the return level and spatial resolution, and the slope of the uniform section should not be changed.`);
   const one=reduce(first),two=reduce(repeat);
   if(Math.abs(one-two)>.02)throw Error('Independent OTDR slopes do not agree');
   const attenuation=(one+two)/2;
-  note('result',`原始返回 dB 包含往返衰减：α=(R_A−R_B)/[2(z_B−z_A)]。两次独立计算为 ${one.toFixed(3)}、${two.toFixed(3)} dB/km，平均 ${attenuation.toFixed(3)} dB/km。`,true,6);
+  note('result',`The original return in dB includes round-trip attenuation: α=(R_A−R_B)/[2(z_B−z_A)]. The two independent calculations yielded ${one.toFixed(3)} and ${two.toFixed(3)} dB/km, with an average of ${attenuation.toFixed(3)} dB/km.`,true,6);
   yield {action:'answer',attenuation};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

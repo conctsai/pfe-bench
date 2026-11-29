@@ -34,12 +34,12 @@ export function createPolicy(state,renderer,view) {
  }
 
  function* actions() {
-  note('overview','扫描磁场并从四端读数测定巨磁电阻特性',false);
-  yield* photo('coil','查看励磁线圈和磁场传感器',coilView(state));
+  note('overview','Scanning a magnetic field and measuring giant magnetoresistance properties by reading from four terminals',false);
+  yield* photo('coil','Examining the excitation coil and magnetic field sensor',coilView(state));
   yield front();
   const samplePose=sampleView(state);
   yield camera.lookAt(samplePose.target,90,2,samplePose.zoom);
-  yield* photo('sample','查看被测样品和四端电阻接线',samplePose);
+  yield* photo('sample','Inspecting the Sample and Four-Terminal Resistor Wiring',samplePose);
   yield front();
   if(!state.senseOn)yield camera.hit('sense','press');
   if(!state.fieldOn)yield camera.hit('field','press');
@@ -52,13 +52,13 @@ export function createPolicy(state,renderer,view) {
    samples.push({B,R:voltage/G.senseMA,voltage});
    if(k===-10||k===0||k===10){
     const name=k===-10?'negative':k===0?'center':'positive';
-    yield* photo(name,'读取磁场 '+B.toFixed(2)+' mT 与样品电压 '+voltage.toFixed(2)+' mV',meterView(state));
+    yield* photo(name,'Magnetic field = '+B.toFixed(2)+' mT, sample voltage = '+voltage.toFixed(2)+' mV',meterView(state));
     yield front();
    }
   }
   summary.readings.push(...samples);
   const {MR,Bs}=fit(samples,state.variant);
-  note('result','拟合得到磁阻变化率 '+MR.toFixed(2)+'%，饱和磁场 '+Bs.toFixed(2)+' mT',true,5.5);
+  note('result','The fit gives a magnetoresistance ratio of '+MR.toFixed(2)+'% and a saturation field of '+Bs.toFixed(2)+' mT',true,5.5);
   yield {action:'answer',MR,Bs};
  }
  const iterator=actions();

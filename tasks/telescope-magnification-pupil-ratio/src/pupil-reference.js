@@ -43,12 +43,12 @@ export function createPupilPolicy(state,renderer,view,readDisplay) {
    summary.readings.push(reading);return reading;
   }
   function* actions() {
-    note('overview','开普勒望远镜：先调成无焦，再由入瞳和实出瞳直径求放大率大小',false);
+    note('overview','Adjust the Keplerian telescope for afocal operation. Determine its angular magnification from the entrance and real exit pupil diameters.',false);
     if(!state.power)yield camera.hit('power','press');
     if(state.diffuser)yield camera.hit('diffuser','press');
     if(state.screenMode!=='infinity')yield camera.hit('view','press');
     yield* iris(P.apertureMax);
-    yield* photo('alignment-blur','撤出扩散膜；无刻度的无穷远点像只用于调焦');
+    yield* photo('alignment-blur','Retract the diffuser. Focus on the unscaled image of the point at infinity.');
     yield front();
     let bestLength=state.lengthMM,bestSpot=Infinity;
     const checkTube=()=>{
@@ -65,12 +65,12 @@ export function createPupilPolicy(state,renderer,view,readDisplay) {
       yield* length(x);checkTube();
     }
     yield* length(bestLength);
-    yield* photo('aligned','点像最小、最清晰；保持镜间距，不用点像大小计算放大率');
+    yield* photo('aligned','Keep the lens spacing fixed once the point image is smallest and sharpest. Use the pupils for the magnification measurement.');
     yield front();
     yield camera.hit('diffuser','press');
     yield camera.hit('view','press');
     yield* pupil(P.viewerMin);
-    yield* photo('pupil-blur','插入扩散膜和测量屏；离开实出瞳面时孔径像边缘模糊');
+    yield* photo('pupil-blur','Insert the diffuser and measuring screen. The aperture image blurs when the screen is displaced from the real exit pupil.');
     yield front();
     let bestZ=state.viewerMM,bestEdge=Infinity;
     const checkPupil=()=>{
@@ -92,21 +92,21 @@ export function createPupilPolicy(state,renderer,view,readDisplay) {
       yield* pupil(z);checkPupil();
     }
     yield* pupil(bestZ);
-    yield* photo('pupil-rail','用测量头丝杠沿轴向找最锐利的孔径像',pupilRailView(state));
+    yield* photo('pupil-rail','Use the measuring head’s lead screw to find the axial position where the aperture image is sharpest.',pupilRailView(state));
     yield front();
-    yield* photo('real-pupil','磨砂测量屏实际位于目镜后的实出瞳面',pupilPlaneView(state));
+    yield* photo('real-pupil','The frosted screen is at the real exit pupil behind the eyepiece.',pupilPlaneView(state));
     yield front();
-    yield* photo('entrance','沿物镜前的毫米尺读入瞳的两侧边缘',entranceView(state));
+    yield* photo('entrance','Read both edges of the entrance pupil on the millimeter scale in front of the objective.',entranceView(state));
     yield front();
-    yield* photo('exit','在清晰孔径像的毫米分划上读出瞳两侧边缘');
+    yield* photo('exit','Read both edges of the exit pupil on the millimeter scale in the focused aperture image.');
     const first=yield* measurement();
     yield front();
     yield* iris(12);
-    yield* photo('entrance-check','缩小光阑后重新读取入瞳直径',entranceView(state));
+    yield* photo('entrance-check','Reduce the aperture stop and remeasure the entrance pupil diameter.',entranceView(state));
     yield front();
-    yield* photo('exit-check','出瞳随真实光阑同比缩小；重复测量两条边缘');
+    yield* photo('exit-check','The exit pupil shrinks in proportion to the stop. Remeasure both edges.');
     const second=yield* measurement(),M=Math.sqrt((first.D**2-second.D**2)/(8*(first.meanRadiusSquared-second.meanRadiusSquared)));
-    note('result','两次孔径对应的原始强度径向采样独立积分，得到放大率大小约 '+M.toFixed(2)+'；仪器不直接显示比值',true,5.5);
+    note('result','Integrating the two independently sampled radial intensity profiles gives an angular magnification magnitude of about '+M.toFixed(2)+'. The ratio is calculated from the readings.',true,5.5);
     yield {action:'answer',M};
   }
   const iterator=actions();

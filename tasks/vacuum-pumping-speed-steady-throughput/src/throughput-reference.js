@@ -107,7 +107,7 @@ export function createThroughputPolicy(state,renderer,view,readDisplay) {
   yield* photo(throughputPressureView());yield wait(120);
  }
  function* calibrate() {
-  yield* picture('st-references','实体压力基准的标值',throughputReferenceView());
+  yield* picture('st-references','Marked values of the pressure standards',throughputReferenceView());
   const rows=[];
   if(read().coupled) {
    const indices=[1,2,3,4,3,2,1];
@@ -115,7 +115,7 @@ export function createThroughputPolicy(state,renderer,view,readDisplay) {
     yield* source(indices[i]);
     const r=read(),p=r.referencePa[indices[i]-1],y=r.pressurePa;
     if(i>0)rows.push({p,y,branch:i<=3?-1:1,indicationPa:r.pressurePa,headTemperatureK:r.headTemperatureK});
-    note('st-calibration-'+i,'手动选定基准、桥路原始示值、温度与加载方向');
+    note('st-calibration-'+i,'Manually selecting the reference, bridge original readings, temperature, and loading direction');
    }
    const fit=fitGaugePlay(rows);calibration=fit.coefficients;halfWidthPa=fit.halfWidthPa;
    summary.readings.push({kind:'manual-CDG-calibration',rows,...fit});
@@ -125,7 +125,7 @@ export function createThroughputPolicy(state,renderer,view,readDisplay) {
    yield* hit('source','press');yield* photo(throughputPressureView());yield wait(120);
    const r=read(),p=r.referencePa[i],y=r.pressurePa;
    rows.push({p,y,indicationPa:r.pressurePa,headTemperatureK:r.headTemperatureK});
-   note('st-calibration-'+i,'基准压力、原始桥路示值及表头温度');yield* photo(throughputPressureView());
+   note('st-calibration-'+i,'Reference pressure, original bridge reading, and meter head temperature');yield* photo(throughputPressureView());
   }
   calibration=solve3(rows.map(r=>[1,r.p,r.p*r.p]),rows.map(r=>r.y));
   summary.readings.push({kind:'manual-CDG-calibration',rows,coefficients:calibration});
@@ -134,13 +134,13 @@ export function createThroughputPolicy(state,renderer,view,readDisplay) {
  function* humidity() {
   yield* hit('humidityRef','press');yield* photo(flowView());yield wait(24);
   const wet=read();
-  note('st-wet-reference','手动充入的湿气样品压力');
+  note('st-wet-reference','Read the pressure of the manually admitted moist gas sample.');
   yield* hit('humidityRef','press');yield* photo(flowView());yield wait(24);
   const dry=read();
   vapourPa=wet.referenceCellPa-dry.referenceCellPa*wet.meterTemperatureK/dry.meterTemperatureK;
   summary.readings.push({kind:'manual-condensation-reference',wetPressurePa:wet.referenceCellPa,
    dryPressurePa:dry.referenceCellPa,wetTemperatureK:wet.meterTemperatureK,dryTemperatureK:dry.meterTemperatureK,vapourPa});
-  note('st-dry-reference','隔离样品与冷表面的原始压力');
+  note('st-dry-reference','Isolation pressure of the sample from the cold surface');
   yield* hit('humidityRef','press');
  }
  function* settled() {
@@ -180,7 +180,7 @@ export function createThroughputPolicy(state,renderer,view,readDisplay) {
   // operator chooses both clock edges; there are no optical-gate timestamps.
   yield* transitUntil(.8);
   const volumeA=scale();
-  note('st-'+name+'-start','皂膜原始刻度与手动计时起点');
+  note('st-'+name+'-start','Read the initial soap-film scale mark and start the timer.');
   yield* hit('meterClock','press');
   let startMeter=null;
   if(read().coupled){yield* photo(flowView());startMeter=read();}
@@ -188,7 +188,7 @@ export function createThroughputPolicy(state,renderer,view,readDisplay) {
   yield* transitUntil(3.8);
   yield* photo(throughputTubeView());
   const volumeB=scale();
-  note('st-'+name+'-end','皂膜原始刻度与手动计时终点');
+  note('st-'+name+'-end','Read the final soap-film scale mark and stop the timer.');
   yield* hit('meterClock','press');
   yield* photo(flowView());
   const m=read();
@@ -215,8 +215,8 @@ export function createThroughputPolicy(state,renderer,view,readDisplay) {
   return result;
  }
  function* run() {
-  note('st-overview','手动阀门、原始压力与皂膜容积刻度',false,4);
-  yield* picture('st-mark','压力标记',throughputPlateView());
+  note('st-overview','Manual Valves, Original Pressure, and Soap Film Volume Scale',false,4);
+  yield* picture('st-mark','pressure mark',throughputPlateView());
   if(!read().pump)yield* hit('pump','press');yield* hit('valve','turn',4);yield* hit('inlet','turn',-4);yield* hit('zero','press');
   // Let the observed side-vessel and quartz-witness stability test determine
   // the warm-up time, instead of adding an unconditional pre-soak.
@@ -232,7 +232,7 @@ export function createThroughputPolicy(state,renderer,view,readDisplay) {
   const reduction=read().nonideal?fitNonidealSteady(points,null,mark):{speed:speedFromSteadyPoints(points[0],points[1])};
   const speed=reduction.speed;summary.readings.push({kind:'manual-reduction',points,reduction});
   summary.controls={positive:{speed,expectedSuccess:true},wrong:{speed:speed*1.2,expectedSuccess:false}};
-  note('st-result','最后原始压力读数与测量提交',true,6);yield {action:'answer',speed};
+  note('st-result','Final pressure reading and measurement submission',true,6);yield {action:'answer',speed};
  }
  const it=run();return compactReference(it,view,REFERENCE_FRONT);
 }

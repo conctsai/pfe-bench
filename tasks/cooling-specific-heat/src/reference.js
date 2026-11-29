@@ -16,16 +16,16 @@ export function createPolicy(state,renderer,view) {
  const {camera,summary,note,front,wait}=referenceTools(state,renderer,view);
  const photo=pose=>camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
  function* actions() {
-  note('overview','在相同的散热条件下比较标准件与未知金属的降温速度',false);
-  note('samples','查看两个试样、温度探头和散热装置');
+  note('overview','Comparing the cooling rates of standard materials and unknown metals under the same heat dissipation conditions',false);
+  note('samples','Inspect the two specimens, temperature probes, and cooling apparatus.');
   yield photo(sampleView(state));
   yield front();
-  note('calibration','读取试样质量和标准件的比热容');
+  note('calibration','Read the specimen masses and the specific heat capacity of the reference material.');
   yield photo(calibrationView(state));
   yield front();
   if(state.heater)yield camera.hit('heater','press');
   const meter=meterView(state);
-  note('initial','停止供热后记录两支温度计的初始示值');
+  note('initial','Record the initial readings of two thermometers after the heating is stopped.');
   yield photo(meter);
   const record=()=>summary.readings.push({t:nearest(state.t,.1),ref:nearest(state.refC,.01),sample:nearest(state.sampleC,.01)});
   record();
@@ -33,7 +33,7 @@ export function createPolicy(state,renderer,view) {
   const high=Math.floor(minStart-3);
   const low=Math.floor(state.ambientC+(minStart-state.ambientC)*.65);
   for(let i=0;Math.max(state.refC,state.sampleC)>low&&i<100;i++){
-   if(i===0)note('cooling','保持散热条件一致，推进仿真时间并记录两条冷却曲线');
+   if(i===0)note('cooling','Maintain consistent heat dissipation conditions, prolong the simulation time, and record two cooling curves.');
    yield wait(10);
    record();
   }
@@ -44,9 +44,9 @@ export function createPolicy(state,renderer,view) {
   };
   const refSeconds=interval('ref'),sampleSeconds=interval('sample');
   const c=G.referenceHeat*state.refMassG/state.sampleMassG*sampleSeconds/refSeconds;
-  note('compare','比较两个试样分别从 '+high+' °C 降到 '+low+' °C 所用的时间');
+  note('compare','Compare the times required for the two specimens to cool from '+high+' °C to '+low+' °C.');
   yield wait(0);
-  note('result','根据冷却时间和质量比，测得未知试样比热容 '+c.toFixed(1)+' J/(kg·K)',true,5.5);
+  note('result','The cooling times and mass ratio give the unknown specimen a specific heat capacity of '+c.toFixed(1)+' J/(kg·K)',true,5.5);
   yield {action:'answer',c};
  }
  const iterator=actions();

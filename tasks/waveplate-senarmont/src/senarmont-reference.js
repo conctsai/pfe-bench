@@ -8,12 +8,12 @@ export function createSenarmontReference(state,renderer,view,readDisplay){
  function* settle(){for(let k=0;k<12;k++){yield wait(2);if(!read().moving){yield wait(.8);return;}}throw Error('Motion did not settle');}
  function* measure(name,P,Q,A,cal){
   yield* setAngle('P',P+cal.zeros.P);yield* setAngle('Q',Q+cal.zeros.Q);yield* setAngle('A',A+cal.zeros.A);yield* settle();yield camera.hit('record','press');
-  const r=read();if(r.overload)throw Error('Saturated power');const row={name,power:r.power,encoders:r.encoders,slide:r.slide};summary.readings.push(row);yield* photo(name,'记录光功率和各原始角度示值。');return r.power;
+  const r=read();if(r.overload)throw Error('Saturated power');const row={name,power:r.power,encoders:r.encoders,slide:r.slide};summary.readings.push(row);yield* photo(name,'Record the optical power and the values at each original angle.');return r.power;
  }
  function* actions(){
-  note('overview','独立光学元件、载台、角度编码器和光功率表。',false);
-  yield* photo('markings','记录波长、轴向刻记和分辨率。',calibrationView());const cal=read().calibration;summary.calibration=cal;
-  yield* photo('meter','查看原始光功率表。');if(read().lamp)yield camera.hit('power','press');while(read().range!==2)yield camera.hit('range','press');yield* settle();const dark=read().power;summary.dark=dark;
+  note('overview','Independent optical components, stage, angle encoder, and optical power meter.',false);
+  yield* photo('markings','Recording wavelength, axial scale, and resolution.',calibrationView());const cal=read().calibration;summary.calibration=cal;
+  yield* photo('meter','Review the original optical power meter.');if(read().lamp)yield camera.hit('power','press');while(read().range!==2)yield camera.hit('range','press');yield* settle();const dark=read().power;summary.dark=dark;
   yield camera.hit('power','press');yield* turnTo('X',G.slideMax,()=>read().slideDemand,G.slidePitch);yield* settle();
   const qPlus=yield* measure('q45',45,0,45,cal),qMinus=yield* measure('q135',45,0,135,cal);
   const pq=(cal.extinction.P-1)/(cal.extinction.P+1)*(cal.extinction.A-1)/(cal.extinction.A+1);
@@ -30,7 +30,7 @@ export function createSenarmontReference(state,renderer,view,readDisplay){
   const cd=calc(`${S1}*(1+${ratio})/(2*sqrt(${ratio}))`,S1*(1+ratio)/(2*Math.sqrt(ratio)));
   const delta=calc(`acos(${Math.max(-1,Math.min(1,cd))})*180/pi`,Math.acos(Math.max(-1,Math.min(1,cd)))*180/Math.PI);
   summary.calculation={delta,compensatorDegrees,ratio,tf,ts,S1};summary.publicCallsIncludingArithmetic=state.action_index+2+summary.arithmetic.length;
-  note('result','利用原始强度和独立轴向透射测量求延迟。',true,5);yield {action:'answer',delta};
+  note('result','Determine retardance from the measured intensities and independent axis transmissions.',true,5);yield {action:'answer',delta};
  }
  const it=actions();return {next:()=>it.next().value??null};
 }

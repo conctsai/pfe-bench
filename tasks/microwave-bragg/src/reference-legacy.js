@@ -13,13 +13,13 @@ export function createLegacyPolicy(state,renderer,view) {
   return row;
  }
  function* actions() {
-  note('overview','改变试样与接收器的角度，测量周期晶面的间距',false);
+  note('overview','Changing the angle between the specimen and the receiver, measuring the spacing of the periodic crystal faces.',false);
   if(!state.power)yield camera.hit('power','press');
-  note('lattice','观察有限层数的周期试样和两只微波喇叭');
+  note('lattice','Observation of periodic specimens with a limited number of layers and two microwave antennas');
   yield photo(latticeView(state));
   yield front();
   yield* setting(12);
-  note('angles','按晶面与出射方向的几何关系，分别调整两只转台');
+  note('angles','Adjust the two turntables according to the geometric relationship between the crystal face and the exit direction.');
   yield photo(angleView(state));
   yield front();
   let best={theta:12,signal:-Infinity};
@@ -29,7 +29,7 @@ export function createLegacyPolicy(state,renderer,view) {
    if(best.signal>30&&theta>=best.theta+2&&row.signal<best.signal*.65)break;
   }
   if(best.signal<=30)throw Error('No first-order diffraction peak');
-  note('coarse','从接收电压随角度的变化定位第一衍射峰');
+  note('coarse','Locating the first diffraction peak by the variation of the received voltage with angle');
   yield photo(meterView(state));
   yield front();
   const center=best.theta;
@@ -41,10 +41,10 @@ export function createLegacyPolicy(state,renderer,view) {
   const index=fine.reduce((best,row,i)=>row.signal>fine[best].signal?i:best,0);
   const peak=fine[index];
   yield* setting(peak.theta);
-  note('peak','细扫确认衍射峰，晶面角约 '+peak.theta.toFixed(1)+'°');
+  note('peak','The fine scan locates the diffraction peak at a lattice-plane angle of about '+peak.theta.toFixed(1)+'°');
   yield photo(meterView(state));
   const d=(299.792458/G.frequencyGHz)/(2*Math.sin(peak.theta*Math.PI/180));
-  note('result','由微波波长和一级峰角求得晶面间距 '+d.toFixed(2)+' mm',true,5.5);
+  note('result','The microwave wavelength and first-order peak angle give a plane spacing of '+d.toFixed(2)+' mm',true,5.5);
   yield {action:'answer',d};
  }
  const iterator=actions();

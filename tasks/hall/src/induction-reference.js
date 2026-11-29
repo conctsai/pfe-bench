@@ -32,7 +32,7 @@ export function reduceScan(points) {
 }
 export function createInductionPolicy(state,renderer,getView,read) {
  const {camera,summary,note,turnTo,front,wait}=referenceTools(state,renderer,getView);
- note('apparatus','交流串联反向双线圈；CH1 接校准分流器，CH2 接轴向拾取线圈。目标仍为 +1.500 A 的直流等效场。',false,4);
+ note('apparatus','The two AC coils are connected in series opposition. CH1 measures the calibrated shunt and CH2 the axial pickup coil. Determine the equivalent DC field at +1.500 A.',false,4);
  const points=[];
  function record(name) {
   const r=read(),B=signedField(r),z=r.z+r.calibration.offset;
@@ -43,13 +43,13 @@ export function createInductionPolicy(state,renderer,getView,read) {
  }
  function* program() {
   yield front();
-  note('pickup-calibration','记录匝面积、有限绕组尺寸与 +1.20 mm 中心偏置。物理高度 = 编码器高度 + 偏置；上方为 +Z。');
+  note('pickup-calibration','Read the pickup coil’s area-turns product, winding dimensions, and +1.20 mm center offset. Physical height equals encoder height plus offset, with +Z upward.');
   yield camera.lookAt([40,-146.7,60],0,5,4);
   yield wait(.3);yield front();
   yield* turnTo('amplitude',75,()=>read().amplitude,10);
   yield* turnTo('frequency',55,()=>read().frequencySet,10);
   if(!read().power)yield camera.hit('power','press');
-  note('series-coils','两只线圈绕向相反；拾取线圈被导轨限制在轴线上，法向固定为 +Z。旋钮改变行程命令，真实位移需经过时间。');
+  note('series-coils','The two coils have opposite winding directions; the pickup coil is confined to the axis by the guide rail, and is fixed in the +Z direction normally. The knob changes the displacement command, and the actual displacement takes time to occur.');
   yield camera.lookAt([0,-101.6,205],0,12,2.6);
   yield wait(.7);
   for(const [i,z] of [144,152,160,168,176].entries()) {
@@ -57,7 +57,7 @@ export function createInductionPolicy(state,renderer,getView,read) {
    yield* turnTo('height',z-read().calibration.offset,()=>read().zCommand,2);
    yield wait(.25);
    if(i===1) {
-    note('translation','移动中的拾取线圈会产生额外的运动感应电压；等待导轨停止及示波器重新采满数据。');
+    note('translation','The pickup coil in motion generates an additional motion-induced voltage; wait for the guide rail to stop and the oscilloscope to re-fill with data.');
     yield camera.lookAt([0,-101.6,205],0,12,2.6);
    }
    for(let j=0;read().moving;j++){if(j>8)throw Error('Stage did not settle');yield wait(1);}
@@ -71,20 +71,20 @@ export function createInductionPolicy(state,renderer,getView,read) {
     yield wait(.8);
    }
    const measured=record('scan-'+z);points.push({z:measured.z,B:measured.B});
-   note('scope-'+z,'z = '+measured.z.toFixed(2)+' mm：V1pp = '+measured.data.V1pp.toFixed(4)+' V，V2pp = '+
-    (measured.data.V2pp*1000).toFixed(3)+' mV，Δφ = '+measured.data.phase+'°。电压与电流相差四分之一周期；不能只拟合无符号振幅。',false,4);
+   note('scope-'+z,'z = '+measured.z.toFixed(2)+' mm: V1pp = '+measured.data.V1pp.toFixed(4)+' V, V2pp = '+
+    (measured.data.V2pp*1000).toFixed(3)+' mV, Δφ = '+measured.data.phase+'°. Voltage and current differ by a quarter cycle. Retain the sign of the measured response in the fit.',false,4);
    yield wait(.3);
    if(i===0) {
     yield camera.hit('pickupReverse','press');yield wait(.8);
     const reverse=record('reversed-leads');
-    note('polarity-reversal','交换拾取端子后 Δφ = '+reverse.data.phase+'°，相位翻转约 180°。恢复端子定义后，同一点的有符号场应一致。',false,4);
+    note('polarity-reversal','After swapping the pickup terminals, Δφ = '+reverse.data.phase+'°, a phase reversal of about 180°. Restoring the terminal convention gives the same signed field at this position.',false,4);
     yield wait(.3);yield camera.hit('pickupReverse','press');yield wait(.8);
    }
   }
   const solved=reduceScan(points),answer={action:'answer',G:Number(solved.G.toPrecision(7)),z0:Number(solved.z0.toFixed(3))};
   summary.answer={G:answer.G,z0:answer.z0};
-  note('final-answer','用相位恢复符号，并由 −V2pp·Rsh·sin(Δφ)/(2πf·NA·V1pp) 得到每安培场；乘 +1.500 A 后拟合局部三次曲线。零点 '+
-   answer.z0.toFixed(3)+' mm；该点有符号斜率 '+answer.G.toFixed(6)+' T/m。有限探头平均误差已独立校核。',true,6);
+  note('final-answer','Recover the sign from the phase. Compute field per ampere from −V2pp·Rsh·sin(Δφ)/(2πf·NA·V1pp), multiply by +1.500 A, and fit a local cubic. Zero crossing = '+
+   answer.z0.toFixed(3)+' mm, signed slope at that point = '+answer.G.toFixed(6)+' T/m. Spatial averaging by the finite probe was checked independently.',true,6);
   yield answer;
  }
  const iterator=program();return {next(){return iterator.next().value??null;}};

@@ -40,29 +40,29 @@ export function createPolicy(state,renderer,view,read) {
   summary.readings.push(row);return row;
  }
  function* actions() {
-  note('overview','水平自转轴、可移动砝码、转速计和单窗口光电计时器。',false,4);
-  yield* photo('structure','转子与砝码的实际安装位置。',rotorView(state));
+  note('overview','Horizontal shaft, sliding weights, tachometer, and single-window optical timer.',false,4);
+  yield* photo('structure','Actual installation position of the rotor and weights.',rotorView(state));
   yield front();if(!read().clamped)yield camera.hit('clamp','press');
   if(read().power)yield camera.hit('motor','press');yield wait(30);
-  yield* photo('tach-zero','静止转子的转速计示数。',tachView(state));
+  yield* photo('tach-zero','Speed indication of a stationary rotor.',tachView(state));
   const zero=read().rpm;summary.readings.push({label:'stationary',rpm:zero});
   const groups=[];
   for(const [j,x] of [90,130].entries()) {
    yield front();if(!read().clamped)yield camera.hit('clamp','press');
    if(read().power){yield camera.hit('motor','press');yield wait(30);}
    yield* lever(x);yield* speed(2400);
-   yield* photo('lever-'+j,`砝码中心指针 ${read().leverMm.toFixed(1)} mm。`,leverView(state));
+   yield* photo('lever-'+j,`The center index of the weight reads ${read().leverMm.toFixed(1)} mm.`,leverView(state));
    yield front();yield camera.hit('motor','press');yield wait(15);
    yield camera.hit('clamp','press');yield wait(8);
    const row=yield* capture('load-'+j,zero);groups.push(row);
-   note('interval-'+j,`${row.turns} 圈，${row.timeS.toFixed(2)} s；已保存同期转速读数。`,false,4);
+   note('interval-'+j,`${row.turns} turns in ${row.timeS.toFixed(2)} s. The simultaneous rotational-speed reading has been saved.`,false,4);
   }
   const a=groups[0],b=groups[1];
   const estimate=calc('mass_kg*g*(r1-r0)_m/(K1-K0)',(a.massG/1000)*G.gravity*(b.leverMm-a.leverMm)/1000/(b.K-a.K));
   summary.calculation={zeroRPM:zero,loadMeasurements:groups,inertia:estimate};
   summary.publicCallsIncludingArithmetic=state.action_index+2+summary.arithmetic.length;
   if(summary.publicCallsIncludingArithmetic>250)throw Error('Public reference budget exceeded');
-  note('answer',`转动惯量 ${estimate.toPrecision(5)} kg·m²。`,true,5);
+  note('answer',`Moment of inertia = ${estimate.toPrecision(5)} kg·m².`,true,5);
   yield {action:'answer',inertia:estimate};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

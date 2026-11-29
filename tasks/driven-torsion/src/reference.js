@@ -50,16 +50,16 @@ export function createPolicy(state,renderer,view,readDisplay) {
  }
  const description=p=>{
   const q=p.samples.at(-1);
-  return `${p.f.toFixed(3)} Hz；游标 ${q.timeSeconds.toFixed(2)} s，A ${q.A_V.toFixed(3)} V、B ${q.B_V.toFixed(3)} V`;
+  return `${p.f.toFixed(3)} Hz; Cursor ${q.timeSeconds.toFixed(2)} s, A ${q.A_V.toFixed(3)} V, B ${q.B_V.toFixed(3)} V`;
  };
  function* actions() {
-  note('overview','封闭式恒力矩扭摆与原生 A/B 时间记录器',false);
-  yield* photo('instrument','封闭式非接触光学头；外壳铭牌标示平衡 A/B 输出及内部角行程',wheelView(state));
-  yield* photo('connections','固定后壁的 DRIVE 与 A/B 密封接头；电缆接入真实端子',driveView(state));
+  note('overview','Enclosed constant-torque torsion pendulum and two-channel A/B time recorder',false);
+  yield* photo('instrument','Inspect the sealed noncontact optical head. Its nameplate gives the balanced A/B outputs and internal angular travel.',wheelView(state));
+  yield* photo('connections','Inspect the DRIVE and A/B connectors on the rear panel and trace the cables to their terminals.',driveView(state));
   yield front();
-  yield* photo('calibration','对数光电头校准：二值轨道、同心狭缝、暗/亮电流及 V/dec 标定',plateView(state));
+  yield* photo('calibration','Logarithmic Photoelectric Head Calibration: Binary Track, Concentric Slit, Dark/Bright Current, and V/dec Calibration',plateView(state));
   yield front();
-  yield* photo('input-calibration','输入网络：LP 电容为标称值、增益待定；已校准的 REF 正弦源与 HP 参数',inputView(state));
+  yield* photo('input-calibration','Input network: LP capacitance is nominal, gain to be determined; calibrated REF sine source and HP parameters',inputView(state));
   yield* source('REF');
   const held=readDisplay('recordMode').recordMode==='HOLD';
   yield* controls();if(held)yield camera.hit('hold','press');
@@ -75,10 +75,10 @@ export function createPolicy(state,renderer,view,readDisplay) {
   electronics=calibrateInputs(calSamples,calState.referenceOriginAgeSeconds);
   summary.inputCalibration={samples:calSamples,originAgeSeconds:calState.referenceOriginAgeSeconds,measured:electronics};
   const cq=readDisplay('cursorSeconds','cursorA_V','cursorB_V');
-  yield* photo('reference',`REF 保持记录；游标 ${cq.cursorSeconds.toFixed(2)} s：A ${cq.cursorA_V.toFixed(3)} V、B ${cq.cursorB_V.toFixed(3)} V`);
+  yield* photo('reference',`Record reference; Cursor ${cq.cursorSeconds.toFixed(2)} s: A ${cq.cursorA_V.toFixed(3)} V, B ${cq.cursorB_V.toFixed(3)} V`);
   yield* source('HEAD');
   const status=readDisplay('status').status;
-  yield* photo('controls','当前输入已回 HEAD；旧 REF 记录仍在 HOLD，随后恢复采集',controlsView(state));
+  yield* photo('controls','The current input has been set to HEAD; the old REF record is still in HOLD, and will be resumed later.',controlsView(state));
   if(status==='OFF')yield camera.hit('power','press');
   yield* turnTo('torque',G.torque.min,()=>readDisplay('torqueMnM').torqueMnM,G.torque.perTurn);
   // Begin at the middle of public control travel, not a specimen value.
@@ -108,10 +108,10 @@ export function createPolicy(state,renderer,view,readDisplay) {
    if(!fine.every(p=>p.resolved))throw Error('Unresolved local scan');
    fit=responseFit(fine);
   }
-  yield* photo('scan',`局部恒力矩扫描末端的保持记录：${description(fine.at(-1))}`);
+  yield* photo('scan',`Held trace at the end of the local constant-torque sweep. ${description(fine.at(-1))}`);
   const peak=yield* measure(fit.frequency);
   if(!peak.resolved)throw Error('Unresolved peak record');
-  yield* photo('peak',`机械峰附近的对数光电记录（振幅经完整校准恢复）：${description(peak)}`);
+  yield* photo('peak',`Log photoelectric recording near the mechanical peak (amplitude fully calibrated and restored): ${description(peak)}`);
   // Legal exact-response reduction: a fourth observed point near the predicted
   // peak checks the three-point curve. Explicit crossing searches remain usable;
   // a prescribed acquisition history is not part of result-only grading.
@@ -120,7 +120,7 @@ export function createPolicy(state,renderer,view,readDisplay) {
    peakAmplitudeDeg:peak.A,halfAmplitudeDeg:peak.A/Math.sqrt(2),
    fittedLowHz:verified.low,fittedHighHz:verified.high,reciprocalResponseFit:verified,
    initialThreePointFit:fit,method:'four native calibrated amplitudes; exact reciprocal-response fit'};
-  note('result',`屏幕仍为峰附近的对数光电记录。四个实测振幅的幅频拟合给出峰约 ${verified.frequency.toFixed(3)} Hz，Q ≈ ${verified.Q.toFixed(2)}；半功率频率为拟合值，非游标直接读数。`,true,6);
+  note('result',`The screen still shows logarithmic photoelectric records near the peak. The amplitude-frequency fits of the four measured amplitudes yield a peak of approximately ${verified.frequency.toFixed(3)} Hz, with Q ≈ ${verified.Q.toFixed(2)}; the half-power frequency is a fitted value, not a direct reading from a cursor.`,true,6);
   yield {action:'answer',frequency:verified.frequency,Q:verified.Q};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

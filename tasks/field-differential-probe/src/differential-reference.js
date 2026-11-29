@@ -5,7 +5,7 @@ import {D,contactView,meterView,sourceView,sheetView,labelView,controllerView} f
 // internal sensor reading, zero-error parameter or verifier field is available.
 export function createDifferentialPolicy(s,renderer,view,readDisplay){
  const {camera,summary,note,turnTo,front,wait}=referenceTools(s,renderer,view);
- note('overview','定距双探针：红、蓝两端均随探头移动，浮地电表只读两端电势差。',false);
+ note('overview','Fixed-distance double probe: Both the red and blue ends move with the probe, and the floating meter only measures the potential difference between the two ends.',false);
  const set=(axis,value)=>turnTo('stage:'+axis,value,()=>s.command[axis],D.pitch[axis]);
  function read(){
   const m=readDisplay();
@@ -29,29 +29,29 @@ export function createDifferentialPolicy(s,renderer,view,readDisplay){
   yield* set('z',-.4);yield wait(2);
  }
  function* actions(){
-  yield* photo('fork','观察两个独立的金属尖端和绝缘叉架；固定间距 s = 20.00 mm。',contactView(s));
+  yield* photo('fork','Observe two independent metal tips and an insulating stand; the fixed distance s = 20.00 mm.',contactView(s));
   yield front();
   if(!s.meterPower)yield camera.hit('meter:power','press');
   if(!s.shorted)yield camera.hit('meter:short','press');
   yield wait(1.5);
   yield camera.hit('meter:zero','turn',-read().display/.1);
   yield wait(1.5);
-  yield* meterPhoto('zero','短接差分输入，调零后读数应接近 0.000 V。');
+  yield* meterPhoto('zero','Short the differential inputs, and after zeroing, the reading should be close to 0.000 V.');
   yield camera.hit('meter:short','press');
   if(!s.power)yield camera.hit('source:power','press');
   if(s.reverse)yield camera.hit('source:reverse','press');
   const marked=Number(s.targetVoltage.toFixed(3)),shown=readDisplay().sourceVoltage;
   yield camera.hit('source:voltage','turn',(marked-shown)/16);
-  yield* photo('excitation','将电源设为 P 旁标明的电极电压，不改变所求条件。',sourceView(s));
+  yield* photo('excitation','Set the power supply to the electrode voltage indicated beside P. Do not change the conditions being considered.',sourceView(s));
   yield front();
-  yield* photo('point','读取纸面原生坐标；双尖的中点必须对准 P。',sheetView(s));
+  yield* photo('point','Read the coordinates on the paper. Center the midpoint between the two probe tips on P.',sheetView(s));
   yield front();
-  yield* photo('condition','近读 P 的坐标和指定 U_AB；电源开关不改变题目指定条件。',labelView(s));
+  yield* photo('condition','Read the coordinates of point P and the specified U_AB. The voltage condition at P is fixed independently of the power switch.',labelView(s));
   yield front();
   yield* set('z',50);yield wait(2);
   yield* set('x',s.point[0]);yield* set('y',s.point[1]);yield* set('angle',0);
   yield wait(2);yield wait(1);
-  yield* photo('centering','控制器显示实际 X、Y、离纸高度 h 和方位 θ；不是场强。',controllerView(s));
+  yield* photo('centering','The controller displays the actual X, Y, height h from the paper, and azimuth θ; it does not display the field strength.',controllerView(s));
   yield front();
   yield* set('z',-.4);yield wait(1);yield wait(1);yield wait(1);
   const axes=[];
@@ -62,10 +62,10 @@ export function createDifferentialPolicy(s,renderer,view,readDisplay){
     if(s.reverse)yield camera.hit('source:reverse','press');
     yield camera.hit('source:voltage','turn',(voltage-readDisplay().sourceVoltage)/16);
     yield wait(1.5);const plus=capture('positive-'+angle+'-'+voltage);
-    yield* meterPhoto('p-'+angle+'-'+voltage,'读取正激励下稳定的原始电压');
+    yield* meterPhoto('p-'+angle+'-'+voltage,'Read the steady voltage with forward excitation.');
     yield camera.hit('source:reverse','press');yield wait(1.5);
     const minus=capture('negative-'+angle+'-'+voltage);
-    yield* meterPhoto('m-'+angle+'-'+voltage,'同一接触位置下读取反向激励的原始电压');
+    yield* meterPhoto('m-'+angle+'-'+voltage,'Reverse the excitation and read the voltage at the same contact position.');
     rows.push({voltage,positive:plus.deltaV,negative:minus.deltaV,normalized:(plus.deltaV-minus.deltaV)/(2*voltage)});
    }
    // Interpolation of y/U versus U^2 to the small-signal intercept. This uses
@@ -80,7 +80,7 @@ export function createDifferentialPolicy(s,renderer,view,readDisplay){
   summary.axes=axes;summary.calculationCalls=18;
   summary.answer={Ex,Ey};
   summary.method='electrical reversal at each fixed probe orientation; polynomial extrapolation of differential transfer to zero excitation, then scale to the specified field';
-  note('result',`由实测电势差计算：Ex ≈ ${Ex.toFixed(3)} V/m，Ey ≈ ${Ey.toFixed(3)} V/m。s = 0.02000 m，注意负号。`,true,7);
+  note('result',`Based on measured potential differences, the following calculations are made: Ex ≈ ${Ex.toFixed(3)} V/m, Ey ≈ ${Ey.toFixed(3)} V/m. s = 0.02000 m, note the negative sign.`,true,7);
   yield {action:'answer',Ex,Ey};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

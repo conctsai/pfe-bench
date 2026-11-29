@@ -6,7 +6,7 @@ export function createPolicy(state,renderer,view,readDisplay) {
  const {camera,summary,note,turnTo,front,wait}=referenceTools(state,renderer,view);
  const read=()=>{
   const r=readDisplay();
-  if(r.overload||!Number.isFinite(r.forceMN))throw Error('测力计超量程');
+  if(r.overload||!Number.isFinite(r.forceMN))throw Error('Force meter exceeding the range');
   return {forceMN:r.forceMN,stageMm:r.stageMm,gaugeMm:r.gaugeMm,carrierState:r.carrierState,gaugeHigh:r.gaugeHigh};
  };
  const setStage=d=>turnTo('stage',d,()=>read().stageMm,G.stagePitch);
@@ -23,7 +23,7 @@ export function createPolicy(state,renderer,view,readDisplay) {
  function* carry(to) {
   const from=to==='gauge'?'force':'gauge';
   yield front();
-  yield* photo(to==='gauge'?'取下干环':'取回载架','C1 载架以顶部握片搬运；细环不受夹持压力。',carrierView(state,from));
+  yield* photo(to==='gauge'?'Remove the dry ring':'Retrieving the Carrier','C1 Carrier is handled with a top grip; the thin ring is not subjected to clamping pressure.',carrierView(state,from));
   yield camera.hit('carrier','pick');yield move(0,0,4);yield move(0,-24,0);
   yield front();
   // This handling pitch is engraved on the gauge certificate. It is NOT a ring dimension.
@@ -32,10 +32,10 @@ export function createPolicy(state,renderer,view,readDisplay) {
    const step=Math.max(-250,Math.min(250,remaining));yield move(step,0,0);remaining-=step;
   }
   yield move(0,24,0);yield {action:'release'};
-  if(read().carrierState!==(to==='gauge'?'OPTICAL SEAT':'FORCE SEAT'))throw Error('载架尚未落座');
+  if(read().carrierState!==(to==='gauge'?'OPTICAL SEAT':'FORCE SEAT'))throw Error('The carrier frame has not been seated yet.');
   yield front();
-  yield* photo(to==='gauge'?'干环在座':'原环复装',to==='gauge'?
-   '同一细环位于干式光学座；下方物镜与丝保持间隙。':'C1 已回到测力叉座；环、悬丝和原液槽再次对准。',carrierView(state,to));
+  yield* photo(to==='gauge'?'Dry ring on the seat':'Recycle',to==='gauge'?
+   'The same thin ring is located in the dry optical mount; the lower objective lens maintains a gap with the thread.':'C1 has returned to the force measuring fork station; the ring, suspension wire, and original solution tank are aligned again.',carrierView(state,to));
  }
  function* findWire(start) {
   if(read().gaugeHigh)yield camera.hit('objective','press');
@@ -45,67 +45,67 @@ export function createPolicy(state,renderer,view,readDisplay) {
    if(!edges)continue;
    const centre=read().gaugeMm+((edges[0]+edges[1])/2-image.width/2)*G.gauge.lowField/image.width;
    yield* setGauge(centre);yield camera.hit('objective','press');
-   if(!thinWirePair(renderer.opticalPixels(),G.gauge.highField))throw Error('高倍率视场未覆盖环丝');
+   if(!thinWirePair(renderer.opticalPixels(),G.gauge.highField))throw Error('High-power field of view unovershadowed ring filament');
    return;
   }
-  throw Error('未从光学视场找到细环轮廓');
+  throw Error('No fine ring contour was found in the optical field of view.');
  }
  function* edge(index,name,caption) {
   // Pixel locations are from the actual LCD optical image, not analytic hidden edges.
   const image=renderer.opticalPixels(),pair=thinWirePair(image,G.gauge.highField);
-  if(!pair)throw Error('缺少可读的丝边缘');
+  if(!pair)throw Error('Lack of readable thread edges');
   yield* setGauge(read().gaugeMm+(pair[index]-image.width/2)*G.gauge.highField/image.width);
   const x=read().gaugeMm;
   summary.readings.push({kind:name,Xmm:x});
-  yield* photo(name,`${caption}；编码器 X = ${x.toFixed(3)} mm。`,gaugeView(state));
+  yield* photo(name,`${caption}. The encoder reads X = ${x.toFixed(3)} mm.`,gaugeView(state));
   return x;
  }
  function* actions() {
-  note('总览','圆环拉脱仪与非接触光学量具；C1 是本次唯一的圆环载架。',false);
-  yield* photo('刚度铭牌','测力刚度、密度、润湿条件和位移基准均为公开标定常数。',plateView(state));
+  note('Overview','Ring puller and non-contact optical measuring tool; C1 is the only ring carrier used in this experiment.',false);
+  yield* photo('Stiffness Plate','The force stiffness, density, wettability conditions, and displacement reference are all publicly calibrated constants.',plateView(state));
   yield front();yield* setStage(9);yield wait(1.6);
   // A public overhead look clears the foreground enclosure before focusing the base plate.
   yield {action:'look',horizontal:-10,vertical:46};
-  yield* photo('光学标定','量具标明行程、编码器分辨率、两档视场和载架座间距。',gaugePlateView(state));
+  yield* photo('Optical Calibration','The measuring tools indicate the stroke, encoder resolution, two-stage field of view, and the distance between the carrier mounts.',gaugePlateView(state));
   yield* carry('gauge');
-  yield front();yield* photo('量具视场','手动测量显微镜：左侧为原生投影与分划，右侧仅显示编码器位置。',gaugeView(state));
+  yield front();yield* photo('Measuring Instrument Field of View','On the measuring microscope, the projection and reticle appear on the left. Read the encoder position on the right.',gaugeView(state));
   yield* findWire(0);
-  const lo=yield* edge(0,'左外缘','分划对应左侧环丝的外边缘');
-  const li=yield* edge(1,'左内缘','分划对应左侧环丝的内边缘');
+  const lo=yield* edge(0,'left outer edge','Mark the outer edge of the left-hand ring wire');
+  const li=yield* edge(1,'inner left edge','Marking the inner edge of the left-hand ring wire');
   yield* findWire(li+6);
-  const ri=yield* edge(0,'右内缘','分划对应右侧环丝的内边缘');
-  const ro=yield* edge(1,'右外缘','分划对应右侧环丝的外边缘');
+  const ri=yield* edge(0,'right inner edge','Marking the inner edge of the right-hand ring wire');
+  const ro=yield* edge(1,'right outer edge','Marking the outer edge of the right-hand ring wire');
   const Dout=ro-lo,Din=ri-li,Rmm=(Dout+Din)/4,amm=(Dout-Din)/4;
-  summary.readings.push({kind:'干环几何',DoutMm:Dout,DinMm:Din,meanRadiusMm:Rmm,wireDiameterMm:2*amm});
+  summary.readings.push({kind:'Dry ring geometry',DoutMm:Dout,DinMm:Din,meanRadiusMm:Rmm,wireDiameterMm:2*amm});
   yield* carry('force');yield wait(1.6);
   yield front();yield camera.hit('tare','press');yield camera.hit('clear','press');
-  yield* photo('去皮','原环在空气中重新落座，干环去皮后力显示为 0.00 mN。');
+  yield* photo('Tare','Seat the dry ring in air and tare it. The force display reads 0.00 mN.');
   yield front();yield* setStage(-1.2);yield wait(1.4);yield camera.hit('clear','press');
-  summary.readings.push({kind:'浸没',...read()});
-  yield* photo('浸润','液槽已升高；原环完整浸润。',ringView(state));yield front();
+  summary.readings.push({kind:'submerge',...read()});
+  yield* photo('Wetting the ring','Raise the liquid bath until the entire ring is wetted.',ringView(state));yield front();
   let peakShot=false,risingShot=false,released=false,peakMN=-Infinity,peakStageMm=null;
   for(let i=0;i<57;i++) {
    const d=Number((-.6+i*.15).toFixed(2));yield* setStage(d);yield wait(1.4);
    const r=read();if(r.forceMN>peakMN){peakMN=r.forceMN;peakStageMm=r.stageMm;}
-   summary.readings.push({kind:'扫描',stageMm:r.stageMm,forceMN:r.forceMN});
+   summary.readings.push({kind:'scanning',stageMm:r.stageMm,forceMN:r.forceMN});
    if(!risingShot&&r.forceMN>8) {
-    risingShot=true;yield* photo('上升支路','逐点下降后等待，逐点读取原始力和位置。');yield front();
+    risingShot=true;yield* photo('rising branch','After descending point by point, wait and read the original force and position point by point.');yield front();
    }
    if(!peakShot&&peakMN>8&&r.forceMN<peakMN-.12&&r.forceMN>peakMN*.5) {
-    peakShot=true;yield* photo('峰区','已越过力峰，两侧弯月面仍连接液槽。',ringView(state));yield front();
+    peakShot=true;yield* photo('peak region','The force peak has been surpassed, and the meniscus surfaces on both sides are still connected to the liquid tank.',ringView(state));yield front();
    }
    if(peakMN>8&&Math.abs(r.forceMN)<.12&&d>peakStageMm+.15) {
-    released=true;yield* photo('断膜','稳定液桥消失；原环与液面脱离。',ringView(state));yield front();break;
+    released=true;yield* photo('Film rupture','The stable liquid bridge disappears; the original ring detaches from the liquid surface.',ringView(state));yield front();break;
    }
   }
-  if(!released)throw Error('未从实测力的回零确认断膜');
-  const measured={...read(),peakMN,peakStageMm};summary.readings.push({kind:'采样最大值',...measured});
-  yield* photo('读数',`采样最大值 ${measured.peakMN.toFixed(2)} mN，其液槽位置 ${measured.peakStageMm.toFixed(2)} mm；实时力已回零。`);
+  if(!released)throw Error('The force has not returned to zero to confirm film rupture.');
+  const measured={...read(),peakMN,peakStageMm};summary.readings.push({kind:'Maximum sample value',...measured});
+  yield* photo('reading',`The maximum sampling value is ${measured.peakMN.toFixed(2)} mN, and the liquid tank position is ${measured.peakStageMm.toFixed(2)} mm; the real-time force has returned to zero.`);
   // All numeric reduction inputs are measured native digits/pixels or engraved calibration.
   const R=Rmm/1000,a=amm/1000,k=form(state).stiffness;
   const h=(measured.peakStageMm-measured.peakMN/k)/1000;
   const gamma=Number((measured.peakMN/(4*Math.PI*R)-1000*G.density*G.gravity*(a*h-Math.PI*a*a/4)).toFixed(1));
-  note('结果','依据干环几何、实测力峰和标定刚度作薄环压力修正，提交 gamma（mN/m）。',true,5.5);
+  note('Result','Apply the thin-ring pressure correction using the dry-ring geometry, measured peak force, and calibrated stiffness. Submit gamma in mN/m.',true,5.5);
   yield {action:'answer',gamma};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

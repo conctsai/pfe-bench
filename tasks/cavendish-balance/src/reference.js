@@ -44,18 +44,18 @@ export function createPolicy(state,renderer,view,readDisplay){
  const {camera,summary,note,turnTo,front,wait}=referenceTools(state,renderer,view);summary.arithmetic=[];
  function* photo(name,caption,pose){yield front();note(name,caption);yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);}
  function* actions(){
-  note('overview','扭秤、引力球、光斑位置和独立时间读数。',false);
-  yield* photo('structure','检查运动球体和防风罩间隙。',balanceView(state));
-  yield* photo('standards','记录仪器几何与惯量铭牌。',plateView(state));const c=readDisplay().calibration;
+  note('overview','Torsion balance, gravitational ball, position of light spot, and independent time readings.',false);
+  yield* photo('structure','Checking the gap between the moving spherical object and the wind shield.',balanceView(state));
+  yield* photo('standards','Recording the geometry and inertia specifications of the instrument.',plateView(state));const c=readDisplay().calibration;
   yield front();yield camera.hit('record','press');yield* turnTo('source',Math.round(carrierLimits(state.variant)[0]*100)/100,()=>readDisplay().carrier_deg,G.carrierPitch);
-  yield* photo('sample','逐帧读取原始时间、位置和载球方位角。',recorderView(state));
+  yield* photo('sample','Frame-by-frame reading of original time, position, and ball orientation angle.',recorderView(state));
   const t0=readDisplay().time_s,rows=[];
   for(let i=0;i<=80;i++){
    if(i){
     if([20,40,60].includes(i)){
      const before=readDisplay().time_s;
      yield front();yield* turnTo('source',Math.round(carrierLimits(state.variant)[i===40?0:1]*100)/100,()=>readDisplay().carrier_deg,G.carrierPitch);
-     yield* photo('switch-'+i,'改变载球方位，继续采集原始动态读数。',recorderView(state));
+     yield* photo('switch-'+i,'Change the ball orientation and continue collecting the original dynamic readings.',recorderView(state));
      const spent=readDisplay().time_s-before;yield wait(15-spent);
     }else yield wait(15);
    }
@@ -63,7 +63,7 @@ export function createPolicy(state,renderer,view,readDisplay){
   }
   summary.readings=rows;summary.calculation=reduceDynamics(rows,c,summary.arithmetic);
   summary.publicCallsIncludingArithmetic=state.action_index+2+summary.arithmetic.length;
-  note('answer','单颗引力球质量 '+summary.calculation.mass.toFixed(4)+' kg。',true,5);
+  note('answer','Mass of one attracting sphere = '+summary.calculation.mass.toFixed(4)+' kg.',true,5);
   yield {action:'answer',mass:summary.calculation.mass};
  }
  const it=actions();return {next:()=>it.next().value??null};

@@ -35,7 +35,7 @@ export function besselImageReading(renderer,darkBackground=null){
  return energy>1000&&edge>1&&!rim?{sharpness:squared/edge/(energySquared/energy),energy,background}:darkBackground===null?{background}:null;
 }
 export function createBesselPolicy(s,renderer,getView){
- const camera=referenceCamera(renderer,getView),summary={chapters:[{name:'bessel-setup',caption:'保留的贝塞尔光具座：固定物与屏，先拍暗场，再寻找两处清晰倒像。',step:0,duration:4}],readings:[],measurements:[]};
+ const camera=referenceCamera(renderer,getView),summary={chapters:[{name:'bessel-setup',caption:'On the Bessel optical bench, keep the object and screen fixed. Record a dark frame, then find the two lens positions that give sharp inverted images.',step:0,duration:4}],readings:[],measurements:[]};
  s.referenceSummary=summary;let dark=null;
  const cursor=id=>Math.round((s.devices[id].x+opticalPlaneOffset(s,id))*10)/10;
  const front=()=>({action:'front'});
@@ -81,7 +81,7 @@ export function createBesselPolicy(s,renderer,getView){
    best=yield* scan(best-6,best+6,2);
    yield* move(best);summary.measurements.push(cursor('lens'));
    yield front();
-   summary.chapters.push({name:'bessel-image-'+summary.measurements.length,caption:`贝塞尔法第 ${summary.measurements.length} 处实际清晰倒像；透镜游标 ${cursor('lens').toFixed(1)} mm。`,step:s.action_index+1,duration:5});
+   summary.chapters.push({name:'bessel-image-'+summary.measurements.length,caption:`Bessel method, focused position ${summary.measurements.length}. Read the inverted image and the lens index at ${cursor('lens').toFixed(1)} mm.`,step:s.action_index+1,duration:5});
    yield camera.lookAt([S,s.devices.screen.y,s.devices.screen.z],-90,0,8);
    yield {action:'wait',seconds:1};yield* inspectCursor('lens');
   }
@@ -90,7 +90,7 @@ export function createBesselPolicy(s,renderer,getView){
   summary.method='legacy Bessel: unchanged full-aperture spherical lens and native rail; finite-image systematic budget retained';
   summary.L=L;summary.displacement=d;
   const f=Number(((L*L-d*d)/(4*L)).toFixed(2));
-  summary.chapters.push({name:'bessel-answer',caption:`贝塞尔法：L=${L.toFixed(1)} mm，位移 d=${d.toFixed(1)} mm，提交 ${f.toFixed(2)} mm。保留旧全孔径装置的近轴误差预算。`,step:s.action_index+1,duration:5});
+  summary.chapters.push({name:'bessel-answer',caption:`From the object–screen distance L = ${L.toFixed(1)} mm and lens displacement d = ${d.toFixed(1)} mm, submit a focal length of ${f.toFixed(2)} mm. Allow for the paraxial approximation with this full-aperture setup.`,step:s.action_index+1,duration:5});
   yield {action:'answer',f};
  }
  const iterator=run();return {next:()=>iterator.next().value??null};

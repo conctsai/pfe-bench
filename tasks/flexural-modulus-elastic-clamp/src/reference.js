@@ -35,12 +35,12 @@ export function createPolicy(state, renderer, view, readDisplay) {
   return best;
  }
  function* actions() {
-  note('overview','自由梁弯曲共振：先测几何尺寸和质量，再用振幅峰确定动态杨氏模量。',false);
+  note('overview','Free Beam Bend Resonance: First measure the geometric dimensions and mass, then determine the dynamic Young\'s modulus using the amplitude peak.',false);
   // Look down before focusing the rear plaque; do not focus through the beam.
   yield {action:'look',horizontal:-12,vertical:31};
-  yield* photo('constants','读取铭牌上的柔线悬挂示意、自由端与非接触驱动/拾振规格；自由梁根、节点位置和反演公式列在操作指南中。',constantsView());
+  yield* photo('constants','Inspect the flexible suspension, free ends, and noncontact drive and pickup specifications on the nameplate. The guide gives the free-beam characteristic roots, node positions, and inversion formula.',constantsView());
   yield front();
-  yield* photo('specimen','观察矩形试件、柔线悬挂、气隙声激励和非接触拾振头。',specimenView(state));
+  yield* photo('specimen','Inspect the rectangular specimen, suspension threads, air-gap acoustic drive, and noncontact pickup.',specimenView(state));
   yield front();
   if(!read().power) yield camera.hit('power','press');
   if(!read().measuring) yield camera.hit('measure','press');
@@ -53,28 +53,28 @@ export function createPolicy(state, renderer, view, readDisplay) {
    yield front();
    const pose=thicknessMicrometerView({variant:state.variant},d);
    yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,8);
-   note('thickness-micrometer','h 实际接触：读取固定套筒的 0.5 mm 刻线和旋转微分筒的 50 格；每格 0.01 mm，无数字 h 读数。');
+   note('thickness-micrometer','With the anvils touching the specimen, read thickness h from the 0.5 mm sleeve marks and 50 thimble divisions of 0.01 mm each.');
    yield {action:'look',zoom:pose.zoom/8};
    hPixels=readThicknessImage(renderer.captureNativePixels());
    d.thicknessMM=hPixels.reading_mm;
    summary.readings.push({kind:'h-native-pixels',...hPixels});
-   summary.chapters.at(-1).caption=`h 接触读数：套筒 ${hPixels.sleeve_mm.toFixed(1)} mm，微分筒 ${hPixels.thimble_divisions.toFixed(2)} 格，得到 ${hPixels.reading_mm.toFixed(2)} mm。原生图像每 0.01 mm 格约 ${hPixels.pixels_per_division.toFixed(2)} 像素；保守读数界限 ±${hPixels.thickness_error_bound_mm.toFixed(4)} mm。`;
+   summary.chapters.at(-1).caption=`For h, the sleeve reads ${hPixels.sleeve_mm.toFixed(1)} mm and the thimble reads ${hPixels.thimble_divisions.toFixed(2)} divisions, giving ${hPixels.reading_mm.toFixed(2)} mm. Each 0.01 mm division spans about ${hPixels.pixels_per_division.toFixed(2)} pixels, giving a conservative reading bound of ±${hPixels.thickness_error_bound_mm.toFixed(4)} mm.`;
    yield front();
-   yield* photo('thickness-contact','机械 h 头的等长丝杆连接上接触面；下砧位于有保持唇的导轨中。此时上下接触夹住静止梁，原 h 服务互锁已释放。',
+   yield* photo('thickness-contact','The screw of the mechanical h head drives the upper contact. The lower anvil sits in a retaining guide. Both anvils now hold the stationary beam and the h service interlock is released.',
     {target:[pose.target[0],pose.target[1]+6,pose.target[2]-16],horizontal:14,vertical:40,zoom:6});
    yield front();
   }
   summary.readings.push({lengthMM:d.lengthMM,widthMM:d.widthMM,thicknessMM:d.thicknessMM});
   yield* photo('dimensions',mechanicalH?
-   `接触指示点亮：数字长 ${d.lengthMM.toFixed(1)} mm、宽 ${d.widthMM.toFixed(2)} mm；h 的数值已从独立机械微分筒读取。`:
-   `接触指示点亮：长 ${d.lengthMM.toFixed(1)} mm，宽 ${d.widthMM.toFixed(2)} mm，厚 ${d.thicknessMM.toFixed(2)} mm。`,dimensionView(state));
+   `Contact is confirmed. The digital readings give length ${d.lengthMM.toFixed(1)} mm and width ${d.widthMM.toFixed(2)} mm. Read h separately on the mechanical thimble.`:
+   `Contact indicator lighting: length of ${d.lengthMM.toFixed(1)} mm, width of ${d.widthMM.toFixed(2)} mm, thickness of ${d.thicknessMM.toFixed(2)} mm.`,dimensionView(state));
   yield front();
   const locks=read().supportLocks;
   if(locks.left||locks.right) {
    summary.readings.push({supportLocks:{...locks}});
    for(const side of ['left','right']) if(read().supportLocks[side]) yield camera.hit(side+'Lock','press');
    summary.readings.push({supportLocks:{...read().supportLocks}});
-   yield* photo('cuffs','两抱箍已独立释放；图示近端手柄为 OPEN，上下触轮各退让 4 mm，柔线仍承载。h 服务接触先夹住静止梁，才允许切换手柄。',cuffView(state));
+   yield* photo('cuffs','Both clamps are released. The near handle reads OPEN and the upper and lower rollers have each retracted 4 mm. The threads support the beam. The h contacts must hold it stationary before the handles can change position.',cuffView(state));
    yield front();
   }
   for(const [id,fraction] of [['left',.2241575],['right',.7758425]]) {
@@ -82,24 +82,24 @@ export function createPolicy(state, renderer, view, readDisplay) {
    yield* turnTo(id,target,()=>read()[id+'MM'],G.support.pitch);
   }
   yield* turnTo('gap',1,()=>read().gapMM,G.gap.pitch);
-  yield* photo('supports','按操作指南将两根悬线移到距左端 0.22416L 和 0.77584L；两滑架有限位，不能相撞。',specimenView(state));
+  yield* photo('supports','According to the operating instructions, move two suspension wires to positions 0.22416L and 0.77584L from the left end. The two sliding frames have limit positions, and they should not collide with each other.',specimenView(state));
   yield front();
   yield camera.hit('measure','press');
   yield wait(3);
   const mass=read();
   if(!mass.massStable) throw Error('Wait for the load cells to settle');
   summary.readings.push({massG:mass.massG,leftMM:mass.leftMM,rightMM:mass.rightMM});
-  yield* photo('mass',`释放全部夹爪，在柔线称量通道读取质量 ${mass.massG.toFixed(2)} g。`,dimensionView(state));
+  yield* photo('mass',`Release all claws and read the mass of ${mass.massG.toFixed(2)} g in the flexible wire weighing channel.`,dimensionView(state));
   yield front();
   if(read().excitation!=='centre') yield camera.hit('excitation','press');
   yield* turnTo('drive',1,()=>read().drive,G.drive.pitch);
-  yield* photo('sweep','选中点声激励以抑制第二弯曲模态；逐点扫频，每点等待 3 秒，只比较屏幕振幅。',sourceView(state));
+  yield* photo('sweep','Select sound excitation to suppress the second bending mode; sweep through points one by one, with a wait of 3 seconds at each point, and only compare the screen amplitude.',sourceView(state));
   yield front();
   const coarse=yield* scan(70,450,10,'coarse');
   const refined=yield* scan(coarse.frequencyHz-10,coarse.frequencyHz+10,1,'fine');
   const peak=yield* scan(refined.frequencyHz-1,refined.frequencyHz+1,.2,'fine');
   yield* sample(peak.frequencyHz);
-  yield* photo('fine',`细调后峰值频率 ${peak.frequencyHz.toFixed(1)} Hz，拾振位移峰值 ${peak.amplitudeUM.toFixed(3)} μm；梁的形变没有视觉放大。`,receiverView(state));
+  yield* photo('fine',`After fine-tuning, the peak frequency reached ${peak.frequencyHz.toFixed(1)} Hz, and the peak vibration displacement was ${peak.amplitudeUM.toFixed(3)} μm; the deformation of the beam did not cause visual magnification.`,receiverView(state));
   yield front();
   if(hPixels) {
    const dm=G.massResolutionG/2/mass.massG,dL=G.jaws.length.resolution/2/d.lengthMM,
@@ -117,7 +117,7 @@ export function createPolicy(state, renderer, view, readDisplay) {
   const L=d.lengthMM*1e-3,b=d.widthMM*1e-3,h=d.thicknessMM*1e-3,m=mass.massG*1e-3;
   const modulus=48*Math.PI**2*m*L**3*peak.frequencyHz**2
    /(4.730040744862704**4*b*h**3)/1e9;
-  note('result',`由自由梁一阶根 4.73004 和实测尺寸、质量、频率，得到动态杨氏模量约 ${modulus.toFixed(2)} GPa。`,true,6);
+  note('result',`Based on the first-order root of the free beam of 4.73004 and the measured dimensions, mass, and frequency, the dynamic Young's modulus is approximately ${modulus.toFixed(2)} GPa.`,true,6);
   yield {action:'answer',modulus};
  }
  const iterator=actions();

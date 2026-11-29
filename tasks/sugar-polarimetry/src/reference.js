@@ -180,9 +180,9 @@ export function createPolicy(state, renderer, view, readDisplay) {
   return {opening:best.s/150,composition:best.f/150};
  }
  function* actions() {
-  note('仪器总览',state.hardened?'双糖总浓度：实际标准液与热旋光读数。':'旋光法测糖浓度：空白、标准液和未知液的暗等亮角。', false);
+  note('Instrument Overview',state.hardened?'Determine the combined sugar concentration from the standard solutions and temperature-dependent optical rotation.':'Measure sugar concentration by polarimetry. Find the dim equal-brightness setting for the blank, standard, and unknown.', false);
   if(!state.hardened)
-   yield* photo('管架与光路', '三支等长管通过实际管架切换到同一光轴。', cellsView(state));
+   yield* photo('Tube rack and optical path', 'Move the three equal-length sample tubes onto the same optical axis using the tube rack.', cellsView(state));
   yield front();
   if (!readDisplay().power) yield camera.hit('power', 'press');
   yield wait(24);
@@ -224,14 +224,14 @@ export function createPolicy(state, renderer, view, readDisplay) {
    note('Measured concentration',`Thermal comparison of measured two-stock mixtures: ${concentration.toFixed(3)} g/L.`,true,5.5);
   } else {
    const blank=yield* balance('blank');
-   yield* photo('等亮空白',`空白等亮角 ${blank.angleDeg.toFixed(2)}°`,meterView(state));
-   yield* photo('半影观察','暗等亮半影',opticsView(state));
+   yield* photo('Blank at equal brightness',`Equal-brightness angle for the blank = ${blank.angleDeg.toFixed(2)}°`,meterView(state));
+   yield* photo('Half-shade view','Half-shade field at dim equal brightness',opticsView(state));
    const standard=yield* balance('standard');
-   yield* photo('标准液',`标准液等亮角 ${standard.angleDeg.toFixed(2)}°`,meterView(state));
+   yield* photo('standard solution',`Equal-brightness angle for the standard = ${standard.angleDeg.toFixed(2)}°`,meterView(state));
    const sample=yield* balance('sample');
-   yield* photo('待测液',`未知液等亮角 ${sample.angleDeg.toFixed(2)}°`,meterView(state));
+   yield* photo('solution to be tested',`Equal-brightness angle for the unknown = ${sample.angleDeg.toFixed(2)}°`,meterView(state));
    concentration=readDisplay().standardGL*(sample.angleDeg-blank.angleDeg)/(standard.angleDeg-blank.angleDeg);
-   note('计算结果',`空白与标准差分：${concentration.toFixed(1)} g/L`,true,5.5);
+   note('calculated result',`Differencing the blank and standard measurements gives ${concentration.toFixed(1)} g/L.`,true,5.5);
   }
   yield {action: 'answer', concentration};
  }

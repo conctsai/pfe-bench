@@ -39,11 +39,11 @@ export function createProfilePolicy(state,renderer,view,read){
   return r;
  }
  function* actions(){
-  note('overview','同一试件的双端 OTDR：单模捕获系数可随位置变化。',false);
+  note('overview','Dual-end OTDR of the same specimen: The single-mode capture coefficient can vary with position.',false);
   if(!read().power)yield camera.hit('power','press');
   if(!read().connected)yield camera.hit('connect','press');
   yield* pulse(100);yield* acquire(false);
-  yield* photo('path','固定双端选择器切换同一试件，未选端保持开路。',fiberView());
+  yield* photo('path','Fixing a double-end selector to switch the same specimen, the unselected end remains open circuit.',fiberView());
   const interval=choose(read()),estimates=[];
   for(const width of [100,200]){
    yield front();if(read().running)yield camera.hit('run','press');yield* pulse(width);
@@ -56,7 +56,7 @@ export function createProfilePolicy(state,renderer,view,read){
   }
   if(Math.abs(estimates[0]-estimates[1])>.02)throw Error('Reciprocal pulse checks disagree');
   const attenuation=(estimates[0]+estimates[1])/2;
-  note('result',`同一物理区间的双向原始损耗合并并扣暗底：${estimates.map(x=>x.toFixed(4)).join(', ')} dB/km，平均 ${attenuation.toFixed(4)}。`,true,6);
+  note('result',`Combine the two directional loss measurements over the same fiber interval and subtract the dark background. Loss = ${estimates.map(x=>x.toFixed(4)).join(', ')} dB/km, averaging setting ${attenuation.toFixed(4)}.`,true,6);
   yield {action:'answer',attenuation};
  }
  const it=actions();return {next:()=>it.next().value??null};

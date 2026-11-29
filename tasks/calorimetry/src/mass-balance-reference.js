@@ -17,10 +17,10 @@ export function* measureSpecimenMass({camera,front,note,readDisplay,moveTo,summa
   checkView('pointer');const r=readDisplay().balance;return {sign:r.direction,stop:r.stop};
  }
  yield* view(controls,42,5.7);
- note('mass-nameplate','机械游码天平铭牌与粗、细进给旋钮：量程及分度均为质量标度。',false,4);
+ note('mass-nameplate','Check the mechanical balance nameplate and the coarse and fine controls. Both scales read directly in units of mass.',false,4);
  yield front();yield camera.hit('specimen','pick');
  yield* moveTo([null,null,150]);yield* moveTo([B.pivot[0]-B.arm,B.pivot[1],150]);yield {action:'release'};
- yield front();note('mass-pan-contact','同一试样 X 连同悬柄落在天平秤盘上；平行连杆保持承载盘水平。');
+ yield front();note('mass-pan-contact','The same specimen X is placed on the balance pan with the suspension handle; a parallel connecting rod maintains the level of the carrying pan.');
  yield camera.lookAt([B.pivot[0]-B.arm,B.pivot[1],100],0,48,6);
  const initial=yield* riders();yield* view(controls,42,5.7);
  if(initial.fine!==0)yield camera.hit('massFine','turn',-initial.fine);
@@ -39,10 +39,10 @@ export function* measureSpecimenMass({camera,front,note,readDisplay,moveTo,summa
  if(!bracketed)throw Error('Poise balance needs another observable bracket');
  // Commanded positions are NOT used in the calculation: both physical riders
  // and the calibrated remaining deflection are independently read again.
- const r=yield* riders();note('mass-riders','粗游码与细游码的原生质量刻线及实物指针。',false,4);
+ const r=yield* riders();note('mass-riders','Inspect the mass graduations and pointers on the coarse and fine sliding weights.',false,4);
  const p=yield* pointer();if(p.stop)throw Error('Residual at a stop is not a numeric weighing');
  const gross=(r.coarse+r.fine+p.residual)/1000,mass=gross-holderMass;
  summary.readings.push({kind:'poise balance',...r,...p,gross,holderMass,mass});
- note('mass-residual','天平固定标尺上的实际余差指示；这是游码平衡后的剩余载荷，不是金属比热读数。',false,4);
+ note('mass-residual','The actual residual indication on the fixed scale of the balance indicates the remaining load after the plumbed weight; this is not the reading of the specific heat of the metal.',false,4);
  return {mass,massUncertainty:.00018};
 }

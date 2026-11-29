@@ -31,14 +31,14 @@ export function createPolicy(state,renderer,view,read){
  function* acquire(seconds){yield* turnTo('gate',seconds,()=>read().gateSeconds,G.gatePitch);yield camera.hit('run','press');for(let t=0;t<seconds;t+=120)yield wait(Math.min(120,seconds-t));}
  const measured=()=>{const r=read();if(r.running||!r.power)throw Error('Unfinished counter');return {angleDeg:r.angleDeg,counts:r.counts,seconds:r.elapsedSeconds,fluxGPerS:r.fluxGPerS};};
  function* actions(){
-  note('overview','散射靶、圆孔探测器和原始计数器。',false);
-  yield* photo('chamber','检查探测器孔径和靶心位置。',chamberView(state));yield front();if(!read().power)yield camera.hit('power','press');
-  yield* photo('standards','记录薄箔面密度、摩尔质量、孔径、距离及探测器时间常数。');const c=read().calibration;
-  yield front();if(read().shutter)yield camera.hit('shutter','press');yield* acquire(600);yield* photo('ambient','关束后的原始计数。');const bg=measured();
+  note('overview','Scattering target, circular aperture detector, and original counter.',false);
+  yield* photo('chamber','Check the detector aperture and target center position.',chamberView(state));yield front();if(!read().power)yield camera.hit('power','press');
+  yield* photo('standards','Record the foil’s areal density and molar mass, the aperture diameter, the target distance, and the detector time constant.');const c=read().calibration;
+  yield front();if(read().shutter)yield camera.hit('shutter','press');yield* acquire(600);yield* photo('ambient','Read the raw count with the beam off.');const bg=measured();
   yield front();yield camera.hit('shutter','press');const rows=[];
-  for(const theta of [35,50,65,85,110]){yield front();yield* turnTo('angle',theta,()=>read().angleDeg,G.anglePitch);yield* acquire(600);yield* photo('angle-'+theta,'读取原始计数、时间和入射束监视器。');rows.push(measured());}
+  for(const theta of [35,50,65,85,110]){yield front();yield* turnTo('angle',theta,()=>read().angleDeg,G.anglePitch);yield* acquire(600);yield* photo('angle-'+theta,'Reading the original count, time, and incident beam monitor.');rows.push(measured());}
   summary.readings={bg,rows};summary.calculation=reduceAngular(rows,bg,c,summary.arithmetic);summary.publicCallsIncludingArithmetic=state.action_index+2+summary.arithmetic.length;
-  note('answer','按有限孔径角分布求指定角的截面。',true,5);yield {action:'answer',crossSection:summary.calculation.crossSection};
+  note('answer','Determining the cross-section of a specified angle based on the distribution of finite aperture angles.',true,5);yield {action:'answer',crossSection:summary.calculation.crossSection};
  }
  const it=actions();return {next:()=>it.next().value??null};
 }

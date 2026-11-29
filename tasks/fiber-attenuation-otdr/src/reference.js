@@ -8,7 +8,7 @@ export function createPolicy(state,renderer,view,read) {
  const setDrive=n=>turnTo('drive',n,()=>read().driveDbm,G.drivePitchDb);
  function observe(kind) {
   const d=read();
-  if(d.overload || !Number.isFinite(d.powerUw)) throw Error('功率计超量程，不能取数');
+  if(d.overload || !Number.isFinite(d.powerUw)) throw Error('Power meter out of range, unable to take measurements.');
   const r={kind,powerUw:d.powerUw,range:d.range,shortKm:d.shortKm,longKm:d.longKm,
    wavelengthNm:d.wavelengthNm,portMismatchDb:d.portMismatchDb};
   summary.readings.push(r);return r;
@@ -18,39 +18,39 @@ export function createPolicy(state,renderer,view,read) {
   yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
  }
  function* actions() {
-  note('overview','可逆截断等效法：保持光源及入射耦合不变，仅选择长、短支路。',false);
-  yield* photo('calibration','读取屏上波长和两段标定长度；支路附加损耗差已校准为零。');
+  note('overview','Reversible truncation equivalence method: Keeping the light source and incident coupling constant, only long and short branches are selected.',false);
+  yield* photo('calibration','Reading the wavelength on the screen and two calibration lengths; the additional loss difference in the branch circuit has been calibrated to zero.');
   const calibration=read(); // These same quantized values are on the meter LCD.
   yield front();
   if(calibration.source) yield camera.hit('source','press');
   if(calibration.range!=='200') yield camera.hit('range','press');
   yield* setRoute(0);
   if(!read().connected) yield camera.hit('connect','press');
-  yield* photo('connection','将公共输出插头压入功率计插座；全程使用同一探测器。',pathView(state));
+  yield* photo('connection','Plug the common output plug into the power meter socket; use the same detector throughout the process.',pathView(state));
   yield front();
   yield wait(4);
-  const dark=observe('暗读数');
-  yield* photo('dark',`光源关闭、选择器置零，记录暗偏置 ${dark.powerUw.toFixed(2)} µW。`);
+  const dark=observe('dark reading');
+  yield* photo('dark',`The light source is turned off, the selector is set to zero, and a dark bias of ${dark.powerUw.toFixed(2)} µW is recorded.`);
   yield front();
   yield* setAlign('alignX',0);yield* setAlign('alignY',0);yield* setDrive(-3);
   yield* setRoute(-1);yield camera.hit('source','press');yield wait(4);
-  yield* photo('launch','耦合台置于刻度零点，采用安全入射功率；此后不再调整光源或耦合。',launchView(state));
+  yield* photo('launch','The coupling plate is placed at the zero mark of the scale, using a safe incident power; no further adjustments to the light source or coupling are made thereafter.',launchView(state));
   yield front();
-  const short=observe('短段');
-  yield* photo('short',`短段 ${short.shortKm.toFixed(3)} km：读数 ${short.powerUw.toFixed(2)} µW。`);
+  const short=observe('Short segments');
+  yield* photo('short',`Short segment of ${short.shortKm.toFixed(3)} km: Reading of ${short.powerUw.toFixed(2)} µW.`);
   yield front();yield* setRoute(1);yield wait(3.2);
-  const long=observe('全长');
-  yield* photo('long',`只转动选择器，全长 ${long.longKm.toFixed(3)} km：读数 ${long.powerUw.toFixed(2)} µW。`);
+  const long=observe('total length');
+  yield* photo('long',`By simply rotating the selector, the total length of ${long.longKm.toFixed(3)} km: reading ${long.powerUw.toFixed(2)} µW.`);
   yield front();yield* setRoute(-1);yield wait(3.2);
-  const repeat=observe('短段复测');
-  yield* photo('repeat',`切回短段，复测 ${repeat.powerUw.toFixed(2)} µW，检查入射条件未改变。`);
-  if(Math.abs(repeat.powerUw-short.powerUw)>.05) throw Error('短段复测不一致');
+  const repeat=observe('Short Segment Re-measurement');
+  yield* photo('repeat',`Cut back to short segments, re-measure ${repeat.powerUw.toFixed(2)} µW, and verify that the incident conditions have not changed.`);
+  if(Math.abs(repeat.powerUw-short.powerUw)>.05) throw Error('Inconsistency in short-term re-measurements');
   const shortNet=(short.powerUw+repeat.powerUw)/2-dark.powerUw;
   const longNet=long.powerUw-dark.powerUw;
-  if(!(longNet>0 && shortNet>longNet)) throw Error('有效光功率不足');
+  if(!(longNet>0 && shortNet>longNet)) throw Error('Insufficient effective optical power');
   const lossDb=10*Math.log10(shortNet/longNet)-calibration.portMismatchDb;
   const attenuation=lossDb/(calibration.longKm-calibration.shortKm);
-  note('result',`两次读数先减暗偏置，再作功率比。差损耗 ${lossDb.toFixed(3)} dB，衰减系数 ${attenuation.toFixed(3)} dB/km。`,true,6);
+  note('result',`Two readings were taken, first subtracting the dark bias, and then calculating the power ratio. The difference in loss is ${lossDb.toFixed(3)} dB, and the attenuation coefficient is ${attenuation.toFixed(3)} dB/km.`,true,6);
   yield {action:'answer',attenuation};
  }
  const iterator=actions();

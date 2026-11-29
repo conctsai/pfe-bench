@@ -81,13 +81,13 @@ export function createConjugatePolicy(state,renderer,view,readDisplay) {
   function* measure(lens) {
     yield* channel(lens);
     const id=lens==='A'?'screen-a':'screen-b',d=DRIVES[id];
-    yield* photo('cf-'+lens.toLowerCase()+'-blur',lens+'：移动像屏前，观察真实狭缝的离焦像');
+    yield* photo('cf-'+lens.toLowerCase()+'-blur',lens+'. Inspect the defocused slit image before moving the screen.');
     yield front();
     yield* focus(id,d.lo,d.hi);
     const first=reading(lens,1);
-    yield* photo('cf-'+lens.toLowerCase()+'-focus',lens+'：像最窄、边缘最锐利；记录物、透镜、屏的坐标');
+    yield* photo('cf-'+lens.toLowerCase()+'-focus',lens+'. At the narrowest image and sharpest edges, record the object, lens, and screen coordinates.');
     yield front();
-    yield* photo('cf-'+lens.toLowerCase()+'-rail',lens+'：像屏指标与毫米轨尺对应；读数来自同一物理位置',
+    yield* photo('cf-'+lens.toLowerCase()+'-rail',lens+'. The screen index and millimeter rail scale refer to the same position.',
       lens==='A'?conjugateARailView(state):conjugateBRailView(state));
     yield front();
     // Independent second conjugate. Predict only a search interval from the
@@ -99,24 +99,24 @@ export function createConjugatePolicy(state,renderer,view,readDisplay) {
     const predicted=e.lensMM+first*u/(u-first);
     yield* focus(id,Math.max(d.lo,predicted-12),Math.min(d.hi,predicted+12));
     const second=reading(lens,2);
-    yield* photo('cf-'+lens.toLowerCase()+'-repeat',lens+'：改变物距后重新调清晰，另一组共轭距离给出相同焦距');
+    yield* photo('cf-'+lens.toLowerCase()+'-repeat',lens+'. Change the object distance and refocus. The second pair of conjugate distances gives the same focal length.');
     yield front();return (first+second)/2;
   }
   function* actions() {
-    note('cf-overview','两条共轭测量轨道与同一对可横移正透镜；先测物像距离，再组成望远镜',false);
+    note('cf-overview','Use the two conjugate-distance rails to measure each converging lens, then slide the same lenses into place to form a telescope.',false);
     if(!readDisplay().power)yield camera.hit('power','press');
     for(const [id,name] of [['dock-a','A'],['dock-b','B']])if(readDisplay().docks[name]!=='rail') {
       yield camera.hit(id,'press');yield* waitFor(2.6,.2);
     }
-    yield* photo('cf-layout','A、B 样品各有真实物屏和像屏；B 毫米尺的局部零点随其支座移动',conjugateLayoutView(state));
+    yield* photo('cf-layout','Each lens has an object and image screen. The local zero of the B millimeter scale moves with its support.',conjugateLayoutView(state));
     yield front();
     const fA=yield* measure('A'),fB=yield* measure('B');
     yield* channel('INF');
     yield camera.hit('dock-a','press');yield camera.hit('dock-b','press');
-    yield* photo('cf-transfer','横移的是刚刚测量的 A、B 透镜，不更换样品；在物理时间内移到共轴挡位',conjugateAssemblyView(state));
+    yield* photo('cf-transfer','Slide the measured lenses A and B toward the common optical axis. Allow time for both to reach their stops.',conjugateAssemblyView(state));
     yield* waitFor(2.6,.2);
     yield front();
-    yield* photo('cf-afocal-before','共轴后先观察离焦点像；此无刻度通道只检验无焦状态');
+    yield* photo('cf-afocal-before','Inspect the defocused image of the point at infinity with the lenses on the same axis. Use the unscaled image to check afocal alignment.');
     yield front();
     const estimated=fA+fB;
     yield* jog('tube',estimated);
@@ -128,9 +128,9 @@ export function createConjugatePolicy(state,renderer,view,readDisplay) {
     }
     yield* jog('tube',best);
     summary.alignment={separationMM:readDisplay().encoders.separationMM,method:'minimum unscaled infinity point'};
-    yield* photo('cf-afocal','调节实际镜间距，使无穷远点像最小；同一对样品现组成无焦望远镜');
+    yield* photo('cf-afocal','Adjust the lens separation to minimize the image of the point at infinity. The two lenses now form an afocal telescope.');
     const M=nearest(Math.abs(fA/fB),.001);
-    note('cf-result','由两组可见共轭距离分别求焦距，再取物镜 / 目镜焦距比的大小：'+M.toFixed(3),true,5.5);
+    note('cf-result','Find each focal length from its measured object and image distances. The magnitude of the objective-to-eyepiece focal-length ratio is '+M.toFixed(3),true,5.5);
     yield {action:'answer',M};
   }
   const iterator=actions();return {next:()=>iterator.next().value??null};

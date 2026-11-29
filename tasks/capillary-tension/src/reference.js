@@ -17,8 +17,8 @@ export function createCapillaryPolicy(state, renderer, view, read) {
  };
  const showScale = z => camera.lookAt([scaleX, -8.03, z], 0, 0, optical ? 27 : 17);
  function* actions() {
-  note('overview', '用毛细管上升法测量样品液体的表面张力', false);
-  note('density', '读取容器铭牌上的液体密度 ' + state.environment.densityKgM3 + ' kg/m³');
+  note('overview', 'Measurement of surface tension of sample liquid using the capillary rise method', false);
+  note('density', 'Read the liquid density on the vessel’s nameplate, ' + state.environment.densityKgM3 + ' kg/m³');
   yield camera.lookAt([3, -47, 21.04], 0, 78, 10);
   yield front();
   while (state.rackMM > 0) {
@@ -26,7 +26,7 @@ export function createCapillaryPolicy(state, renderer, view, read) {
    yield camera.hit('rack', 'turn', -G.rack.maxTurnsPerAction);
   }
   function noteIfFirst() {
-   if (!result.chapters.some(c => c.name === 'immerse')) note('immerse', '转动升降旋钮，使毛细管下端浸入液体');
+   if (!result.chapters.some(c => c.name === 'immerse')) note('immerse', 'Turn the lifting knob to immerse the lower end of the capillary in the liquid.');
   }
   for (let i = 0; i < 16; i++) yield {action: 'wait', seconds: 20};
   const observed = read();
@@ -36,15 +36,15 @@ export function createCapillaryPolicy(state, renderer, view, read) {
   const height = meniscus - bath;
   const sigma = observed.printed.densityKgM3 * observed.printed.gravityMS2 * radius * height / 2000;
   result.readings.push({radiusMM: radius, bathMM: bath, meniscusMM: meniscus});
-  note('bore', '读取第一支毛细管的内半径 ' + radius.toFixed(3) + ' mm');
+  note('bore', 'Read the inner radius of the first capillary, ' + radius.toFixed(3) + ' mm');
   yield camera.lookAt([G.tube.x[0], -14, 184], 0, 0, 13);
   yield front();
-  note('bath', '槽内液面刻度 ' + bath.toFixed(1) + ' mm');
+  note('bath', 'Reservoir liquid level = ' + bath.toFixed(1) + ' mm');
   yield showScale(state.surfaceMM);
   yield front();
-  note('meniscus', '毛细管内液面刻度 ' + meniscus.toFixed(1) + ' mm');
+  note('meniscus', 'Capillary liquid level = ' + meniscus.toFixed(1) + ' mm');
   yield showScale(observed.tubes[0].meniscus.coordinateMM + observed.scale.zeroZMM);
-  note('result', '液面高差 ' + height.toFixed(1) + ' mm，计算得表面张力 ' + sigma.toFixed(2) + ' mN/m', true, 5.5);
+  note('result', 'Height difference = ' + height.toFixed(1) + ' mm, giving a surface tension of ' + sigma.toFixed(2) + ' mN/m', true, 5.5);
   yield {action: 'answer', sigma};
  }
  const iterator = actions();

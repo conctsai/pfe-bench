@@ -56,23 +56,23 @@ export function createPolicy(state,renderer,view) {
  function* actions(){
   yield front();if(!state.power)yield camera.hit('power','press');
   yield* turnTo('grating',0,()=>state.freqPerMM,G.gratingPitch);
-  note('reference','记录像面与光强参考块，独立读取实际灰度');
+  note('reference','Recording the image plane and light intensity reference block, independently reading the actual grayscale');
   yield photo();read('radiometric reference');yield front();
-  note('lateral','通过光阑两个边界的透射图定位横向中心');
+  note('lateral','Locating the transverse center by the transmission pattern across the two boundaries of the aperture');
   yield* edges('center');
-  note('vertical','通过另一个轴的光阑边界定位光轴');
+  note('vertical','Positioning the optical axis through the aperture boundary of another axis');
   yield* edges('height');
   const edge=yield* edges('center');
   const r=(edge.b-edge.a)/2,fc=r/(G.wavelengthNM*1e-6*G.focalMM);
   summary.calculationCalls++;
   summary.reduction={radiusMM:r,wavelengthNM:G.wavelengthNM,focalMM:G.focalMM,fc};
-  note('filter','检查实际偏心开口与导向结构');
+  note('filter','Verify the actual eccentricity of the opening and guiding structure.');
   const p=filterView(state);yield camera.lookAt(p.target,p.horizontal,p.vertical,p.zoom);yield front();
   for(const fraction of [.85,1,1.15]){
    yield* turnTo('grating',Math.round(fc*fraction),()=>state.freqPerMM,G.gratingPitch);
    yield photo();read('frequency response check');yield front();
   }
-  note('result','由独立可见测量反演截止频率',true);
+  note('result','Calculate the cutoff frequency from the independent measurements.',true);
   yield {action:'answer',fc};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

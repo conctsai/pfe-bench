@@ -16,73 +16,73 @@ export function createPolicy(state,renderer,view,readDisplay) {
  const amplitude=m=>Math.sqrt(Math.max(0,energy(m)-background));
  function reading(label) {
   const r=readDisplay();
-  if(!r.power||r.overload||(!r.underRange&&r.levelDB===null)||r.inputMode!=='signal')throw Error('需要真实 SIGNAL 电平示值');
+  if(!r.power||r.overload||(!r.underRange&&r.levelDB===null)||r.inputMode!=='signal')throw Error('Real SIGNAL level indication');
   summary.readings.push({label,...r});return r;
  }
  function* photo(name,caption,pose) {yield front();note(name,caption);yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);}
  function* fine(prefix) {
   if(m.range==='coarse'&&amplitude(m)<3) {
-   yield camera.hit('range','press');yield wait(5);m=reading(prefix+'细档');
-   yield* photo(prefix+'细档',`${prefix}：细档 RMS 电平 ${level(m)}。`,meterView(state));yield front();
+   yield camera.hit('range','press');yield wait(5);m=reading(prefix+'Fine range');
+   yield* photo(prefix+'Fine range',`${prefix}. The RMS level on the fine range is ${level(m)}.`,meterView(state));yield front();
   }
  }
  function* minimum(id,i,prefix) {
   const key=setting(id),spec=G[id],h=id==='r3'?(m.range==='fine'?5:200):(m.range==='fine'?1:4);
   const center=bounded(id,Math.max(spec.min+h,Math.min(spec.max-h,m[key])));
-  if(Math.abs(center-m[key])>1e-6){yield* set(id,center);yield wait(5);m=reading(prefix+id+'中心');}
+  if(Math.abs(center-m[key])>1e-6){yield* set(id,center);yield wait(5);m=reading(prefix+id+'center');}
   const middle=m;
-  yield* set(id,center-h);yield wait(5);const left=reading(prefix+id+'低侧 '+i);
-  yield* set(id,center+h);yield wait(5);const right=reading(prefix+id+'高侧 '+i);
+  yield* set(id,center-h);yield wait(5);const left=reading(prefix+id+'Low side '+i);
+  yield* set(id,center+h);yield wait(5);const right=reading(prefix+id+'High side '+i);
   const l=amplitude(left)**2,b=amplitude(middle)**2,r=amplitude(right)**2,curvature=l-2*b+r;
   // Wider coarse trials resolve curvature despite native log-level rounding.
   // If it is unresolved, keep the best observed physical setting and re-probe.
   const best=[left,middle,right].sort((a,b)=>amplitude(a)-amplitude(b))[0];
   const vertex=curvature>0?center+h*(l-r)/(2*curvature):best[key];
-  yield* set(id,vertex);yield wait(5);m=reading(prefix+id+'极小 '+i);
+  yield* set(id,vertex);yield wait(5);m=reading(prefix+id+'Minimum '+i);
  }
  function* balance(prefix,bound) {
   for(let i=0;i<12;i++) {
    yield* fine(prefix);if(m.range==='fine'&&amplitude(m)<=bound)return;
    yield* minimum('r3',i,prefix);yield* fine(prefix);yield* minimum('c4',i,prefix);
   }
-  throw Error(prefix+'尚未解析出足够小的桥差幅值');
+  throw Error(prefix+'The bridge difference amplitude is not sufficiently small to be resolved yet.');
  }
  function* coarse() {if(readDisplay().range!=='coarse')yield camera.hit('range','press');}
  function* actions() {
-  note('总览','步骤 0：带手动守卫电位和两极 DUT/CHECK 转接的电桥，单通道 RMS 电平接收机。',false);
-  yield* photo('试样与屏蔽','原 DUT 的 P、X 端及 G 屏蔽连接，独立 Cs/Ck 与 S 公共母线。',specimenView(state));
-  yield* photo('校准证书','频率、桥臂标准、CHECK 的 Ck/损耗及 dBµV 单位基准。',calibrationView(state));
-  yield* photo('电桥接线图','DUT 等效接线中 Yg 接到守卫 G；CHECK 两极断开 DUT，Yg 隔离。',schematicView(state));
-  yield* photo('转接器','DUT/CHECK 两极转接保持原 DUT 不变。',transferView(state));
-  yield* photo('守卫开关','G 的实体开关：0 为回路公共端，S 为源节点；不是检零器 GND 输入。',guardView(state));
+  note('Overview','Step 0: Bridge with manual guard potential and bipolar DUT/CHECK adapter, single-channel RMS level receiver.',false);
+  yield* photo('Sample and Shielding','The P and X terminals of the DUT are connected to the G shield, and the independent Cs/Ck is connected to the S common bus.',specimenView(state));
+  yield* photo('Calibration Certificate','Frequency, bridge arm standard, CHECK\'s Ck/loss and dBµV unit reference.',calibrationView(state));
+  yield* photo('bridge wiring diagram','In the DUT equivalent wiring, Yg is connected to the guard G; CHECK: The two poles are disconnected, and Yg is isolated.',schematicView(state));
+  yield* photo('Adapter','DUT/CHECK Bipolar Adapter maintains the original DUT unchanged.',transferView(state));
+  yield* photo('Guard Switch','G entity switch: 0 represents the common terminal of the circuit, S represents the source node; not the ground input of the zero-checker GND.',guardView(state));
   yield front();if(!readDisplay().power)yield camera.hit('power','press');
   if(readDisplay().inputMode!=='gnd')yield camera.hit('input','press');
   yield wait(5);background=energy(readDisplay());
   summary.readings.push({label:'grounded detector',...readDisplay()});
-  yield* photo('background','读出接地输入下的原始电平',meterView(state));yield front();
+  yield* photo('background','Reading the original level under the grounded input',meterView(state));yield front();
   yield camera.hit('input','press');yield* coarse();
   if(readDisplay().specimenMode!=='check')yield camera.hit('transfer','press');
-  yield wait(5);m=reading('CHECK 粗档');
-  yield* photo('CHECK粗档',`CHECK / SIGNAL：${level(m)}。`,meterView(state));yield front();
+  yield wait(5);m=reading('CHECK coarse range');
+  yield* photo('CHECK coarse range',`CHECK / SIGNAL: ${level(m)}.`,meterView(state));yield front();
   yield* balance('CHECK',.030);const cal=m;
-  yield* photo('CHECK桥臂',`CHECK：R3 ${cal.r3Ohm.toFixed(1)} Ω，C4 ${cal.c4NF.toFixed(3)} nF；${level(cal)}。`,armsView(state));
+  yield* photo('CHECK Bridge Arm',`CHECK: R3 ${cal.r3Ohm.toFixed(1)} Ω, C4 ${cal.c4NF.toFixed(3)} nF; ${level(cal)}.`,armsView(state));
   const w=2*Math.PI*cal.frequencyHz,aK=w*cal.fixedOhm*cal.c4NF*1e-9,Dk=cal.checkTanDelta;
   const bK=(aK-Dk)/(1+aK*Dk),RK=cal.standardNF*cal.fixedOhm/cal.checkNF*(1+Dk**2)/(1+aK*Dk);
   const trim=RK-cal.r3Ohm,shunt=bK/(w*RK);
   yield front();yield* coarse();yield camera.hit('transfer','press');
   if(readDisplay().guardMode!=='return')yield camera.hit('guard','press');
   yield wait(5);m=reading('DUT G0');yield* balance('G0',.055);const ret=m;
-  yield* photo('G0桥臂',`DUT / G:0：R3 ${ret.r3Ohm.toFixed(1)} Ω，C4 ${ret.c4NF.toFixed(3)} nF；${level(ret)}。`,armsView(state));
+  yield* photo('G0 Bridge Arm',`DUT / G:0: R3 ${ret.r3Ohm.toFixed(1)} Ω, C4 ${ret.c4NF.toFixed(3)} nF; ${level(ret)}.`,armsView(state));
   yield front();yield* coarse();yield camera.hit('guard','press');yield wait(5);m=reading('DUT GS');
-  yield* photo('守卫换接',`同一 DUT 已切到 G:S；当前 ${level(m)}。`,meterView(state));yield front();
+  yield* photo('Switch the guard connection',`The same DUT has been switched to G:S; the current state is ${level(m)}.`,meterView(state));yield front();
   yield* balance('GS',.055);
-  yield* photo('GS检零',`DUT / G:S：${level(m)}，这是原始电平而非线性 mV。`,meterView(state));
+  yield* photo('GS Zero Check',`DUT / G:S reads ${level(m)} on the raw level scale. Convert it before interpreting it as a linear voltage in mV.`,meterView(state));
   yield front();const c=m.c4NF;
-  yield* set('c4',c+.2<=G.c4.max?c+.2:c-.2);yield wait(5);m=reading('GS 偏移');
-  yield* photo('偏离复核',`C4 偏移 0.200 nF 后：${level(m)}。`,meterView(state));
-  yield front();yield* set('c4',c);yield wait(5);m=reading('GS 恢复');
-  if(amplitude(m)>.055||m.specimenMode!=='dut'||m.guardMode!=='source')throw Error('未恢复同一 DUT/GS 零位');
-  yield* photo('GS桥臂',`DUT / G:S：R3 ${m.r3Ohm.toFixed(1)} Ω，C4 ${m.c4NF.toFixed(3)} nF；${level(m)}。`,armsView(state));
+  yield* set('c4',c+.2<=G.c4.max?c+.2:c-.2);yield wait(5);m=reading('GS Offset');
+  yield* photo('Offset check',`After C4 offset of 0.200 nF: ${level(m)}.`,meterView(state));
+  yield front();yield* set('c4',c);yield wait(5);m=reading('GS Recovery');
+  if(amplitude(m)>.055||m.specimenMode!=='dut'||m.guardMode!=='source')throw Error('Failure to restore the same DUT/GS to zero position');
+  yield* photo('GS Bridge Arm',`DUT / G:S: R3 ${m.r3Ohm.toFixed(1)} Ω, C4 ${m.c4NF.toFixed(3)} nF; ${level(m)}.`,armsView(state));
   // Infer admittances from only CHECK/RETURN/SOURCE native null settings.
   // No bridge solver, intrinsic DUT, true fixture values or phase is read.
   const ys=[0,w*cal.standardNF*1e-9];
@@ -90,7 +90,7 @@ export function createPolicy(state,renderer,view,readDisplay) {
   const t0=terms(ret),ts=terms(m),yg=div(sub(ts.M,t0.M),add([1,0],t0.k));
   const zx=div([1,0],sub(ts.M,yg));
   const capacitance=Number((-1e9/(w*zx[1])).toFixed(3)),tanDelta=Number((zx[0]/-zx[1]).toFixed(6));
-  note('结果','由 CHECK 校准和同一 DUT 的两个守卫状态计算固有串联电容与损耗并提交。',true,5.5);
+  note('Result','Use the CHECK calibration and both guard settings for the same DUT to determine and submit its intrinsic series capacitance and loss.',true,5.5);
   yield {action:'answer',capacitance,tanDelta};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

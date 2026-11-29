@@ -59,13 +59,13 @@ export function createDesignPolicy(state, renderer, view, read) {
     const full = observe();
     if (Math.abs(full.deflection - 1) > .005) throw Error('Full scale not established');
     summary.readings.push({observation: 'full scale', ...full});
-    yield* photo('full-scale', '表头刚满偏：读 100 分度，不使用端电压反演', designMeterView());
-    yield* photo('Ig', '同一工况读取标准总电流，作为满偏电流 Ig', designStandardView());
+    yield* photo('full-scale', 'Bring the meter movement to full deflection at 100 divisions. Read the pointer directly.', designMeterView());
+    yield* photo('Ig', 'Read the total current on the standard meter at the same setting to obtain the full-scale current Ig.', designStandardView());
     return full;
   }
   function* halfDeflection() {
-    note(`${prefix}-overview`, '恒总流半偏测参：总流标准表位于分流点之前', false);
-    yield* photo('wiring', '表头支路与可切入的并联电阻；没有表头电压测量端', designWiringView());
+    note(`${prefix}-overview`, 'Use the half-deflection method at constant total current. The standard ammeter is upstream of the shunt.', false);
+    yield* photo('wiring', 'Inspect the meter branch and the switchable shunt resistor. The meter movement has no separate voltage terminals.', designWiringView());
     if(read().power)yield camera.hit('power','press');yield wait(1.6);
     yield camera.lookAt(designMeterView().target,0,82,3.9);
     const zero=observe().deflection;if(zero>.0025){yield camera.hit('zero','turn',-zero/.02);yield wait(1.6);}
@@ -74,7 +74,7 @@ export function createDesignPolicy(state, renderer, view, read) {
     const specimens=[];
     yield* resistor(600); yield* select('converted');
     summary.readings.push({observation: 'shunt inserted; drive unchanged', ...observe()});
-    yield* photo('uncompensated', '仅接入分流会改变总电流；必须重新调源，不能直接取此时电阻', designWiringView());
+    yield* photo('uncompensated', 'Connecting the shunt changes the total current. Readjust the source before calculating the resistance.', designWiringView());
     for(const resistance of [70,140,240,400,650,1000,1600]){
       yield* resistor(resistance);yield wait(1.6);yield* tune('I',Ig);
       yield camera.lookAt(designMeterView().target,0,82,3.9);
@@ -97,29 +97,29 @@ export function createDesignPolicy(state, renderer, view, read) {
     }
     const balanced=specimens[3];
     summary.readings.push({observation:'measured response fit',Rg,k,samples:specimens});
-    yield* photo('half-scale', '多组标准分流电阻的指针响应', designMeterView());
-    yield* photo('balance-current', '标准表确认总电流仍等于满偏时的电流', designStandardView());
-    yield* photo('balanced-R', '读取实际电阻箱刻度', designBoxView());
+    yield* photo('half-scale', 'Pointer response of multiple standard shunt resistors', designMeterView());
+    yield* photo('balance-current', 'Check that the standard ammeter still reads the full-deflection current.', designStandardView());
+    yield* photo('balanced-R', 'Reading the Actual Resistance Scale of the Resistance Box', designBoxView());
     const Rx = Rg * Ig / (G.ampTargetUA - Ig);
     yield* drive(0); yield wait(.3); yield* resistor(Rx);
     yield* drive(8); yield wait(1.6); yield* tune('I', G.ampTargetUA / 2);
     summary.readings.push({observation: 'converted midpoint', ...observe()});
-    yield* photo('converted', '实际接入算得的分流电阻，先用标准表校核中点', designWiringView());
+    yield* photo('converted', 'Connect the calculated shunt resistance and check the midpoint against the reference meter.', designWiringView());
     yield* tune('I', G.ampTargetUA);
     summary.readings.push({observation: 'converted full scale', ...observe()});
-    yield* photo('checked', '标准总流 1.000 mA，表头应接近 100 分度', designWiringView());
-    yield* photo('checked-standard', '读取新量程的标准总电流', designStandardView());
-    note(`${prefix}-result`, `Rg ≈ ${Rg.toFixed(1)} Ω，Ig ≈ ${Ig.toFixed(1)} µA；Rx ≈ ${Rx.toFixed(1)} Ω`, true, 5.5);
+    yield* photo('checked', 'The standard ammeter reads 1.000 mA. The movement should indicate approximately 100 divisions.', designWiringView());
+    yield* photo('checked-standard', 'Reading standard total current for a new range', designStandardView());
+    note(`${prefix}-result`, `Rg ≈ ${Rg.toFixed(1)} Ω, Ig ≈ ${Ig.toFixed(1)} µA; Rx ≈ ${Rx.toFixed(1)} Ω`, true, 5.5);
     yield {action: 'answer', Rg, Ig, Rx};
   }
   function* equalCurrent() {
-    note(`${prefix}-overview`, '等流替代测参：切下表头，以同一电阻箱替代，源强保持不变', false);
-    yield* photo('wiring', '先观察 G、R ONLY 与 G + R 三个实际接线位置', designWiringView());
+    note(`${prefix}-overview`, 'For equal-current substitution, disconnect the meter movement and replace it with the same resistance box. Keep the source setting fixed.', false);
+    yield* photo('wiring', 'Observe the three actual wiring positions: G, R ONLY, and G + R.', designWiringView());
     const full = yield* fullScale(), Ig = full.I, fixedDrive = full.drive;
     yield* resistor(0); yield* select('substitute');
     summary.readings.push({observation:'substitution zero resistance', ...observe()});
     if (observe().I <= Ig) throw Error('No lower substitution bracket');
-    yield* photo('transfer', '四联开关移到 R ONLY：表头被完全切下，源及标准表仍在原线路', designSwitchView());
+    yield* photo('transfer', 'Set the four-pole switch to R ONLY. This disconnects the movement while leaving the source and standard meter in circuit.', designSwitchView());
     let low = 0, high = 1000;
     yield* resistor(high); yield wait(1.6);
     while (observe().I > Ig && high < spec.resistanceMax) {
@@ -139,19 +139,19 @@ export function createDesignPolicy(state, renderer, view, read) {
       throw Error('Unchanged-source equal-current substitution not established');
     const Rg = matched.resistance;
     summary.readings.push({observation:'substitution matched at unchanged drive', ...matched});
-    yield* photo('isolated-G', '表头已断开并回到零；被比较的是上游标准表电流', designMeterView());
-    yield* photo('equal-I', '源强刻度未动，标准电流恢复先前的 Ig', designStandardView());
-    yield* photo('matched-R', '此时替代电阻等于 Rg，直接读取电阻箱', designBoxView());
+    yield* photo('isolated-G', 'The disconnected movement returns to zero. Compare the current on the upstream standard meter.', designMeterView());
+    yield* photo('equal-I', 'Source strength remains unchanged, standard current returns to the previous Ig.', designStandardView());
+    yield* photo('matched-R', 'At this point, the substitute resistance is equal to Rg, and the resistance box can be read directly.', designBoxView());
     const Rx = G.voltTargetV / (Ig * 1e-6) - Rg;
     yield* drive(0); yield wait(.3); yield* resistor(Rx); yield* select('converted');
     yield* drive(20); yield wait(1.6); yield* tune('V', G.voltTargetV / 2);
     summary.readings.push({observation:'converted midpoint', ...observe()});
-    yield* photo('converted', 'G + R 串联倍压，标准电压表此时才接到整个新仪表输入端；先校核中点', designWiringView());
+    yield* photo('converted', 'Connect G + R in series to extend the voltage range. Apply the standard voltmeter across the full input and check the midpoint first.', designWiringView());
     yield* tune('V', G.voltTargetV);
     summary.readings.push({observation:'converted full scale', ...observe()});
-    yield* photo('checked-needle', '输入 3.000 V 时，表头应接近 100 分度', designMeterView());
-    yield* photo('checked-standard', '标准电压表独立校核 3.000 V 新量程', designStandardView());
-    note(`${prefix}-result`, `Rg ≈ ${Rg.toFixed(1)} Ω，Ig ≈ ${Ig.toFixed(1)} µA；Rx ≈ ${Rx.toFixed(1)} Ω`, true, 5.5);
+    yield* photo('checked-needle', 'When inputting 3.000 V, the meter head should be close to 100 divisions.', designMeterView());
+    yield* photo('checked-standard', 'Standard voltage meter independent verification for a new range of 3.000 V.', designStandardView());
+    note(`${prefix}-result`, `Rg ≈ ${Rg.toFixed(1)} Ω, Ig ≈ ${Ig.toFixed(1)} µA; Rx ≈ ${Rx.toFixed(1)} Ω`, true, 5.5);
     yield {action:'answer', Rg, Ig, Rx};
   }
   const iterator = state.design === 'half-deflection' ? halfDeflection() : equalCurrent();

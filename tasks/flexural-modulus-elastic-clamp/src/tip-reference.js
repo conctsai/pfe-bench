@@ -92,41 +92,41 @@ export function createTipPolicy(state,renderer,view,readDisplay) {
  function* actions() {
   const compliant=read().rootFixture==='flexure';
   let bareEdge=null,rootCalibration=null;
-  note('tip-mass-overview','附加质量细杆：可移位分体套环、气流横向激励和光电门示波器；根端夹具与加载条件都影响梁的静态和动态响应。',false);
+  note('tip-mass-overview','Additional mass thin rod: Movable split ring, air flow lateral excitation, and photoelectric gate oscilloscope; both the root-end clamp and loading conditions affect the static and dynamic responses of the beam.',false);
   yield* photo('boundary',compliant?
-   '铭牌标示根端平移锁止、转动柔性夹具；没有给出扭转刚度数值。光电片高、采样时钟、力和称重校准保持独立。':
-   '铭牌示意根端平移和转角锁止、自由尖端、套环中心 a 与气流/光电位置，并列出量程和采样规格；集中质量反演模型见操作指南。',protocolPlaqueView());
+   'The nameplate identifies a root clamp that prevents translation but allows elastic rotation. Determine its torsional stiffness experimentally. The optical flag height, sampling clock, force, and weighing calibrations are independent.':
+   'The nameplate indicates the root-end translation and angular lock, free tip, collar center a, and airflow/photoelectric position. It also lists the range and sampling specifications. For the concentrated mass inversion model, please refer to the operating instructions.',protocolPlaqueView());
   yield front();if(!read().power) yield camera.hit('power','press');
   if(!read().measuring) yield camera.hit('measure','press');
   if(read().mounted) {yield camera.hit('load','press');yield wait(1.3);}
   for(const id of ['length','diameter']) yield camera.hit(id,'turn',-20);
   const d=read();if(!Object.values(d.contact).every(Boolean)) throw Error('Incomplete rod metrology');
   summary.readings.push({lengthMM:d.lengthMM,diameterMM:d.diameterMM});
-  yield* photo('dimensions',`接触跨度 L=${d.lengthMM.toFixed(1)} mm、圆杆直径 d=${d.diameterMM.toFixed(2)} mm。截面惯性矩为 πd⁴/64。`,protocolDimensionsView());
+  yield* photo('dimensions',`Contact span L=${d.lengthMM.toFixed(1)} mm, circular rod diameter d=${d.diameterMM.toFixed(2)} mm. The moment of inertia about the axis of symmetry is πd⁴/64.`,protocolDimensionsView());
   yield front();yield camera.hit('measure','press');yield wait(3.5);
   const bare=read();if(!bare.massStable) throw Error('Need stable bare mass');
   summary.readings.push({bareMassG:bare.massG});
-  yield* photo('bare-mass',`套环停在旁侧服务托架，称得圆杆质量 m=${bare.massG.toFixed(2)} g。`,protocolDimensionsView());
+  yield* photo('bare-mass',`The loop is placed on the side service bracket, and the mass of the round rod is m=${bare.massG.toFixed(2)} g.`,protocolDimensionsView());
   yield front();
   if(compliant) {
    bareEdge=yield* edge();
-   yield* photo('bare-edge',`裸杆静止光学上沿：z=${bareEdge.gateMM.toFixed(3)} mm，透射 ${bareEdge.voltageV.toFixed(3)} V；0.5 mm 光片内的模拟电压可细分边缘位置。`,protocolGateView());
+   yield* photo('bare-edge',`The static optical position of the bare rod is: z=${bareEdge.gateMM.toFixed(3)} mm, with transmission of ${bareEdge.voltageV.toFixed(3)} V; the simulated voltage within 0.5 mm can be finely divided at the edge position.`,protocolGateView());
    yield front();
   }
   yield camera.hit('measure','press');
   yield* turnTo('position',compliant?250:Math.round(.82*d.lengthMM*10)/10,()=>read().positionMM,2);
   yield camera.hit('load','press');yield wait(1.3);
   if(!read().mounted||read().transferring) throw Error('Collar did not dock');
-  yield* photo('load','套环两半先侧移、再闭合；HOLD 服务托架承载时才能移位或拆装，RUN 后托架向下让开。',protocolApparatusView());
+  yield* photo('load','The two halves of the ring move sideways first, then close together. It can only be moved or disassembled when the HOLD service bracket is in place. After RUN, the bracket moves downward.',protocolApparatusView());
   yield front();yield camera.hit('measure','press');yield wait(3.5);
   let total=read();if(!total.massStable) throw Error('Need stable loaded mass');
   const M=total.massG-bare.massG;
   summary.readings.push({loadedMassG:total.massG,addedMassG:M,positionMM:total.positionMM});
-  yield* photo('loaded-mass',`加载后总质量 ${total.massG.toFixed(2)} g，差值 M=${M.toFixed(2)} g；套环中心 a=${total.positionMM.toFixed(1)} mm。`,protocolDimensionsView());
+  yield* photo('loaded-mass',`After loading, the total mass is ${total.massG.toFixed(2)} g. The difference in mass is M=${M.toFixed(2)} g. The center of the loop is at a=${total.positionMM.toFixed(1)} mm.`,protocolDimensionsView());
   yield front();
   const firstEdge=yield* edge();
   if(compliant) {
-   yield* photo('static-near',`套环中心 a=${firstEdge.positionMM.toFixed(1)} mm：z=${firstEdge.gateMM.toFixed(3)} mm，透射 ${firstEdge.voltageV.toFixed(3)} V。附加重力使杆的上沿下降。`,protocolGateView());
+   yield* photo('static-near',`Ring center a=${firstEdge.positionMM.toFixed(1)} mm: z=${firstEdge.gateMM.toFixed(3)} mm, Transmission ${firstEdge.voltageV.toFixed(3)} V. The additional gravity causes the upper edge of the rod to descend.`,protocolGateView());
    yield front();yield camera.hit('measure','press');
    yield* turnTo('position',325,()=>read().positionMM,2);
    yield camera.hit('measure','press');yield wait(3.5);total=read();
@@ -134,20 +134,20 @@ export function createTipPolicy(state,renderer,view,readDisplay) {
    rootCalibration=staticRootInverse(d,M,bareEdge.edgeMM,[firstEdge,secondEdge]);
    summary.readings.push({staticModulusGPa:rootCalibration.modulus,inferredRootNmRad:rootCalibration.stiffness,
     loadedMassG:total.massG,positionMM:total.positionMM});
-   yield* photo('static-far',`a=${secondEdge.positionMM.toFixed(1)} mm：z=${secondEdge.gateMM.toFixed(3)} mm，透射 ${secondEdge.voltageV.toFixed(3)} V。两位置相对裸杆的边缘差可分离梁弯曲和根端转角。`,protocolGateView());
+   yield* photo('static-far',`At a = ${secondEdge.positionMM.toFixed(1)} mm, z = ${secondEdge.gateMM.toFixed(3)} mm and transmission = ${secondEdge.voltageV.toFixed(3)} V. Compare the edge offsets relative to the bare rod at two positions to separate beam bending from root rotation.`,protocolGateView());
    yield front();
   }
   summary.readings.push({alignedLightV:read().voltageV,gateMM:read().gateMM});
-  yield* photo('alignment','先关正弦源，用 GATE 高度微调将光片边缘的静止透射电压调至约 2.5 V；不是把探头贴住杆。',protocolGateView());
+  yield* photo('alignment','Turn off the sinusoidal drive. Adjust the GATE height until the stationary optical flag gives a transmitted-light signal of about 2.5 V. Leave a gap between the probe and the rod.',protocolGateView());
   yield front();yield camera.hit('excite','press');
   const rough=yield* scan(6,36,1);
   const refined=yield* scan(rough.frequencyHz-1,rough.frequencyHz+1,.1);
   const peak=yield* scan(refined.frequencyHz-.1,refined.frequencyHz+.1,.02);
   yield* sample(peak.frequencyHz);
-  yield* photo('resonance',`比较光电信号峰峰值后，DDS 约 ${peak.frequencyHz.toFixed(2)} Hz 处最大；每点停留 6 s，光电门未削顶。接着用时间光标独立读周期。`,protocolScopeView());
+  yield* photo('resonance',`The maximum peak-to-peak signal occurs near ${peak.frequencyHz.toFixed(2)} Hz. Dwell for 6 s at each frequency and check for detector clipping. Then measure the period independently with the time cursors.`,protocolScopeView());
   if(compliant) {
    yield wait(.017);
-   yield* photo('root-motion','正弦激励仍工作：根端平移固定，转动夹头随同一根梁的真实斜率运动。静态与动态转角均未放大；光电波形是主要动态读数。',protocolRootView());
+   yield* photo('root-motion','Sinusoidal excitation still works: The root end is fixed in position, and the rotating chuck moves along with the true slope of the same beam. Neither the static nor the dynamic angle is magnified; the photoelectric waveform is the main dynamic reading.',protocolRootView());
   }
   yield front();yield camera.hit('capture','press');yield wait(1.05);
   if(read().captureStatus!=='held') throw Error('Wait for the 1 s scope capture');
@@ -163,14 +163,14 @@ export function createTipPolicy(state,renderer,view,readDisplay) {
   const deltaMS=read().deltaMS,frequencyHz=3000/deltaMS;
   summary.readings.push({cursorAS:A.t,voltageA:A.v,cursorBS:B.t,voltageB:B.v,
    periods:3,deltaMS,measuredFrequencyHz:frequencyHz});
-  yield* photo('period',`相同方向的光电电压交点相隔 3 周期：A=${(A.t*1000).toFixed(1)} ms，B=${(B.t*1000).toFixed(1)} ms，Δt=${deltaMS.toFixed(1)} ms，f=3/Δt=${frequencyHz.toFixed(3)} Hz。`,protocolScopeView());
+  yield* photo('period',`The photoelectric voltage intersection points in the same direction are separated by 3 periods: A=${(A.t*1000).toFixed(1)} ms, B=${(B.t*1000).toFixed(1)} ms, Δt=${deltaMS.toFixed(1)} ms, f=3/Δt=${frequencyHz.toFixed(3)} Hz.`,protocolScopeView());
   const modulus=rootCalibration?
    compliantLoadedInverse({...d,massG:bare.massG},M,total.positionMM,frequencyHz,rootCalibration.stiffness):
    loadedInverse({...d,massG:bare.massG},M,total.positionMM,frequencyHz);
   summary.readings.push({dynamicModulusGPa:modulus});
   yield front();note('tip-mass-result',rootCalibration?
-   `用光学静态差校准根端刚度约 ${rootCalibration.stiffness.toFixed(2)} N m/rad，再将真实示波器周期代入柔性根端集中质量模型，动态杨氏模量为 ${modulus.toFixed(2)} GPa。`:
-   `用实测 m、M、a、L、d 和示波器周期求集中质量梁第一模态，动态杨氏模量为 ${modulus.toFixed(2)} GPa。`,true,6);
+   `Optical static difference calibration results in a root-end stiffness of approximately ${rootCalibration.stiffness.toFixed(2)} N m/rad. Substituting the true oscilloscope period into the flexible root-end concentrated mass model, the dynamic Young's modulus is ${modulus.toFixed(2)} GPa.`:
+   `Using measured values of m, M, a, L, d, and the oscilloscope period, the first mode of the concentrated mass beam was calculated. The dynamic Young's modulus is ${modulus.toFixed(2)} GPa.`,true,6);
   yield {action:'answer',modulus};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

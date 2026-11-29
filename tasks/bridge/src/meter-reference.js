@@ -6,7 +6,7 @@ import {meterView,standardView,contactView} from './meter-geometry.js';
 
 export function createMeterPolicy(state,renderer,getView,read) {
  const {camera,summary,note,turnTo,front,wait}=referenceTools(state,renderer,getView);
- note('meter-bridge-overview','滑线米桥：固定标准电阻，移动触点，以平衡长度比测 Rₓ。',false);
+ note('meter-bridge-overview','Sliding Wire Meter Bridge: A fixed standard resistor and movable contact are used to measure Rₓ by balancing the length ratio.',false);
  const requireReading=()=>{
   const r=read();
   if(!r.power||!r.contact||r.traveling)throw Error('Need a stationary, powered wire contact');
@@ -29,7 +29,7 @@ export function createMeterPolicy(state,renderer,getView,read) {
   return requireReading();
  }
  function* actions(){
-  yield* photo('standard','标准电阻铭牌 S = 100.00 Ω；未知电阻在左臂。',standardView());
+  yield* photo('standard','Standard resistor label: S = 100.00 Ω; an unknown resistor is connected in the left arm.',standardView());
   yield front();
   if(state.jockeyDown){yield camera.hit('jockey','press');yield wait(.25);}
   if(state.power)yield camera.hit('power','press');
@@ -39,7 +39,7 @@ export function createMeterPolicy(state,renderer,getView,read) {
    if(Math.abs(ua)<.05)break;
    yield camera.hit('zero','turn',-ua/MB.fullScaleUA/MB.zeroPerTurn);yield wait(1.4);
   }
-  yield* photo('zero','触点抬起、断电时调机械零位；检流计只指示电流。',meterView());
+  yield* photo('zero','When the contact is lifted and power is cut off, the mechanical zero position is adjusted; the galvanometer only indicates the current.',meterView());
   yield front();if(!state.power)yield camera.hit('power','press');
   if(!state.protected)yield camera.hit('protect','press');
   let low=MB.travelMinMm,high=MB.travelMaxMm,trial=500,coarse=null;
@@ -47,7 +47,7 @@ export function createMeterPolicy(state,renderer,getView,read) {
    coarse=yield* measureAt(trial);
    if(i===0){
     summary.readings.push({kind:'coarse',...coarse});
-    yield* photo('coarse','保护档：l = '+(coarse.lengthMm/10).toFixed(2)+' cm，G = '+coarse.galvanometerUA.toFixed(1)+' µA，按偏转方向移动触点。',meterView());
+    yield* photo('coarse','Protected range. Wire length l = '+(coarse.lengthMm/10).toFixed(2)+' cm, G = '+coarse.galvanometerUA.toFixed(1)+' µA. Move the contact in the direction indicated by the deflection.',meterView());
    }
    if(Math.abs(coarse.galvanometerUA)<=.2)break;
    if(coarse.galvanometerUA>0)high=trial;else low=trial;
@@ -64,19 +64,19 @@ export function createMeterPolicy(state,renderer,getView,read) {
    const slope=(second.galvanometerUA-first.galvanometerUA)/(second.lengthMm-first.lengthMm);
    if(!Number.isFinite(slope)||slope<=0)throw Error('No resolved response to a one-millimetre displacement');
    summary.readings.push({kind:'fine-displacement',first,second});
-   if(i===0)yield* photo('sensitivity','直通灵敏档：再移动 1 mm，观察真实电流变化，再小量回调至零。',meterView());
+   if(i===0)yield* photo('sensitivity','Direct Sensitivity Range: Move an additional 1 mm, observe the actual current change, then adjust the setting back to zero by a smaller amount.',meterView());
    const next=Math.max(MB.travelMinMm,Math.min(MB.travelMaxMm,Math.round((second.lengthMm-second.galvanometerUA/slope)*10)/10));
    balance=yield* measureAt(next);
   }
   if(Math.abs(balance.galvanometerUA)>.15||balance.overload)throw Error('Unresolved null');
   yield front();
-  yield* photo('null','触点压在线上且电源开启；平衡电流约 '+balance.galvanometerUA.toFixed(1)+' µA。',meterView());
+  yield* photo('null','With the contact pressed and power on, the balance current is about '+balance.galvanometerUA.toFixed(1)+' µA.',meterView());
   yield front();
   const l=balance.lengthMm,L=balance.totalLengthMm,S=balance.standardOhm;
-  yield* photo('length','读游标：AJ = '+(l/10).toFixed(2)+' cm，JB = '+((L-l)/10).toFixed(2)+' cm；主尺以 cm 标注。',contactView(state));
+  yield* photo('length','Read the vernier. AJ = '+(l/10).toFixed(2)+' cm, JB = '+((L-l)/10).toFixed(2)+' cm. The main scale is marked in centimeters.',contactView(state));
   const R=Number((S*l/(L-l)).toFixed(2));
   summary.readings.push({kind:'balance',...balance,leftCm:l/10,rightCm:(L-l)/10,computedOhm:R});
-  note('meter-bridge-result','Rₓ = S × AJ/JB = '+S.toFixed(2)+' × '+(l/10).toFixed(2)+' / '+((L-l)/10).toFixed(2)+' ≈ '+R.toFixed(2)+' Ω。',true,5.5);
+  note('meter-bridge-result','Rₓ = S × AJ/JB = '+S.toFixed(2)+' × '+(l/10).toFixed(2)+' / '+((L-l)/10).toFixed(2)+' ≈ '+R.toFixed(2)+' Ω.',true,5.5);
   yield {action:'answer',R};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

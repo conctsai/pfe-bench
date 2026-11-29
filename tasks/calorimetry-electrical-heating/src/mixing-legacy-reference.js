@@ -5,7 +5,7 @@ import {estimateSpecificHeat} from './physics.js';
 import {HOT,CUP,PLAQUE} from './geometry.js';
 export function createBathStartPolicy(s,renderer,getView,readDisplay) {
  const rows=[];let queue=null,done=false,inputs=null,certificate=null,hotNative=null,roomNative=null;
- const summary={chapters:[{name:'mb-overview',caption:'混合法初态：试样在热浴支架上，量热杯与原生仪表在右侧。',step:0,duration:4}],readings:[]};s.referenceSummary=summary;
+ const summary={chapters:[{name:'mb-overview',caption:'Mixed initial state: The sample is placed on a heat bath support, with the calorimeter cup and the original instrument on the right side.',step:0,duration:4}],readings:[]};s.referenceSummary=summary;
  const note=(name,caption)=>summary.chapters.push({name,caption,step:s.action_index+1,duration:4});
  const click=(action,id,extra={})=>{const p=renderer.controlPoint(id,getView());if(!p)throw Error('Occluded '+id);return {action,...p,...extra};};
  const wait=t=>Array.from({length:t/2},()=>({action:'wait',seconds:2})),inspect=(point,zoom,vertical=0)=>({kind:'inspect',point,zoom,vertical});
@@ -24,7 +24,7 @@ export function createBathStartPolicy(s,renderer,getView,readDisplay) {
   if(q.kind==='move'){const p=s.specimen.pose,d=q.to.map((v,i)=>v===null?0:v-p[['x','y','z'][i]]),distance=Math.hypot(...d);if(distance<.01){queue.shift();continue;}const f=Math.min(1,230/distance);return {action:'move',right:d[0]*f,down:d[1]*f,lift:d[2]*f,frame:'world'};}
   queue.shift();if(q.action)return q;if(['pick','press','turn'].includes(q.kind))return click(q.kind,q.id,q.kind==='turn'?{turns:q.turns}:{});
   if(q.kind==='inspect'){
-   const names=[['mb-calibration','标定牌：试样质量、水质量与杯的已知热容。'],['mb-hot-reading','恒温热浴的原生温度读数。'],['mb-initial','量热杯初温的原生读数。'],['mb-contact','试样已落在量热杯的真实支架上，避开杯底搅拌棒。'],['mb-rise','量热杯温度随接触换热而上升。'],['mb-stirring','杯内试样、支架与转动搅拌棒的几何关系。'],['mb-cooling','量热杯的实际冷却读数；仍有室内散热。'],['mb-final-readout','数字秒表及原生仪表的最终读数。']];
+   const names=[['mb-calibration','Calibration Chart: Known mass of the sample, water mass, and known heat capacity of the cup.'],['mb-hot-reading','Read the temperature on the thermostatic bath.'],['mb-initial','Initial temperature reading of the calorimeter cup.'],['mb-contact','The sample has been placed on the actual support of the calorimeter cup, avoiding the stirring rod at the bottom of the cup.'],['mb-rise','The temperature of the calorimeter rises with the contact heat transfer.'],['mb-stirring','The geometric relationship between the sample in the cup, the support, and the rotating stirring rod.'],['mb-cooling','Read the calorimeter temperature during cooling. Heat continues to escape to the room.'],['mb-final-readout','Read the final values on the digital stopwatch and meter.']];
    const entry=names[summary.chapters.length-1];if(entry)note(...entry);
    const p=project(getView(),q.point);return {action:'look',horizontal:-getView().horizontal,vertical:q.vertical-getView().vertical,zoom:q.zoom,focus_x:p.x,focus_y:p.y};
   }
@@ -32,6 +32,6 @@ export function createBathStartPolicy(s,renderer,getView,readDisplay) {
   if(q.kind==='hot reading')hotNative=readDisplay().hot;
   if(q.kind==='initial'){inputs={...certificate,hot:hotNative,initial:readDisplay().T,ambient:roomNative};summary.readings.push({kind:'calibration',...inputs});}
   if(q.kind==='record'){const r=readDisplay();rows.push({t:s.instrument.thermometer==='analog'?2*rows.length:r.t,T:r.T});}
-  if(q.kind==='answer'){done=true;if(Math.abs(readDisplay().t-rows.at(-1).t)>.011)throw Error('Public wait durations disagree with native stopwatch');const fit=estimateSpecificHeat(rows,inputs);summary.readings.push(...rows.map(r=>({kind:'time-series',...r})));summary.calculation={...fit,...inputs};note('mb-result','由原生温度—时间数据、冷却修正与标定质量计算，c_X ≈ '+fit.c.toFixed(2)+' J/(kg K)。');return {action:'answer',c:Number(fit.c.toFixed(2))};}
+  if(q.kind==='answer'){done=true;if(Math.abs(readDisplay().t-rows.at(-1).t)>.011)throw Error('Public wait durations disagree with native stopwatch');const fit=estimateSpecificHeat(rows,inputs);summary.readings.push(...rows.map(r=>({kind:'time-series',...r})));summary.calculation={...fit,...inputs};note('mb-result','The temperature–time readings, cooling correction, and calibrated mass give c_X ≈ '+fit.c.toFixed(2)+' J/(kg K).');return {action:'answer',c:Number(fit.c.toFixed(2))};}
  }}};
 }

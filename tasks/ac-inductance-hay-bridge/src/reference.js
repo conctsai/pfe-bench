@@ -26,14 +26,14 @@ export function createPolicy(state,renderer,view) {
   };
  }
  function* actions() {
-  note('overview','通过交流电桥测量线圈的电感和等效串联电阻',false);
+  note('overview','Measure the coil inductance and equivalent series resistance with an AC bridge.',false);
   if(!state.power) yield camera.hit('power','press');
   yield* turnTo('r4',720,()=>state.r4Ohm,G.r4Pitch);
   yield* turnTo('cap',1.2,()=>state.capUF,G.capPitch);
   yield wait(1.6);
   const before=reading();
   summary.readings.push(before);
-  yield* photo('unbalanced','记录失衡时的同相和正交检测信号');
+  yield* photo('unbalanced','Record the in-phase and quadrature signals with the bridge unbalanced.');
   yield front();
   const next=inferSettings(before);
   yield* turnTo('r4',next.r4,()=>state.r4Ohm,G.r4Pitch);
@@ -41,12 +41,12 @@ export function createPolicy(state,renderer,view) {
   yield wait(1.6);
   const balanced=reading();
   summary.readings.push(balanced);
-  yield* photo('null','调节电阻和电容标准，复核两个检测分量接近零');
+  yield* photo('null','Adjust the resistance and capacitance standards until both detector components approach zero.');
   yield front();
-  yield* photo('standards','读取平衡时的电阻标准和电容标准',standardsView());
+  yield* photo('standards','Read the resistance and capacitance standards at balance.',standardsView());
   const L=product*balanced.capUF*.001;
   const R=product/balanced.r4Ohm;
-  note('result','由平衡时的标准值计算，电感 '+L.toFixed(1)+' mH，串联电阻 '+R.toFixed(1)+' Ω',true,5.5);
+  note('result','The standards at balance give an inductance of '+L.toFixed(1)+' mH and a series resistance of '+R.toFixed(1)+' Ω',true,5.5);
   yield {action:'answer',L,R};
  }
  const it=actions();

@@ -23,7 +23,7 @@ export function createCalorimetryPolicy(s,renderer,getView,readDisplay) {
  }
  const meter=()=>camera.lookAt([0,-158.1,42],0,analog?14:0,4.2);
  const thermometer=()=>analog?camera.lookAt([CUP.x+46,CUP.y+1.6,95],0,0,25):meter();
- note('mix-overview','混合法装置初态：X、恒温热浴 H、水量热杯 C、原生温度计与秒表。',false,4);
+ note('mix-overview','Inspect the initial setup for the method of mixtures. Identify specimen X, thermostatic bath H, water calorimeter C, thermometers, and stopwatch.',false,4);
  function* photo(name,caption,point,vertical=45,zoom=4) {
   if(name==='mix-calibration'||name==='rtd-nameplate'){yield front();note(name,caption);yield camera.lookAt(point,0,vertical,zoom);}else note(name,caption);
  }
@@ -42,15 +42,15 @@ export function createCalorimetryPolicy(s,renderer,getView,readDisplay) {
  }
  function* actions() {
   yield front();yield meter();const roomNative=readDisplay().ambient;rtd=Object.hasOwn(readDisplay(),'hotVoltage');
-  yield* photo('mix-calibration',readDisplay().balance?'标定牌：悬柄质量、水质量、量热杯热容及水的比热容。':'标定牌：X 净质量、水质量、量热杯已知热容与水的比热容。',PLAQUE.face,68,5.6);
+  yield* photo('mix-calibration',readDisplay().balance?'Calibration Chart: Hanging Pole Mass, Water Mass, Calorific Capacity of Calorimeter, and Specific Heat Capacity of Water.':'Calibration Chart: X net mass, water mass, known heat capacity of the calorimeter cup and water\'s specific heat capacity.',PLAQUE.face,68,5.6);
   const cert=readDisplay(),inputs={tailSpan:160,mass:cert.mass,waterMass:cert.waterMass,cupCapacity:cert.cupCapacity,ambient:roomNative};
   if(rtd){
-   yield* photo('rtd-nameplate','Pt100 标定牌：传感器系数、远端标准电阻、二线电路与数字电压量程说明。',RTD_CERT.face,70,5.6);
+   yield* photo('rtd-nameplate','Pt100 Calibration Chart: Sensor coefficients, remote standard resistor, two-wire circuit, and digital voltage range instructions.',RTD_CERT.face,70,5.6);
    rtdSpec={...readDisplay().rtdSpec};calibrationRaw={hot:{},cup:{}};
    yield front();yield meter();
    for(const [mode,turns]of [['OPEN',.75],['100',-.25],['SHORT',-.25]]){
     yield camera.hit('hotSelect','turn',turns);yield camera.hit('cupSelect','turn',turns);
-    note('rtd-'+mode,'H、C 通道的 '+mode+' 负载状态与实际 mV 读数。',false,4);
+    note('rtd-'+mode,'For channels H and C, read the '+mode+' load state and the measured voltage in mV.',false,4);
     const r=readDisplay();if(r.hotMode!==mode||r.cupMode!==mode)throw Error('Visible selector did not reach calibration detent');
     calibrationRaw.hot[mode]=r.hotVoltage;calibrationRaw.cup[mode]=r.cupVoltage;
     summary.readings.push({kind:'divider calibration',mode,H:r.hotVoltage,C:r.cupVoltage,unit:'mV'});
@@ -58,30 +58,30 @@ export function createCalorimetryPolicy(s,renderer,getView,readDisplay) {
    yield camera.hit('hotSelect','turn',-.25);yield camera.hit('cupSelect','turn',-.25);
    calibration={hot:calibrateDivider(calibrationRaw.hot,rtdSpec),cup:calibrateDivider(calibrationRaw.cup,rtdSpec)};
    summary.readings.push({kind:'printed Pt100 specification',...rtdSpec});
-   yield* photo('rtd-PT-readout','H、C 旋钮在 PT；原生显示是传感器二线回路的电压，不是摄氏温度。',[0,-158.1,35],0,4.2);
+   yield* photo('rtd-PT-readout','Set the H and C selectors to PT. Each display shows the voltage across its two-wire sensor circuit.',[0,-158.1,35],0,4.2);
   }
   if(cert.balance)Object.assign(inputs,yield* measureSpecimenMass({camera,front,note,readDisplay,moveTo,summary,holderMass:cert.holderMass,checkView:kind=>renderer.checkMassView(kind,getView())}));
   summary.readings.push({kind:'calibration',...inputs});yield front();
   const p=s.specimen.pose;
   if(Math.hypot(p.x-HOT.x,p.y-HOT.y)>.1||p.z>HOT.rack+17||p.z<HOT.rack+15) {
-   note('mix-lift-bench','从承托面提起同一试样 X；移位操作本身不推进热学时间。');yield camera.hit('specimen','pick');
+   note('mix-lift-bench','Lift the same specimen X from the support surface; the displacement operation itself does not advance the thermal time.');yield camera.hit('specimen','pick');
    yield* moveTo([null,null,150]);yield* moveTo([HOT.x,HOT.y,150]);yield {action:'release'};
   }
   yield front();yield meter();const controls=readDisplay();
   yield camera.hit('speed','turn',(600-controls.rpm)/100);
   if(!controls.motorOn)yield camera.hit('motor','press');
-  yield* photo('mix-bath-contact','X 在热浴支架上实际浸没；热量需经表面接触与试样内部传导。',[HOT.x,HOT.y,62],58,4.6);
+  yield* photo('mix-bath-contact','X is actually submerged on a heat bath support; heat must be transferred through surface contact and conduction within the sample.',[HOT.x,HOT.y,62],58,4.6);
   // Observe after 100 s of prewarming; every public wait remains <= 2 s.
   for(let i=0;i<50;i++)yield wait(2);
-  yield front();note('mix-hot-reading',rtd?'H、C 的 PT 回路电压与室温摄氏读数；H 测量热浴而非金属内部温度。':'恒温热浴温度的原生读数；此处不是金属内部温度显示。');
+  yield front();note('mix-hot-reading',rtd?'The PT circuit voltage of H and C, along with the room temperature in Celsius; H measures the temperature of the thermal bath, not the temperature inside the metal.':'Read the bath thermometer. It measures the temperature of the bath surrounding the metal.');
   yield analog?camera.lookAt([HOT.x+46,HOT.y+1.6,174],0,0,13.5):meter();
   if(analog)yield camera.lookAt([HOT.x+46,HOT.y+1.6,174],0,0,25);
   const hotReading=thermalRead();inputs.hot=hotReading.hot;inputs.resolution=hotReading.resolution;
   yield front();if(analog)yield meter();yield thermometer();inputs.initial=thermalRead().T;
   summary.readings.push({kind:'transfer initial',...inputs});
-  yield front();note('mix-transfer','提起后绕过支架，移到量热杯上方，再释放到真实承托面。');yield camera.hit('specimen','pick');
+  yield front();note('mix-transfer','Lift the object over the support, move it above the calorimeter cup, and then release it onto the actual support surface.');yield camera.hit('specimen','pick');
   yield* moveTo([null,null,150]);yield* moveTo([null,-55,150]);yield* moveTo([CUP.x,-55,150]);yield* moveTo([CUP.x,CUP.y,150]);yield {action:'release'};
-  yield* photo('mix-cup-contact','X 底面由杯内平台承托，避开杯底搅拌棒与侧置低位测温端。',[CUP.x,CUP.y,59],61,5.5);
+  yield* photo('mix-cup-contact','The X bottom is supported by a platform inside the cup, ensuring that the stirring rod at the bottom of the cup and the side-mounted low-temperature measuring end are avoided.',[CUP.x,CUP.y,59],61,5.5);
   yield front();yield camera.hit('resetClock','press');yield camera.hit('clock','press');yield meter();
   if(analog)yield thermometer();
   rows.push({t:0,T:inputs.initial});
@@ -89,15 +89,15 @@ export function createCalorimetryPolicy(s,renderer,getView,readDisplay) {
   for(let i=0;i<120;i+=stride) {
    for(let j=0;j<stride;j++)yield wait(2);
    yield* sample();
-   if(i=== (analog?3:5))note('mix-local-rise',rtd?'C 的 PT 回路原生电压正在变化；秒表与室温同时可见。':'量热杯原生温度读数：低位测温端有有限响应，早期读数不代表整个系统已平衡。',false,4);
+   if(i=== (analog?3:5))note('mix-local-rise',rtd?'Observe the changing PT circuit voltage on C alongside the stopwatch and room thermometer.':'Read the calorimeter thermometer. Its low-mounted probe has a finite response time, so early readings are local and precede thermal equilibrium.',false,4);
   }
   if(rtd)inputs.resolution=2*maxTemperatureError+.00072;
   const fit=estimateSpecificHeat(rows,inputs);
   summary.readings.push(...rows.map(r=>({kind:'time-series',...r})));
   summary.calculation={...fit,...inputs};
-  note('mix-settled-reading',rtd?'搅拌后的末段 PT 电压读数与秒表；连续冷却仍可观察。':'搅拌后的实际末段读数；杯与试样仍向室温散热，不能只取峰值代替能量平衡。',false,4);
+  note('mix-settled-reading',rtd?'After stirring, record the final PT voltage and stopwatch reading. Observe the continuing cooling.':'The actual final reading after stirring; the cup and the sample continue to dissipate heat at room temperature, and the peak value cannot be used to represent the energy balance.',false,4);
   if(analog){yield front();yield meter();}yield camera.hit('clock','press');
-  note('mix-result',analog?'原生秒表读数，计时已停止。':rtd?'H/C 原生 PT 电压、室温摄氏读数及已停止的秒表。':'量热杯、恒温浴及室温的原生数字读数；秒表已停止。',true,6);
+  note('mix-result',analog?'Read the stopped stopwatch.':rtd?'Record the H and C PT voltages, room temperature in degrees Celsius, and final stopwatch reading.':'Read the calorimeter, thermostatic bath, and room temperature displays. The stopwatch has stopped.',true,6);
   yield {action:'answer',c:Number(fit.c.toFixed(2))};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

@@ -6,8 +6,8 @@ import {videoReadView,videoMeterView,videoControlsView,videoPendulumView,videoGa
 // torque model, stored frame arrays, live mechanical angle, or answer target.
 export function createVideoPolicy(state,renderer,view,readDisplay){
  const {camera,summary,note,turnTo,front,wait}=referenceTools(state,renderer,view);
- const plateName=p=>p==='solid'?'实心板（SOLID）':'开槽板（SLOTTED）';
- const frameText=f=>`第${f.index}帧，t = ${f.time.toFixed(5)} s，u = ${f.u.toFixed(1)} px，v = ${f.v.toFixed(1)} px`;
+ const plateName=p=>p==='solid'?'Solid Plate':'Slotted Plate';
+ const frameText=f=>`Frame ${f.index}, t = ${f.time.toFixed(5)} s, u = ${f.u.toFixed(1)} px, v = ${f.v.toFixed(1)} px`;
  const fit=points=>{
   const mx=points.reduce((s,p)=>s+p[0],0)/points.length,my=points.reduce((s,p)=>s+p[1],0)/points.length;
   const slope=points.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0)/points.reduce((s,p)=>s+(p[0]-mx)**2,0);
@@ -76,18 +76,18 @@ export function createVideoPolicy(state,renderer,view,readDisplay){
   yield* turnTo('probe',140,()=>readDisplay().probeMm,20);yield wait(4);
   const cal=readDisplay(),B=(cal.hallV-cal.calibration.hallZeroV)/cal.calibration.hallSensitivityVPerMT;
   if(cal.probeStatus!=='IN GAP') throw Error('Field calibration requires an inserted Hall probe');
-  yield* photo(name+'-hall',`${plateName(plate)}，电流第${tap}档：霍尔电压 ${cal.hallV.toFixed(4)} V，线圈电流 ${cal.currentA.toFixed(3)} A。按铭牌的零点和灵敏度换算，气隙磁场为 ${B.toFixed(2)} mT。`,videoMeterView());
-  if(plate==='solid'&&tap===0) yield* goPhoto('video-hall-in',`${plateName(plate)}已夹持；霍尔探头行程为 ${cal.probeMm.toFixed(1)} mm，敏感面位于16 mm气隙中央。释放摆板前须将探头完全退回。`,videoProbeView());
+  yield* photo(name+'-hall',`${plateName(plate)}, current setting ${tap}. Read the Hall voltage of ${cal.hallV.toFixed(4)} V and coil current of ${cal.currentA.toFixed(3)} A. The nameplate offset and sensitivity give an air-gap field of ${B.toFixed(2)} mT.`,videoMeterView());
+  if(plate==='solid'&&tap===0) yield* goPhoto('video-hall-in',`The ${plateName(plate)} has been clamped; the Hall probe travel is ${cal.probeMm.toFixed(1)} mm, with the sensitive surface located at the center of a 16 mm air gap. The probe must be fully retracted before releasing the pendulum plate.`,videoProbeView());
   yield front();yield* turnTo('probe',0,()=>readDisplay().probeMm,20);
   yield camera.hit('record','press');yield camera.hit('release','press');
   if(!readDisplay().recording) throw Error('External-trigger camera did not start');
-  note(name+'-motion',`${plateName(plate)}在 ${B.toFixed(2)} mT下自由摆动，以120帧/s采集标记坐标 u、v（px）。等待会推进物理时间 t（s），完整录像会保留，无需凭实时反应抓取转折点。`,false,2.4);
+  note(name+'-motion',`Let ${plateName(plate)} swing freely at ${B.toFixed(2)} mT and record marker coordinates u and v in pixels at 120 frames/s. Waiting advances simulation time t in seconds. The saved video allows turning points to be identified afterward.`,false,2.4);
   // Real evolving frames at 0.1 s intervals illustrate the motion; the remaining
   // acquisition can run unattended, without any wall-clock reaction requirement.
   yield wait(32);
   if(readDisplay().frameCount!==3841 || readDisplay().recording) throw Error('32 s frame memory incomplete');
   yield front();if(!readDisplay().crop) yield camera.hit('crop','press');
-  yield* photo(name+'-start',`${plateName(plate)}，磁场 ${B.toFixed(2)} mT：${frameText(reading())}。第0帧对应静止释放；读取标记的图像坐标和帧钟时间，仪器不预先给出极值或衰减率。`,videoReadView());
+  yield* photo(name+'-start',`${plateName(plate)} at a field of ${B.toFixed(2)} mT. ${frameText(reading())}. Frame 0 shows release from rest. Use the marker coordinates and frame times to find turning points and determine the decay rate.`,videoReadView());
   const initial=yield* frame(0),first=yield* firstPeriod(),T=first.time-initial.time;
   if(!(T>.7&&T<1.5)) throw Error('The observed return period is not resolved');
   const preliminary=Math.log(initial.amplitude/first.amplitude)/T;
@@ -100,16 +100,16 @@ export function createVideoPolicy(state,renderer,view,readDisplay){
   const gamma=-fit(peaks.map(p=>[p.time,Math.log(p.amplitude)])).slope;
   // Re-show a widely separated observed turning frame for the illustrated reading.
   yield* frame(last.index);
-  note(name+'-reading',`${plateName(plate)}，磁场 ${B.toFixed(2)} mT：${frameText(last)}。比较4–12°内的转折帧，用 atan2(u−u0, v−v0)换算振幅，拟合 ln(A) 随 t 的变化，得振幅衰减率 ${gamma.toFixed(5)} s^-1。`,false,5);
+  note(name+'-reading',`${plateName(plate)} at a field of ${B.toFixed(2)} mT. ${frameText(last)}. Select turning frames between 4° and 12°, compute amplitude using atan2(u−u0, v−v0), and fit ln(A) against t. The amplitude decay rate is ${gamma.toFixed(5)} s^-1.`,false,5);
   const record={plate,tap,hallV:cal.hallV,currentA:cal.currentA,fieldMT:B,
    clip:readDisplay().selectedClip+1,peaks,gamma};summary.readings.push(record);
   return record;
  }
  function* actions(){
-  note('video-overview',`当前装夹${plateName(readDisplay().plate)}。本装置用多磁场录像比较实心板与开槽板：观察标记坐标 u、v（px）随时间 t（s）的变化，并用霍尔探头标定气隙磁场（mT）。`,false,4);
-  yield* photo('video-calibration','读取相机与霍尔元件标定值。',videoCalibrationView());
+  note('video-overview',`The current clamping is ${plateName(readDisplay().plate)}. This device uses multi-magnetic field recording to compare solid plates with grooved plates: observe the changes in marked coordinates u, v (px) over time t (s), and calibrate the air-gap magnetic field with a Hall probe (mT).`,false,4);
+  yield* photo('video-calibration','Reading the calibration values of the camera and Hall elements.',videoCalibrationView());
   yield front();yield camera.hit('reset','press');yield* turnTo('launch',11.8,()=>readDisplay().launchDeg,1);
-  yield* photo('video-controls',`${plateName(readDisplay().plate)}的发射限位为 ${readDisplay().launchDeg.toFixed(2)}°。REC预备录像，RELEASE释放，BRAKE制动但保留录像；FRAME JOG逐帧查看坐标（px）与时间（s）。释放前须将霍尔探头退至0 mm。`,videoControlsView());
+  yield* photo('video-controls',`The launch limit of ${plateName(readDisplay().plate)} is ${readDisplay().launchDeg.toFixed(2)}°. REC is ready for recording. RELEASE to release, BRAKE to brake, but recording will be retained. FRAME JOG to view coordinates (px) and time (s) frame by frame. The Hall probe must be retracted to 0 mm before releasing.`,videoControlsView());
   const scans={};
   for(const plate of ['solid','slotted']){
    scans[plate]=[];for(const tap of [0,3]) scans[plate].push(yield* measurement(plate,tap));
@@ -119,9 +119,9 @@ export function createVideoPolicy(state,renderer,view,readDisplay){
   const slot=fit(scans.slotted.map(r=>[(r.fieldMT/1000)**2,r.gamma]));
   const Bstar=readDisplay().prescribedFieldMT/1000,decay=(solid.slope-slot.slope)*Bstar**2;
   summary.fieldFits={solid,slotted:slot,fieldUnit:'T',rateUnit:'s^-1'};
-  yield* goPhoto('video-field-fit',`实心板与开槽板分别拟合 gamma(B) = 截距 + k B²，其中 B 用T、振幅衰减率用s^-1。两组零场录像约束各自不同的本底；在铭牌规定的 B* = ${readDisplay().prescribedFieldMT.toFixed(1)} mT处求各自的磁场附加衰减。`,videoCalibrationView());
-  yield* goPhoto('video-final-frame',`屏幕保留开槽板（SLOTTED）的最后一组录像：${frameText(reading())}。可继续逐帧核查；用CLIP也能调出此前的实心板与开槽板录像，比较标记坐标（px）及帧钟时间（s）。`,videoMeterView());
-  note('video-result',`在规定磁场 B*处，实心板相对零场的附加振幅衰减率，比开槽板多 (k_solid−k_slotted) B*² = ${decay.toFixed(5)} s^-1。这是振幅衰减率之差，不是数值为其两倍的能量衰减率之差。`,true,7);
+  yield* goPhoto('video-field-fit',`The solid plate and grooved plate are fitted to the equation gamma(B) = intercept + k B², where B is measured in T and the amplitude decay rate is measured in s^-1. Two sets of zero-field recordings are used to constrain the respective backgrounds. The magnetic field additional decay is calculated at the B* = ${readDisplay().prescribedFieldMT.toFixed(1)} mT specified on the plate.`,videoCalibrationView());
+  yield* goPhoto('video-final-frame',`Final video recording of the slotted screen: ${frameText(reading())}. You can continue to check each frame. Using CLIP, you can also retrieve previous solid-screen and slotted-screen recordings. Compare the marker coordinates (px) and frame time (s).`,videoMeterView());
+  note('video-result',`At B*, the field-induced increase in amplitude decay rate is larger for the solid plate than for the slotted plate by (k_solid−k_slotted)B*² = ${decay.toFixed(5)} s^-1. The energy decay rate changes twice as fast.`,true,7);
   yield {action:'answer',decay};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

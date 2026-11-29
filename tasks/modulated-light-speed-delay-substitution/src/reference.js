@@ -8,7 +8,7 @@ export function createPolicy(state,renderer,view,readDisplay) {
  function reading() {
   const r=readDisplay();
   if(!r.power||!r.locked||r.mode!=='ABS'||!Number.isFinite(r.phaseDeg))
-   throw Error('需要稳定的绝对相位面板读数');
+   throw Error('Stable absolute phase panel readings');
   const row={xMm:r.xMm,frequencyMHz:r.frequencyMHz,phaseDeg:r.phaseDeg,signalMv:r.signalMv};
   summary.readings.push(row);return row;
  }
@@ -17,10 +17,10 @@ export function createPolicy(state,renderer,view,readDisplay) {
   yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
  }
  function* actions() {
-  note('总览','改变均匀介质中的双程光路，以调制包络相位差求传播速度。',false);
-  yield* photo('光路','发射与接收位于同一端；移动浸没的折返镜，光在介质内往返两次。',cellView(state));
+  note('Overview','Modulating the envelope phase difference by changing the two-way optical path in a uniform medium to determine the propagation speed.',false);
+  yield* photo('optical path','The emission and reception occur at the same end; move the immersed folding mirror, and the light travels back and forth twice within the medium.',cellView(state));
   yield front();
-  yield* photo('校准','读取铭牌：光程变化为两倍位移；编码器单位毫米，频率单位兆赫，相位单位度。',legendView(state));
+  yield* photo('Calibration','Reading the nameplate: The optical path change results in a displacement of twice; the unit of the encoder is millimeters, the unit of frequency is megahertz, and the unit of phase is degrees.',legendView(state));
   yield front();
   if(!readDisplay().power)yield camera.hit('power','press');
   if(readDisplay().mode!=='ABS')yield camera.hit('zero','press');
@@ -31,17 +31,17 @@ export function createPolicy(state,renderer,view,readDisplay) {
    if(i)yield front();
    yield* setX(x);yield wait(2);
    const r=reading();rows.push(r);
-   yield* photo(['起点','中点','终点'][i],
-    `第${i+1}组：位移 ${r.xMm.toFixed(1)} mm，频率 ${r.frequencyMHz.toFixed(2)} MHz，相位 ${r.phaseDeg.toFixed(1)}°。`,meterView(state));
+   yield* photo(['starting point','midpoint','end point'][i],
+    `Group ${i+1}: Displacement of ${r.xMm.toFixed(1)} mm, frequency of ${r.frequencyMHz.toFixed(2)} MHz, phase of ${r.phaseDeg.toFixed(1)}°.`,meterView(state));
   }
   yield front();
-  yield* photo('行程尺','核对移动镜位置与毫米尺；屏幕的位移是单程距离，不是往返光程。',scaleView(state));
+  yield* photo('Travel scale','Verify the position of the moving mirror and the millimeter ruler; the displacement of the screen is a one-way distance, not a round-trip optical path.',scaleView(state));
   // Unwrap adjacent OBSERVED phase readings, not an unquantized model value.
   const unwrapped=[rows[0].phaseDeg];
   for(let i=1;i<rows.length;i++) {
    let d=rows[i].phaseDeg-rows[i-1].phaseDeg;
    while(d<=-180)d+=360;while(d>180)d-=360;
-   if(d<=0||d>=175)throw Error('相位步长不满足无歧义测量条件');
+   if(d<=0||d>=175)throw Error('The phase step does not meet the unambiguous measurement condition.');
    unwrapped.push(unwrapped[i-1]+d);
   }
   const lengths=rows.map(r=>G.passes*r.xMm/1000);
@@ -49,10 +49,10 @@ export function createPolicy(state,renderer,view,readDisplay) {
   const slope=lengths.reduce((s,l,i)=>s+(l-meanL)*(unwrapped[i]-meanP),0)/lengths.reduce((s,l)=>s+(l-meanL)**2,0);
   const speed=360*rows[0].frequencyMHz*1e6/slope;
   const residual=Math.max(...lengths.map((l,i)=>Math.abs(unwrapped[i]-(meanP+slope*(l-meanL)))));
-  if(residual>.3)throw Error('三点相位读数不共线，请等待稳定或检查绕回');
+  if(residual>.3)throw Error('The phase readings at three points are not collinear. Please wait for stabilization or check the loopback.');
   yield front();
-  yield* photo('计算',`按相位对往返光程的斜率计算，传播速度约 ${speed.toExponential(3)} m/s；三点残差 ${residual.toFixed(2)}°。`,meterView(state));
-  note('结果','提交的是介质中调制包络的传播速度，不是真空光速，也不是光学载波相速度。',true,5);
+  yield* photo('calculation',`The slope of phase versus round-trip path length gives a propagation speed of about ${speed.toExponential(3)} m/s. The three-point residual is ${residual.toFixed(2)}°.`,meterView(state));
+  note('Result','The propagation speed of the modulated envelope in a medium is not the speed of light in a vacuum, nor is it the phase velocity of the optical carrier wave.',true,5);
   yield {action:'answer',speed};
  }
  const iterator=actions();

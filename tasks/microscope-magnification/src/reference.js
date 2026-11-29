@@ -91,14 +91,14 @@ export function createPolicy(state,renderer,view) {
   yield front();yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
  }
  function* actions() {
-  note('overview','显微镜、可转微尺与镜面角度比较器',false);
-  yield* photo('stage','微尺分度及横移、方位和倾角控制',stageView());
-  yield* photo('chip','透明载片开孔中的可倾斜微尺芯片',chipView());
+  note('overview','Microscope, Rotatable Micro Scale, and Mirror Angle Comparator',false);
+  yield* photo('stage','Micro-scale division and control of lateral movement, orientation, and inclination',stageView());
+  yield* photo('chip','Transparent slide aperture and tiltable stage micrometer',chipView());
   yield front();
-  yield* photo('comparator','正弦臂、光学窗口、接收平面与编码器标定',comparatorView());
+  yield* photo('comparator','Sine arm, optical window, receiving plane, and encoder calibration',comparatorView());
   yield front();
   if(!state.power)yield camera.hit('power','press'); // visible lamp indicator
-  yield* photo('initial-field','启用照明后的比较视场与接收器',comparisonView());
+  yield* photo('initial-field','Comparison of Field of View with Receiver after Lighting Activation',comparisonView());
   yield* toView(alignmentView());
   yield camera.hit('scan','turn',-20); // move the spot away from the central row
   yield camera.hit('tilt','turn',-20);
@@ -122,13 +122,13 @@ export function createPolicy(state,renderer,view) {
    yield* distance(nearest(Math.max(G.distanceMin,Math.min(G.distanceMax,coarse+.05*i)),.05));examine();
   }
   yield* distance(bestDistance);
-  yield* photo('clocked','调焦后的实物微尺像及其方位',meterView());
+  yield* photo('clocked','Focused physical micro-scale image and its orientation',meterView());
   for(let i=0;i<3;i++) {
    const tilt=imageOrientation(image());
    if(Math.abs(tilt)<=.5)break;
    yield* toView(alignmentView());
    yield camera.hit('azimuth','turn',-tilt/G.azimuthPitch);
-   yield* photo('aligned','方位调整后的微尺刻线',meterView());
+   yield* photo('aligned','Azimuthal Microscale Marking',meterView());
   }
   const residual=imageOrientation(image()),specimen=profile(),peaks=specimen.peaks;
   if(peaks.length<6)throw Error('Too few complete specimen intervals');
@@ -140,15 +140,15 @@ export function createPolicy(state,renderer,view) {
   yield camera.hit('scan','turn',20);
   yield camera.hit('datum','press');
   yield camera.hit('scan','turn',-20);
-  yield* photo('datum','挡块接触时的增量编码器读数与基准铭牌',comparatorView());
+  yield* photo('datum','Incremental encoder reading when the stop contact is engaged and the reference plaque',comparatorView());
   const datumReading=encoder(),origin=datumReading-G.datumHeightMM;
   yield* toView(comparisonView());
   yield camera.hit('datum','press');
   yield camera.hit('scan','turn',-20); // large excursion; primary clear of the physical stop
-  yield* photo('fiducial-a','第一接收状态：红色参考像与位移读数',comparisonView());
+  yield* photo('fiducial-a','First Receiving State: Red Reference Image and Displacement Reading',comparisonView());
   const r1=encoder(),p1=fiducialPixel(image());
   yield camera.hit('scan','turn',20);
-  yield* photo('fiducial-b','第二接收状态：红色参考像与位移读数',comparisonView());
+  yield* photo('fiducial-b','Second Receiving State: Red Reference Image and Displacement Reading',comparisonView());
   const r2=encoder(),p2=fiducialPixel(image());
   const h1=r1-origin,h2=r2-origin;
   const q1=calibratedCoordinates(h1),q2=calibratedCoordinates(h2);
@@ -159,7 +159,7 @@ export function createPolicy(state,renderer,view) {
   summary.readings.push({datumReadingMM:datumReading,r1MM:r1,r2MM:r2,
    fiducialPixels:[p1,p2],specimenPixels:[peaks[0],peaks.at(-1)],intervals,
    residualOrientationDeg:residual,pixelInterpolation:2});
-  note('result','比较视场与编码器的本次读数',true,5.5);
+  note('result','Comparing the Field of View and the Current Reading of the Encoder',true,5.5);
   yield {action:'answer',M};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

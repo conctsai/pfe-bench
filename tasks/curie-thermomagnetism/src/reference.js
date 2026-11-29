@@ -38,7 +38,7 @@ export function createPolicy(state,renderer,view,read) {
   const d=b[0]**2+b[1]**2;
   return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];
  };
- note('overview','原生测量仪器。',false);
+ note('overview','Inspect the measuring instruments.',false);
 
  function* resistance(sensor) {
   for(let i=0;read().sensor!==sensor;i++){
@@ -72,7 +72,7 @@ export function createPolicy(state,renderer,view,read) {
     if(!(lambda>0&&lambda<3))throw Error('Contact-conductance measurements are unresolved');
     return ll/(ll+lambda);
    });
-   note('contact','以两个实测接触长度及两端原始电压确定导热支路。');
+   note('contact','Determine the thermal conduction branch using two measured contact lengths and the original voltages at both ends.');
   }else t=yield* probeTemperatures();
   const top=t.cold+(t.top-t.cold)/probeGains[0];
   const bottom=t.cold+(t.bottom-t.cold)/probeGains[1];
@@ -122,10 +122,10 @@ export function createPolicy(state,renderer,view,read) {
  }
  function* run() {
   yield* focus(furnaceView);
-  note('standards','读取实际标准组件的标称量值。');
+  note('standards','Read the nominal values marked on the reference components.');
   yield* focus(standardsView);
   yield* focus(shuntView);
-  note('axial','读取真实轴向主尺与游标，消除丝杠换向间隙后将试样置于线圈中心。');
+  note('axial','Read the true axial main scale and vernier scale, and after eliminating the lead screw backlash, place the specimen at the center of the coil.');
   yield* focus(axialView);
   for(let i=0;i<5;i++){
    const axial=read().axialMM;
@@ -141,7 +141,7 @@ export function createPolicy(state,renderer,view,read) {
   const eccentricity=Math.sqrt(1-(diameter/length)**2);
   demag=(1-eccentricity**2)/(2*eccentricity**3)
    *(Math.log((1+eccentricity)/(1-eccentricity))-2*eccentricity);
-  note('shape','读取无标记试样轮廓与真实毫米尺。');
+  note('shape','Reading the contour of unmarked specimens and the actual millimeter scale.');
   yield* hit('winding','turn',-5.6);
   if(!read().heater)yield* hit('heater','press');
   if(read().range!=='fine')yield* hit('range','press');
@@ -165,17 +165,17 @@ export function createPolicy(state,renderer,view,read) {
     if(Math.abs(t.difference)<.2)break;
    }
    if(Math.abs(t.difference)>.3)throw Error('Specimen end temperatures remain unequal');
-   note('temperature'+(i+1),`第${i+1}温区：由正反向电压、实测分流器电压和短路线恢复两个探头电阻，扣除冷端导热后验证温度均匀。`);
+   note('temperature'+(i+1),`In temperature zone ${i+1}, recover both probe resistances from the forward and reverse voltages, measured shunt voltage, and shorted-lead reading. Correct for cold-end heat conduction and check temperature uniformity.`);
    yield* nullField();
    const measurement=yield* response(t.cold);
-   note('sample'+(i+1),`第${i+1}组：实测B/C/D/A原生X/Y；两个独立闭合绕组确定非正交接收矩阵，恢复试样复数响应。`);
+   note('sample'+(i+1),`Set ${i+1}. Record X and Y for B/C/D/A. Use the two independent closed windings to determine the nonorthogonal receiver matrix and recover the specimen’s complex response.`);
    points.push({T:t.mean,y:measurement.inverse});
    if(i===0){
     yield* focus(bridgeView);
     yield* tune('excitation',6,()=>read().acAm,2);
     yield wait(120);const low=yield* response(t.cold);
     if(Math.abs(low.inverse/measurement.inverse-1)>.025)throw Error('Weak-field check failed');
-    note('fieldCheck','改变实际交流电流并重测四个原生通道，以公开读数核验弱场关系。');
+    note('fieldCheck','Change the AC current and repeat the four channel measurements to test the weak-field relation.');
     yield* focus(bridgeView);
     yield* tune('excitation',12,()=>read().acAm,2);
    }
@@ -187,7 +187,7 @@ export function createPolicy(state,renderer,view,read) {
   const residual=Math.max(...points.map(p=>Math.abs(p.y-(my+slope*(p.T-mx)))));
   if(!(slope>0)||residual>.02*(points[0].y-points[2].y))throw Error('Upper branch is not linear');
   yield* focus(bridgeView);
-  note('answer',`仅由公开测温和复数电压反演并外推，提交温度轴截距 ${temperature.toFixed(1)} K。`);
+  note('answer',`Use the measured temperatures and complex voltages to extrapolate the temperature-axis intercept. Submit ${temperature.toFixed(1)} K.`);
   yield {action:'answer',temperature:Number(temperature.toFixed(1))};
  }
  const iterator=run();

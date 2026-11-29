@@ -55,17 +55,17 @@ export function createPolicy(state,renderer,view,read){
   return {xNm,bracket:[a,b]};
  }
  function* actions(){
-  note('overview','用真实扫镜位移测量透射峰间距与半高全宽；不从镜面反射率推算答案。',false);
-  yield* photo('cavity','两反射面相隔 16 mm；压电柔性导向只改变轴向间距，两个独立倾角调节器控制平行度。',opticsView(state));
+  note('overview','Using real scanning mirror displacement to measure the transmission peak spacing and full width at half maximum; the answer is not derived from the mirror reflectivity.',false);
+  yield* photo('cavity','The two reflecting surfaces are separated by 16 mm; the piezoelectric flexible guide only changes the axial distance, while two independent inclination regulators control the parallelism.',opticsView(state));
   yield front();
   if(read().shutterOpen)yield camera.hit('shutter','press');
   yield wait(.1);
   const dark=read().liveV;summary.readings.push({kind:'dark',volts:dark});
-  yield* photo('dark','关闭快门测暗电流基线：'+dark.toFixed(3)+' V。半高应相对暗基线，而非从零伏起算。');
+  yield* photo('dark','Closing the shutter to measure dark current baseline:'+dark.toFixed(3)+' V. Measure half-height relative to the dark baseline.');
   yield front();yield camera.hit('shutter','press');
   yield* set('pupil',G.pupil.standard);yield* set('tiltX',0);yield* set('tiltY',0);
   yield* sweep();
-  yield* photo('unaligned','先录一条 0–900 nm 的透射曲线；有限孔径内的镜面不平行会使峰变矮、变宽。');
+  yield* photo('unaligned','First, record a transmission curve over the range of 0–900 nm. In a finite aperture, non-parallel mirrors can cause the peaks to become shorter and wider.');
   yield front();
   // Coordinate ascent on observed screen peak height. Each trial is a real sweep.
   let bestHeight=height();
@@ -80,25 +80,25 @@ export function createPolicy(state,renderer,view,read){
   }
   const aligned=read();
   summary.readings.push({kind:'alignment',tiltX:aligned.tiltX,tiltY:aligned.tiltY,pupil:aligned.pupil});
-  yield* photo('alignment','逐轴试调并比较峰高：X = '+aligned.tiltX.toFixed(1)+' µrad，Y = '+aligned.tiltY.toFixed(1)+' µrad；固定孔径半径 1.50 mm。',controlsView(state));
-  yield* photo('trace','保留对准后的原始扫描。横轴是镜面位移 nm，纵轴是光电接收器电压 V；采样间距 1 nm。');
+  yield* photo('alignment','Adjust each axis separately and compare the peak heights. X = '+aligned.tiltX.toFixed(1)+' µrad, Y = '+aligned.tiltY.toFixed(1)+' µrad. The aperture radius is fixed at 1.50 mm.',controlsView(state));
+  yield* photo('trace','Retained original scan after alignment. The horizontal axis represents the mirror displacement in nanometers, and the vertical axis represents the photoelectric receiver voltage in volts. The sampling interval is 1 nanometer.');
   const estimates=peaks(read(),dark);
   yield front();const p1=yield* peakNear(estimates[0]);
   summary.readings.push({kind:'peak1',...p1});
-  yield* photo('peak1','游标读第一峰：x₁ = '+p1.xNm.toFixed(1)+' nm，U₁ = '+p1.volts.toFixed(3)+' V。');
+  yield* photo('peak1','Read the first peak with the cursor. x₁ = '+p1.xNm.toFixed(1)+' nm, U₁ = '+p1.volts.toFixed(3)+' V.');
   yield front();const p2=yield* peakNear(estimates[1]);
   const spacing=p2.xNm-p1.xNm;
   summary.readings.push({kind:'peak2',...p2});
-  yield* photo('peak2','相邻峰位 x₂ = '+p2.xNm.toFixed(1)+' nm；实测间距 Δx = '+spacing.toFixed(1)+' nm。');
+  yield* photo('peak2','The adjacent peak is at x₂ = '+p2.xNm.toFixed(1)+' nm. Measured spacing Δx = '+spacing.toFixed(1)+' nm.');
   const half=dark+(p1.volts-dark)/2,y=plotted(read());
   yield front();const left=yield* crossing(crossGuess(y,p1.xNm,half,-1),half);
   summary.readings.push({kind:'halfLeft',halfV:half,...left});
-  yield* photo('half-left','半高电平 '+half.toFixed(3)+' V；用两条相邻游标读数内插左交点 x左 ≈ '+left.xNm.toFixed(2)+' nm。');
+  yield* photo('half-left','Half-height level = '+half.toFixed(3)+' V. Interpolate between the two adjacent cursor readings for the left crossing, x_left ≈ '+left.xNm.toFixed(2)+' nm.');
   yield front();const right=yield* crossing(crossGuess(y,p1.xNm,half,1),half);
   const width=right.xNm-left.xNm,finesse=Number((spacing/width).toFixed(2));
   summary.readings.push({kind:'halfRight',halfV:half,...right},{kind:'ratio',spacingNm:spacing,widthNm:width,finesse});
-  yield* photo('half-right','右半高交点 x右 ≈ '+right.xNm.toFixed(2)+' nm；半高全宽 δx ≈ '+width.toFixed(2)+' nm。');
-  note('result','精细度 F = Δx / δx = '+spacing.toFixed(1)+' / '+width.toFixed(2)+' ≈ '+finesse.toFixed(2)+'，无量纲。保持这次扫描的孔径与倾角不变。',true,6);
+  yield* photo('half-right','Right half-height crossing x_right ≈ '+right.xNm.toFixed(2)+' nm. Full width at half maximum δx ≈ '+width.toFixed(2)+' nm.');
+  note('result','Finesse F = Δx/δx = '+spacing.toFixed(1)+' / '+width.toFixed(2)+' ≈ '+finesse.toFixed(2)+' (dimensionless). Keep the aperture and tilt fixed for this scan.',true,6);
   yield {action:'answer',finesse};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

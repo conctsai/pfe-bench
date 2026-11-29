@@ -52,7 +52,7 @@ export function createSweepPolicy(state, renderer, view, readDisplay) {
    timeUpS: A.seconds, timeDownS: B.seconds, signalUpMV: A.signalMV, signalDownMV: B.signalMV,
    B: (A.fieldT + B.fieldT) / 2};
   summary.readings.push(pair);
-  note(name, caption + '；记录的射频为 ' + pair.f.toFixed(3) + ' MHz，下方显示两处 Hall 游标读数');
+  note(name, caption + '. The recorded RF frequency is ' + pair.f.toFixed(3) + ' MHz. Both Hall cursor readings appear below.');
   yield photo(sweepMeterView());
   return pair;
  }
@@ -82,9 +82,9 @@ export function createSweepPolicy(state, renderer, view, readDisplay) {
    if (peaks) { found = true; break; }
   }
   if (!found) throw Error('No two-crossing record in the native RF range');
-  note('fs-search-' + suffix, '同步 Hall 场与交流桥信号波形：可分辨的两次共振穿越');
+  note('fs-search-' + suffix, 'Synchronous Hall Field and AC Bridge Signal Waveforms: Resolvable Two Resonant Transitions');
   yield photo(sweepScopeView());
-  const bracket = yield* holdAndRead('fs-locate-' + suffix, '手动双游标位于两处交流桥信号峰');
+  const bracket = yield* holdAndRead('fs-locate-' + suffix, 'Manual dual cursor located at two AC bridge signal peaks');
   const r = read();
   // Center by a measured DIFFERENCE from the Hall waveform mean. In particular
   // the Hall reading is not substituted for the uniform DC command.
@@ -93,22 +93,22 @@ export function createSweepPolicy(state, renderer, view, readDisplay) {
   yield* set('field', nearest(r.setFieldT + correction, .00001));
   yield* set('rate', .5);
   yield* settledCapture();
-  return yield* holdAndRead('fs-pair-' + suffix, '降低速率、居中后的完整扫场记录');
+  return yield* holdAndRead('fs-pair-' + suffix, 'Reduced Rate, Centered Complete Sweep Record');
  }
  function* actions() {
-  note('fs-overview', '交流扫场装置：射频、扫场驱动器与示波器的初始状态', false);
-  note('fs-coils', '同轴扫场线圈、横向射频线圈、样品架与 Hall 探头');
+  note('fs-overview', 'AC Sweep Device: Initial State of RF, Sweep Driver, and Oscilloscope', false);
+  note('fs-coils', 'Coaxial field-sweep coil, transverse RF coil, sample holder, and Hall probe');
   yield photo(sweepMagnetView());
   yield front();
   yield* set('amplitude', 3.2);
   yield* set('rate', 1);
   if (!read().power) yield camera.hit('power', 'press');
   if (!read().sweep) yield camera.hit('sweep', 'press');
-  note('fs-drive', '正弦扫场驱动器与随时间变化的电流表');
+  note('fs-drive', 'Sinusoidal Sweep Driver with Time-Varying Ammeter');
   yield photo(sweepDriverView());
   for (let i = 0; i < 8; i++) yield wait(.125);
   const a = yield* operatingPoint(.32, 'a');
-  note('fs-dc-change', '保留第一组记录，回到装置全景与控制面板');
+  note('fs-dc-change', 'Return to the Device Panorama and Control Panel');
   yield front();
   const b = yield* operatingPoint(.43, 'b');
   const gamma = (b.f - a.f) / (b.B - a.B);
@@ -118,7 +118,7 @@ export function createSweepPolicy(state, renderer, view, readDisplay) {
    wrong: {gamma: gamma * 1.1, expectedSuccess: false},
    nearWrong: {gamma: gamma * 1.025, expectedSuccess: false},
   };
-  note('fs-result', '最终保留的射频与 Hall 双游标读数；已提交以 MHz/T 表示的测量结果', true, 5.5);
+  note('fs-result', 'The final RF and Hall dual cursor readings are retained; the measurement results are submitted in MHz/T.', true, 5.5);
   yield {action: 'answer', gamma};
  }
  const iterator = actions();

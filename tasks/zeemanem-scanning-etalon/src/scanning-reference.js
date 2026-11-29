@@ -29,9 +29,9 @@ export function createScanningPolicy(state,renderer,view,readDisplay){
   yield front();yield* set('current',level);
   if(!state.magnet)yield hit('magnet');if(state.reverse)yield hit('reverse');
   yield wait(2);const positive=readDisplay();
-  yield* photo('field'+index+'-forward','正向磁场：记录 Hall 电压 '+positive.hallMv.toFixed(3)+' mV',fieldView());
+  yield* photo('field'+index+'-forward','With the forward magnetic field, record Hall voltage '+positive.hallMv.toFixed(3)+' mV',fieldView());
   yield front();yield hit('reverse');yield wait(2);const negative=readDisplay();
-  yield* photo('field'+index+'-reverse','同电流换向并等稳定：U−='+negative.hallMv.toFixed(3)+' mV；B=|U+−U−|/(2S) 消除 Hall 零偏。',fieldView(),5.5);
+  yield* photo('field'+index+'-reverse','Reverse the current at the same magnitude and wait for the reading to settle. U− = '+negative.hallMv.toFixed(3)+' mV. Compute B = |U+−U−|/(2S) to cancel the Hall zero offset.',fieldView(),5.5);
   const B=Math.abs(positive.hallMv-negative.hallMv)/(2*positive.calibration.hallSensitivity);
   summary.readings.push({kind:'Hall polarity pair',levelA:positive.currentA,positiveMv:positive.hallMv,
    negativeMv:negative.hallMv,sensitivityMvPerT:positive.calibration.hallSensitivity,fieldT:B});
@@ -44,9 +44,9 @@ export function createScanningPolicy(state,renderer,view,readDisplay){
   const peaks=measuredPeaks(display),p=piOrderPlan(peaks,zeroFSR);
   let m=yield* cursors(p.a,p.b);
   const a=m.cursorA,b=m.cursorB,split=m.deltaNm;
-  yield* photo('pi'+index+'-split','π 外两峰：Δk=1，光标间距 '+split.toFixed(1)+' nm');
+  yield* photo('pi'+index+'-split','For the two outer π peaks with Δk = 1, the cursor separation is '+split.toFixed(1)+' nm');
   m=yield* cursors(a,p.next);const order=m.deltaNm;
-  yield* photo('pi'+index+'-order','保持 A，移 B 到同分量下一纵模：间距 '+order.toFixed(1)+' nm');
+  yield* photo('pi'+index+'-order','Keep A fixed and move B to the next longitudinal mode of the same component. Separation = '+order.toFixed(1)+' nm');
   const frequencyHz=fsrHz*split/order;
   const measurement={kind:'pi outer pair',factor:1,fieldT:B,aNm:a,bNm:b,nextNm:m.cursorB,
    splitNm:split,orderNm:order,ratio:split/order,frequencyHz,
@@ -54,10 +54,10 @@ export function createScanningPolicy(state,renderer,view,readDisplay){
   summary.readings.push(measurement);
   return measurement;
  }
- note('overview','汞异常塞曼效应：扫腔透射峰、相邻纵模与独立磁场标定。只提交 e/m（C/kg）。',false);
+ note('overview','Mercury anomalous Zeeman effect: cavity transmission peak, adjacent longitudinal modes, and independent magnetic field calibration. Only e/m (C/kg) should be submitted.',false);
  function* actions(){
-  yield* photo('optics','横向光路：汞灯—准直—偏振片—压电 FP 腔—光电倍增管；无环径读数',opticalView());
-  yield* photo('conditions','由汞项与 g 因子推导 k=g_um_u−g_lm_l：π 为 −1/2,0,+1/2；σ 为 ±1,±3/2,±2。',conditionsView(),7);
+  yield* photo('optics','Transverse optical path: Mercury lamp — Collimation — Polarizer — Piezoelectric FP cavity — Photomultiplier tube; No ring diameter reading',opticalView());
+  yield* photo('conditions','Deriving k=g_um_u−g_lm_l from the mercury term and the g factor: π is −1/2, 0, +1/2; σ is ±1, ±3/2, ±2.',conditionsView(),7);
   const calibration=readDisplay().calibration;
   const fsrHz=299792458/(2*calibration.index*calibration.gapMm*.001);
   yield front();if(state.run)yield hit('run');if(state.magnet)yield hit('magnet');
@@ -65,11 +65,11 @@ export function createScanningPolicy(state,renderer,view,readDisplay){
   yield* set('current',0);yield* set('bias',12);yield* set('span',76);yield* set('period',4);
   yield* set('gain',1.5);yield* set('analyzer',0);yield wait(2);
   const zeroHall=readDisplay().hallMv;
-  yield* photo('drive','扫幅 76 V、周期 4 s；横轴取电容位移，不假定 PZT 电压线性',driveView());
+  yield* photo('drive','Use a 76 V scan over 4 s. The horizontal axis comes from the capacitive displacement sensor and allows for a nonlinear PZT response.',driveView());
   const zero=yield* acquire(),zp=zeroOrderPair(measuredPeaks(zero));
   const z=yield* cursors(zp.a,zp.b),zeroFSR=z.deltaNm;
   summary.readings.push({kind:'zero field',hallMv:zeroHall,aNm:z.cursorA,bNm:z.cursorB,orderNm:zeroFSR,fsrHz});
-  yield* photo('zero','零场未分裂谱线及相邻纵模：'+zeroFSR.toFixed(1)+' nm；FSR 由 10.000 mm 腔长标定');
+  yield* photo('zero','Unsplit zero-field line and adjacent longitudinal mode'+zeroFSR.toFixed(1)+' nm. The FSR is calibrated by the 10.000 mm cavity length.');
   const B1=yield* field(.9,1),p1=yield* piMeasurement(1,B1,zeroFSR,fsrHz);
   yield front();yield* set('analyzer',90);
   const sigma=yield* acquire(),pair=sigmaPair(measuredPeaks(sigma),p1.splitNm);
@@ -78,7 +78,7 @@ export function createScanningPolicy(state,renderer,view,readDisplay){
   const sigmaEm=4*Math.PI*sigmaFrequencyHz/(.5*B1);
   summary.readings.push({kind:'sigma adjacent same-group pair',factor:.5,aNm:sm.cursorA,bNm:sm.cursorB,
    splitNm:sm.deltaNm,fieldT:B1,frequencyHz:sigmaFrequencyHz,em:sigmaEm});
-  yield* photo('sigma','偏振片 90°：σ 同组相邻分量 Δk=1/2，不可当成正常塞曼两侧峰');
+  yield* photo('sigma','At a polarizer angle of 90°, neighboring σ components in the same group differ by Δk = 1/2. Identify them using the anomalous Zeeman pattern.');
   const B2=yield* field(1.4,2),p2=yield* piMeasurement(2,B2,zeroFSR,fsrHz);
   // Measured slope through the demonstrated zero-field origin. Neither B nor em is read from state.
   const slope=(B1*p1.frequencyHz+B2*p2.frequencyHz)/(B1*B1+B2*B2);
@@ -89,7 +89,7 @@ export function createScanningPolicy(state,renderer,view,readDisplay){
   // recording it nor yielding the answer is an additional world action.
   reductionEvidence.push(structuredClone({source:'native XY ADC + manual public cursors + calibrated Hall reversal',
    zeroFSRnm:zeroFSR,measurements:[p1,p2],sigmaCheckEm:sigmaEm,em}));
-  note('result','用 π 外峰 Δν/Δk 对 B 的斜率求得 e/m ≈ '+em.toExponential(5)+' C/kg；σ 因子另行核对。',true,6);
+  note('result','The slope of Δν/Δk versus B for the outer π peaks gives e/m ≈ '+em.toExponential(5)+' C/kg. Check the σ factor separately.',true,6);
   yield {action:'answer',em:Number(em.toPrecision(9))};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

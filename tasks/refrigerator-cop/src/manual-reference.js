@@ -71,16 +71,16 @@ export function createManualPolicy(state,renderer,view,read){
   throw Error('Raw finite-time readings did not settle');
  }
  function* actions(){
-  note('overview','八个储热节点、分段热电输运和实体接触；只读取人工触发的原始表头。',false,4);
-  yield* photograph('calibration','读取仪器上的参考温度和电流标记。',calibrationView(state));
+  note('overview','The apparatus has eight thermal storage nodes, segmented thermoelectric transport, and physical contacts. Trigger each meter reading manually.',false,4);
+  yield* photograph('calibration','Reading the reference temperature and current markings on the instrument.',calibrationView(state));
   const spec=read();
-  yield* photograph('standards','实体电阻和电端口标准，数值刻在各标准器上；没有传递函数或修正表。',standardsView());
-  yield* photograph('thermal','读取串联热标准器上的 4.000 W/K 标记及两侧的 Pt100 接点。',linkView(state));
-  yield* photograph('thermal','接触旋钮带动真实冷端滑台，间隙有机械尺。',contactView(state));
+  yield* photograph('standards','Read the values marked on the resistor and electrical-port standards. Use the standards to determine the response and corrections.',standardsView());
+  yield* photograph('thermal','Read the 4.000 W/K marking on the series thermal standard and locate the Pt100 contacts on both sides.',linkView(state));
+  yield* photograph('thermal','The contact knob drives the real cold end slide table, with a mechanical scale for setting the gap.',contactView(state));
   yield* turnTo('contact',12,()=>read().contactSetMm,G.contact.pitch);
-  note('thermal','丝杆分离冷端滑台，柔性线缆跟随接点移动；不存在穿透。',false,4);
+  note('thermal','The lead screw separates the cold-side stage. The flexible leads follow the contacts as the gap opens.',false,4);
   yield* turnTo('contact',spec.markContactMm,()=>read().contactSetMm,G.contact.pitch);
-  yield* photograph('controls','选择开关与 READ 是独立实体控件，表头只保持上次触发的数据。',meterView(state));
+  yield* photograph('controls','The selector and READ button are separate controls. The meter holds the most recent triggered measurement.',meterView(state));
   const r0=yield* latch(9),r1=yield* latch(10);
   bridgeGain=(r1.rawR-r0.rawR)/15;bridgeZero=r0.rawR-100*bridgeGain;
   const refs=[];
@@ -97,13 +97,13 @@ export function createManualPolicy(state,renderer,view,read){
    if(Math.abs(actual-spec.markA)<=.004)break;
    yield* turnTo('drive',Math.round((read().driveSetA+spec.markA-actual)*100)/100,()=>read().driveSetA,G.drive.pitch);
   }
-  yield* photograph('controls','原生保持表头：只显示一次人工触发的测量。',meterView(state));
+  yield* photograph('controls','The display holds one manually triggered measurement at a time.',meterView(state));
   yield* setHeater(6);
   const low=yield* settle();
-  note('low',`低加热平衡：实测冷芯 ${low.c.toFixed(3)} °C，电热 ${low.power.toFixed(3)} W。`,false);
+  note('low',`Low heating equilibrium: Measured cold core temperature of ${low.c.toFixed(3)} °C, electric heating power of ${low.power.toFixed(3)} W.`,false);
   yield* setHeater(12);
   const high=yield* settle();
-  note('high',`高加热平衡：实测冷芯 ${high.c.toFixed(3)} °C，电热 ${high.power.toFixed(3)} W。`,false);
+  note('high',`High heating equilibrium: Measured cold core temperature of ${high.c.toFixed(3)} °C, electric heating power of ${high.power.toFixed(3)} W.`,false);
   let slope=(high.setting**2-low.setting**2)/(high.c-low.c);
   let d=high;
   for(let i=0;i<5;i++){
@@ -120,8 +120,8 @@ export function createManualPolicy(state,renderer,view,read){
   // specimen parameter. At steady state its heat equals module cold input.
   const load=4.000*(final.c-final.l);
   const cop=Number((load/(final.v*final.current)).toFixed(3));
-  note('final',`冷芯 ${final.c.toFixed(3)} °C，热标准下游 ${final.l.toFixed(3)} °C；器件端 ${final.v.toFixed(3)} V × ${final.current.toFixed(4)} A。`,false,6);
-  note('result',`人工校准原始电桥和电端口后，热标准温差对应 ${load.toFixed(3)} W，电输入 ${(final.v*final.current).toFixed(3)} W，COP=${cop.toFixed(3)}。不读取私有热电参数。`,true,7);
+  note('final',`Cold core ${final.c.toFixed(3)} °C, hot standard downstream ${final.l.toFixed(3)} °C; device terminal ${final.v.toFixed(3)} V × ${final.current.toFixed(4)} A.`,false,6);
+  note('result',`After manually calibrating the original bridge and electrical ports, the thermal standard temperature difference corresponds to ${load.toFixed(3)} W, electrical input ${(final.v*final.current).toFixed(3)} W, and COP=${cop.toFixed(3)}. Private thermoelectric parameters were not read.`,true,7);
   yield {action:'answer',cop};
  }
  const iterator=actions();

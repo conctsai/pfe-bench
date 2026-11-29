@@ -6,11 +6,11 @@ import {focusFromImages} from './negative-focal.js';
 import {CALIBRATION_POINT} from './lens-render.js';
 import {scaleOffset,quantize} from './lens-design.js';
 
-const names={conjugates:'物像距法',collimated:'平行光焦平面法',autocollimation:'自准直法'};
+const names={conjugates:'Object and image distance method',collimated:'Focal-plane method with collimated light',autocollimation:'Autocollimation method'};
 const range=(lo,hi,step)=>Array.from({length:Math.floor((hi-lo)/step+.001)+1},(_,i)=>quantize(lo+i*step));
 export function createDesignPolicy(s,renderer,getView){
  const method=s.instrument.design,name=names[method],camera=referenceCamera(renderer,getView);
- const summary={chapters:[{name:method+'-setup',caption:name+'：核对固定透镜、光路与主平面校准牌；待测量为有效焦距。',step:0,duration:4}],readings:[],measurements:[]};
+ const summary={chapters:[{name:method+'-setup',caption:name+'. Check the fixed lens, optical path, and principal-plane calibration plate before measuring effective focal length.',step:0,duration:4}],readings:[],measurements:[]};
  s.referenceSummary=summary;
  const front=()=>({action:'front'});
  function* turn(id,turns){
@@ -68,7 +68,7 @@ export function createDesignPolicy(s,renderer,getView){
  }
  function* inspectImage(measurement,chapter){
   yield front();
-  if(chapter)summary.chapters.push({name:method+'-measurement',caption:name+'：实际清晰像与标尺读数；'+(method==='conjugates'?`u=${measurement.u.toFixed(2)} mm，v=${measurement.v.toFixed(2)} mm。`:method==='collimated'?`H2 到屏 ${measurement.f.toFixed(2)} mm；后顶点到屏 ${measurement.backVertexFocalDistance.toFixed(2)} mm。`:`目标到 H1 为 ${measurement.f.toFixed(2)} mm；到前顶点 ${measurement.frontVertexFocalDistance.toFixed(2)} mm。`),step:s.action_index+1,duration:5});
+  if(chapter)summary.chapters.push({name:method+'-measurement',caption:name+'. Read the focused image and scale. '+(method==='conjugates'?`u=${measurement.u.toFixed(2)} mm, v=${measurement.v.toFixed(2)} mm.`:method==='collimated'?`H2 to screen: ${measurement.f.toFixed(2)} mm; rear vertex to screen: ${measurement.backVertexFocalDistance.toFixed(2)} mm.`:`The distance from the target to H1 is ${measurement.f.toFixed(2)} mm; the distance to the front vertex is ${measurement.frontVertexFocalDistance.toFixed(2)} mm.`),step:s.action_index+1,duration:5});
   yield camera.lookAt(renderer.imagePoint(),method==='autocollimation'?0:-90,0,method==='autocollimation'?13:10);
   yield {action:'wait',seconds:1};yield front();
  }
@@ -115,7 +115,7 @@ export function createDesignPolicy(s,renderer,getView){
   yield* inspectCursor('lens');
   yield camera.lookAt(CALIBRATION_POINT,0,5,5.5);
   const f=Number((summary.measurements.reduce((a,row)=>a+row.f,0)/summary.measurements.length).toFixed(2));
-  summary.chapters.push({name:method+'-answer',caption:name+`：按主平面读数提交有效焦距 ${f.toFixed(2)} mm；顶点距离不当作有效焦距。`,step:s.action_index+1,duration:5});
+  summary.chapters.push({name:method+'-answer',caption:name+`. The principal-plane readings give an effective focal length of ${f.toFixed(2)} mm. Vertex distance is a separate quantity.`,step:s.action_index+1,duration:5});
   yield {action:'answer',f};
  }
  const iterator=run();return {next:()=>iterator.next().value??null};

@@ -95,57 +95,57 @@ export function createConjugatePolicy(state,renderer,view,readDisplay) {
  }
  function* measureImages(m,index) {
   yield front();
-  yield* photo(`conjugate${index}`,`第 ${index} 次清晰成像：读取透镜在导轨上的实际位置`,lensView(state));
+  yield* photo(`conjugate${index}`,`Focused image ${index}. Read the lens position on the rail.`,lensView(state));
   yield front();
   const eye=eyepieceView(state);
   yield camera.lookAt(eye.target,eye.horizontal,eye.vertical,eye.zoom);
   const [left,right]=imageCentres(m.field.pixels);
   const a=yield* aim(left,m.field);
-  yield* photo(`image${index}-left`,`第 ${index} 次清晰成像：十字线对准左像，读测微鼓轮`);
+  yield* photo(`image${index}-left`,`${index}th clear imaging: Align the crosshair with the left image, read the micrometer wheel.`);
   const b=yield* aim(right,m.field);
-  yield* photo(`image${index}-right`,`第 ${index} 次清晰成像：对准右像，两读数之差为像间距`);
+  yield* photo(`image${index}-right`,`Focused image ${index}. Align the right image. The difference between the two readings gives the image separation.`);
   const pair={kind:`image${index}`,lensX:read().lensX,left:a,right:b,separation:b-a};
   if(pair.separation<=0)throw Error('Invalid measured image separation');
   summary.readings.push(pair);return pair;
  }
  function* actions() {
-  note('overview','双棱镜—测微目镜与凸透镜二次成像装置',false);
+  note('overview','Double Prism - Microscopic Eyepiece and Convex Lens Secondary Imaging Device',false);
   if(!state.power)yield camera.hit('power','press');
   if(state.lensShift!==0)yield* turnTo('retract',0,()=>state.lensShift,C.retractPitch);
-  yield* photo('apparatus','狭缝为纵向零点；保持狭缝、双棱镜和目镜不动，只移动辅助凸透镜',lensView(state));
+  yield* photo('apparatus','The slit is at the longitudinal zero point; keep the slit, double prism, and eyepiece stationary, and only move the auxiliary convex lens.',lensView(state));
   yield front();
   const rail=read();
   const [lo,hi]=travel(state,'lens'),middle=rail.screenX/2;
   if(!(lo<middle&&middle<hi))throw Error('Conjugate travel unavailable');
-  note('search-near','在靠近双棱镜的一段导轨上连续寻找最窄、清晰的两个实像');
+  note('search-near','Continuously search for the narrowest and clearest real images on a section of guide rail near the double prism.');
   const first=yield* focus(lo,middle-1,'near-focus');
   const image1=yield* measureImages(first,1);
   yield front();
   // Orbit first: the physical drum is behind the front eyepiece monitor.
   const macro=scaleView(state);
   yield camera.lookAt(macro.target,macro.horizontal,macro.vertical,5);
-  yield* photo('micrometer','套筒与鼓轮读数和 Y 编码器同源；丝杠端面始终接触十字线滑台',macro);
-  note('search-far','向目镜方向移动同一透镜，寻找第二个清晰的缩小双像');
+  yield* photo('micrometer','The sleeve and drum readings are synchronized with the Y encoder; the screw end face always contacts the cross-line slide table.',macro);
+  note('search-far','Move the same lens towards the eyepiece, looking for a second clear reduced double image.');
   const second=yield* focus(middle+1,hi,'far-focus');
   const image2=yield* measureImages(second,2);
   yield front();
-  yield* photo('distance','读取目镜接收面到狭缝零点的传播距离 D',railView(state));
+  yield* photo('distance','Reading distance D from the eyepiece receiving surface to the zero point of the slit',railView(state));
   const D=read().screenX;
   yield front();
   yield* turnTo('retract',C.retractMax,()=>state.lensShift,C.retractPitch);
-  yield* photo('lens-out','横向退出凸透镜至 OUT；保持棱镜及接收面位置不变',lensView(state));
+  yield* photo('lens-out','Transversely moving out of the convex lens; keeping the position of the prism and the receiving surface unchanged.',lensView(state));
   yield front();
-  yield* photo('fringes','不用透镜，观察干涉条纹；跨多个亮纹间隔测量',eyepieceView(state));
+  yield* photo('fringes','Without lenses, observe interference fringes; measure across multiple bright fringe intervals.',eyepieceView(state));
   const field=read('FRINGES').field,locations=brightFringes(field);
   const left=yield* aim(locations[0],field);
-  yield* photo('fringe-left','十字线对准起始亮纹中心，读取测微位置');
+  yield* photo('fringe-left','Align the crosshair with the center of the starting bright line, and read the micrometer position.');
   const right=yield* aim(locations.at(-1),field),intervals=locations.length-1;
-  yield* photo('fringe-right',`对准末条亮纹中心；两位置之间共有 ${intervals} 个条纹间隔`);
+  yield* photo('fringe-right',`Align with the center of the last streak; there are ${intervals} streak intervals between the two positions.`);
   const beta=(right-left)/intervals,d=Math.sqrt(image1.separation*image2.separation);
   const lambda=1e6*d*beta/D;
   summary.readings.push({kind:'fringes',left,right,intervals,D,beta},
    {kind:'calculation',d,beta,D,lambda});
-  note('result',`两次像间距的几何平均得到虚光源间距；λ = dβ/D ≈ ${lambda.toFixed(1)} nm`,true,5.5);
+  note('result',`The geometric mean of the distance between two images gives the distance between virtual light sources; λ = dβ/D ≈ ${lambda.toFixed(1)} nm`,true,5.5);
   yield {action:'answer',lambda};
  }
  const it=actions();return {next:()=>it.next().value??null};

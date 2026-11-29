@@ -52,7 +52,7 @@ export function createArrayPolicy(state,renderer,view) {
  }
  function* temperature(name,channel) {
   yield* choose(channel);
-  const r=yield* measure(name,r=>`CH ${r.temperatureChannel+1}：${r.temperatureC.toFixed(1)} °C`,
+  const r=yield* measure(name,r=>`CH ${r.temperatureChannel+1}: ${r.temperatureC.toFixed(1)} °C`,
    opticalViews.temperature(),['temperatureChannel','temperatureC']);
   if(r.temperatureChannel!==channel)throw Error('Visible channel does not match requested detent');
   selected=r.temperatureChannel;return r.temperatureC;
@@ -67,8 +67,8 @@ export function createArrayPolicy(state,renderer,view) {
   yield front();
   // The wide image supports only a whole-mm coarse reading. That PRESENTED
   // value, not an oracle spot coordinate, guides the ordinary next look.
-  const coarse=yield* measure(name+'-full','接收尺全景：沿尺面毫米分格',receiverPose(45,4.8),['scaleCoarseMm']);
-  const fine=yield* measure(name,r=>`反射光点：${r.scaleMm.toFixed(1)} mm`,receiverPose(coarse.scaleCoarseMm,12),['scaleMm']);
+  const coarse=yield* measure(name+'-full','Overview of the receiving scale with millimeter divisions',receiverPose(45,4.8),['scaleCoarseMm']);
+  const fine=yield* measure(name,r=>`Reflected light spot: ${r.scaleMm.toFixed(1)} mm`,receiverPose(coarse.scaleCoarseMm,12),['scaleMm']);
   return fine.scaleMm;
  }
  function* sample(name) {
@@ -82,49 +82,49 @@ export function createArrayPolicy(state,renderer,view) {
   return {...sample,temperatures};
  }
  function* actions() {
-  note('overview','光杠杆、固定温度通道和接收尺',false);
-  Object.assign(calibration,yield* measure('dimensions','L₀、T₀ 铭牌和三足量尺单位',
+  note('overview','optical lever, fixed temperature channel, and receiving scale',false);
+  Object.assign(calibration,yield* measure('dimensions','Check the L₀ and T₀ nameplate values and the units on the three-foot gauge.',
    {horizontal:0,vertical:80,zoom:6.5,target:[-442,3,29.2]},['L0mm','referenceC']));
   yield front();
-  yield* photo('tripod-rules','三足杠杆和 AC、BC、AB 量尺',footPose([-450,100,z()+12],0,82,7.2));
+  yield* photo('tripod-rules','Three-legged lever and AC, BC, AB measuring rods',footPose([-450,100,z()+12],0,82,7.2));
   yield front();
-  const ac=yield* measure('ac-index',r=>`AC 末端指标：${r.ACIndexMm.toFixed(1)} mm`,
+  const ac=yield* measure('ac-index',r=>`AC end index = ${r.ACIndexMm.toFixed(1)} mm`,
    footPose([-433.3,52.7,z()+7.52],35),['ACIndexMm']);
   yield front();
-  const bc=yield* measure('bc-index',r=>`BC 末端指标：${r.BCIndexMm.toFixed(1)} mm`,
+  const bc=yield* measure('bc-index',r=>`BC end index = ${r.BCIndexMm.toFixed(1)} mm`,
    footPose([-433.3,147.3,z()+7.52],-35),['BCIndexMm']);
   yield front();
-  const ab0=yield* measure('ab-origin','AB 量尺零线',footPose([-426,55,z()+19.52],90),['ABZeroMm']);
+  const ab0=yield* measure('ab-origin','AB ruler zero line',footPose([-426,55,z()+19.52],90),['ABZeroMm']);
   yield front();
-  const ab=yield* measure('ab-index',r=>`AB 末端指标：${r.ABIndexMm.toFixed(1)} mm`,
+  const ab=yield* measure('ab-index',r=>`End point of AB: ${r.ABIndexMm.toFixed(1)} mm`,
    footPose([-426,145,z()+19.52],90),['ABIndexMm']);
   // Already presented endpoint readings give a coarse camera location for
   // C. The actual zero indices are then viewed before the final reduction.
   const aimB=baselineFromSides({ACmm:ac.ACIndexMm,BCmm:bc.BCIndexMm,ABmm:ab.ABIndexMm-ab0.ABZeroMm});
   const half=(ab.ABIndexMm-ab0.ABZeroMm)/2,leg=Math.hypot(aimB,half);
   yield front();
-  const origin=yield* measure('rule-origins','C 足两把斜边量尺的零线',
+  const origin=yield* measure('rule-origins','Zero marks of the two diagonal scales at foot C',
    footPose([-430-aimB-half/leg*5.05,100-aimB/leg*5.05,z()+7.85],-90,72,22),['ACZeroMm','BCZeroMm']);
   calibration.footSidesMm={ACmm:ac.ACIndexMm-origin.ACZeroMm,BCmm:bc.BCIndexMm-origin.BCZeroMm,ABmm:ab.ABIndexMm-ab0.ABZeroMm};
   calibration.baselineMm=baselineFromSides(calibration.footSidesMm);
   yield front();
-  Object.assign(calibration,yield* measure('selector-map','CH / x / mm 原生位置表',
+  Object.assign(calibration,yield* measure('selector-map','Position readout by channel (x in mm)',
    arrayViews.selector(),['channelPositionsMm']));
   yield front();
   // Ordinary homing/travel; the result is still read from the rail, not
   // calculated from commanded turns or obtained before the readable view.
   yield camera.hit('distance','turn',20);
   yield camera.hit('distance','turn',-2);
-  Object.assign(calibration,yield* measure('distance',r=>`导轨指标：${r.distanceMm.toFixed(0)} mm`,
+  Object.assign(calibration,yield* measure('distance',r=>`Rail index reading = ${r.distanceMm.toFixed(0)} mm`,
    {horizontal:0,vertical:82,zoom:8,target:[670,-55,29.2]},['distanceMm']));
   yield front();
   const pitchPose={horizontal:0,vertical:0,zoom:14,target:[-430+calibration.distanceMm+9,37,z()+9]};
-  const before=yield* measure('initial-receiver-pitch',r=>`接收尺角度：${r.receiverPitchDeg.toFixed(1)}°`,pitchPose,['receiverPitchDeg']);
+  const before=yield* measure('initial-receiver-pitch',r=>`Receiving scale angle = ${r.receiverPitchDeg.toFixed(1)}°`,pitchPose,['receiverPitchDeg']);
   yield camera.hit('receiverPitch','turn',(20-before.receiverPitchDeg)/10);
-  Object.assign(calibration,yield* measure('receiver-pitch',r=>`接收尺角度：${r.receiverPitchDeg.toFixed(1)}°`,pitchPose,['receiverPitchDeg']));
+  Object.assign(calibration,yield* measure('receiver-pitch',r=>`Receiving scale angle = ${r.receiverPitchDeg.toFixed(1)}°`,pitchPose,['receiverPitchDeg']));
   yield front();
   const leverPose={horizontal:50,vertical:42,zoom:8,target:[-430,100,z()]};
-  yield* photo('lever-contact','后两足支点、前足与棒端、反射镜',leverPose);
+  yield* photo('lever-contact','Identify the two rear pivot feet, the front foot in contact with the rod end, and the mirror.',leverPose);
   yield front();yield camera.hit('target','turn',-20);
   yield* blocks(20); // 600 s controlled low-setting interval; not a stability oracle
   const cold=yield* sample('cold');
@@ -140,7 +140,7 @@ export function createArrayPolicy(state,renderer,view) {
   const middle=yield* sample('middle');
   yield front();yield camera.hit('target','turn',20);yield* blocks(20);
   const hot=yield* sample('hot');
-  yield front();yield* photo('hot-lever-contact','热态三足接触和镜面；支承位移未作夸大',leverPose);
+  yield front();yield* photo('hot-lever-contact','Hot-state three-legged contact and mirror surface; the support displacement is not exaggerated.',leverPose);
   yield* scale('final-spot');
   // Simultaneously infer local linear and quadratic strain from three actual
   // spatial temperature/optical readings; no material coefficient enters.
@@ -155,7 +155,7 @@ export function createArrayPolicy(state,renderer,view) {
    u=displacement(middle)-displacement(cold),v=displacement(hot)-displacement(cold),
    alpha=(u*d-v*b)/(a*d-c*b),curvature=(a*v-c*u)/(a*d-c*b);
   summary.readings.push({kind:'local-strain-fit',alpha,curvature,middleMoment:moment(middle),hotMoment:moment(hot)});
-  note('result','终态接收尺与反射光点；测量记录结束',true,5.5);
+  note('result','Final state receiver scale and reflected light spot; measurement recording completed',true,5.5);
   yield {action:'answer',alpha};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

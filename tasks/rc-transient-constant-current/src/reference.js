@@ -24,8 +24,8 @@ export function createPolicy(state, renderer, view, read) {
   return {start, end, level, ms:nativeTime*1000, C:nativeTime*1e6/resistance};
  }
  function* actions() {
-  note('overview','由电容两端的充放电波形测量电容',false);
-  note('source','读取串联电阻和信号源内阻');
+  note('overview','Measuring capacitance from the charging and discharging waveforms across the capacitor',false);
+  note('source','Reading Series Resistors and Signal Source Internal Resistance');
   yield camera.lookAt(SOURCE,0,72,4.3);
   yield front();
   const panel = read().panel;
@@ -39,19 +39,19 @@ export function createPolicy(state, renderer, view, read) {
   const resistance = RESISTANCES_OHM[state.knobs.resistance.index] + SOURCE_RESISTANCE_OHM;
   yield camera.hit('step','press');
   yield camera.lookAt(GRAPH,0,0,2.9);
-  note('rise','观察充电曲线，横轴是触发后的时间');
+  note('rise','Observing the charging curve, where the horizontal axis represents the time after triggering.');
   yield {action:'wait',seconds:.14};
   const rise = measure(read().chart,panel.sourceAmplitudeV,resistance);
   summary.readings.push(rise);
   yield front();
   yield camera.hit('step','press');
   yield camera.lookAt([GRAPH[0]+314,GRAPH[1],GRAPH[2]],0,0,2.9);
-  note('fall','观察放电曲线，比较两次测得的时间常数');
+  note('fall','Observe the discharge curve and compare the time constants measured twice.');
   yield {action:'wait',seconds:.12};
   const fall = measure(read().chart,panel.sourceAmplitudeV,resistance);
   summary.readings.push(fall);
   const C = (rise.C+fall.C)/2;
-  note('result','时间常数约 '+((rise.ms+fall.ms)/2).toFixed(2)+' ms，电容 '+C.toFixed(3)+' µF',true,5.5);
+  note('result','Time constant ≈ '+((rise.ms+fall.ms)/2).toFixed(2)+' ms, capacitance = '+C.toFixed(3)+' µF',true,5.5);
   yield {action:'answer',C};
  }
  const iterator = actions();

@@ -15,8 +15,8 @@ export function createPolicy(state,renderer,view) {
  }
 
  function* actions() {
-  note('overview','测量表头参数，再按要求改装量程',false);
-  yield* photo('wiring','查看表头、标准表和改装支路',wiringView(state));
+  note('overview','Measure the meter movement parameters before converting its range.',false);
+  yield* photo('wiring','Inspect the meter movement, standard meter, and range-extension branches.',wiringView(state));
   yield front();
   if(state.route!=='direct')yield camera.hit('route','press');
   yield* setSource(.04);
@@ -29,9 +29,9 @@ export function createPolicy(state,renderer,view) {
   }
   const direct=read();
   if(direct.deflection<.35||direct.deflection>.99)throw Error('Insufficient direct deflection');
-  yield* photo('needle','读取表头指针相对于满刻度的偏转',meterView(state));
+  yield* photo('needle','Read the pointer deflection as a fraction of full scale.',meterView(state));
   yield front();
-  yield* photo('standard','读取同一工况的标准电流和端电压',standardView(state));
+  yield* photo('standard','Reading standard current and terminal voltage under the same operating conditions',standardView(state));
   yield front();
   const Rg=direct.V/(direct.I*1e-6);
   const Ig=direct.I/direct.deflection;
@@ -46,10 +46,10 @@ export function createPolicy(state,renderer,view) {
   yield wait(1.6);
   const calibrated=read();
   summary.readings.push({route:'direct',...direct},{route:'converted',...calibrated,resistor:state.resistanceOhm});
-  yield* photo('converted','设置附加电阻，切换改装支路并检查满量程',wiringView(state));
+  yield* photo('converted','Set additional resistors, switch the modified branches, and check the full scale.',wiringView(state));
   yield front();
-  yield* photo('checked','用标准表核对满量程附近的电压和电流',standardView(state));
-  note('result','表头内阻约 '+Rg.toFixed(1)+' Ω，满偏电流约 '+Ig.toFixed(1)+' μA，附加电阻 '+Rx.toFixed(1)+' Ω',true,5.5);
+  yield* photo('checked','Verify voltage and current near full scale with a standard meter.',standardView(state));
+  note('result','Movement resistance ≈ '+Rg.toFixed(1)+' Ω, full-scale current ≈ '+Ig.toFixed(1)+' μA, additional resistance = '+Rx.toFixed(1)+' Ω',true,5.5);
   yield {action:'answer',Rg,Ig,Rx};
  }
  const iterator=actions();

@@ -19,10 +19,10 @@ export function createPolicy(state,renderer,view,readDisplay) {
  }
  function* record() { /* An observation is copied to the author's notes. */ }
  function* actions() {
-  note('overview','真空获得与测量：测量标记压力处、V1 全开且 V2 关闭时的腔口有效抽速。',false,4);
+  note('overview','Measure the effective pumping speed at the chamber port at the marked pressure, with V1 fully open and V2 closed.',false,4);
   const plate=display();
-  yield* photo('plate',`铭牌：腔体及端口总体积 ${plate.volumeL.toFixed(3)} L；标记绝对压力 ${plate.markedPa.toFixed(3)} Pa。`,chamberView(state));
-  yield* photo('valve','V1 为四圈隔离阀，顺时针开大；V2 为微量进气阀。抽气时关闭 V2 并全开 V1。',valveView(state));
+  yield* photo('plate',`Nameplate: Total volume of cavity and ports: ${plate.volumeL.toFixed(3)} L; Absolute pressure marked: ${plate.markedPa.toFixed(3)} Pa.`,chamberView(state));
+  yield* photo('valve','V1 is a four-turn isolation valve. Turn it clockwise to open. For pumping, fully open V1 and close the fine gas inlet V2.',valveView(state));
   yield front();
   yield camera.hit('valve','turn',-4);
   yield camera.hit('inlet','turn',-4);
@@ -53,8 +53,8 @@ export function createPolicy(state,renderer,view,readDisplay) {
   yield* record(); const isolated1=row();
   const volume=display().volumeL;
   const gasLoad=volume*(isolated1.pressurePa-isolated0.pressurePa)/(isolated1.timeS-isolated0.timeS);
-  summary.readings.push({kind:'隔离',...isolated0},{kind:'隔离',...isolated1});
-  yield* photo('background',`V1 关闭、V2 关闭：压力缓慢上升。由两次带时标读数得背景气负荷约 ${gasLoad.toFixed(3)} Pa·L/s，不能把它当成零。`,meterView(state));
+  summary.readings.push({kind:'isolation',...isolated0},{kind:'isolation',...isolated1});
+  yield* photo('background',`V1 Off, V2 Off: Pressure rises slowly. The background gas load is approximately ${gasLoad.toFixed(3)} Pa·L/s, as determined by two time-stamped readings. This value should not be considered zero.`,meterView(state));
 
   yield front();
   yield camera.hit('zero','press'); // Clock/log only: pressure is not reset.
@@ -65,13 +65,13 @@ export function createPolicy(state,renderer,view,readDisplay) {
    yield* record();
    const r=row();
    if(r.pressurePa<1 || r.pressurePa>100) throw Error('A sample left the engraved speed plateau');
-   samples.push(r);summary.readings.push({kind:'抽气',...r});
+   samples.push(r);summary.readings.push({kind:'Pumping',...r});
   }
-  yield* photo('pumpdown',`全开抽气，先等待超过十倍真空计时间常数。记录三组等间隔 8.00 s 读数；仪表保留原有 0.001 Pa 精度。`,meterView(state));
+  yield* photo('pumpdown',`With the pump valve fully open, wait more than ten gauge time constants. Take three readings 8.00 s apart at the gauge resolution of 0.001 Pa.`,meterView(state));
   const speed=speedFromTriplet(volume,samples);
   const ratio=(samples[1].pressurePa-samples[2].pressurePa)/(samples[0].pressurePa-samples[1].pressurePa);
-  summary.readings.push({kind:'数据处理',volumeL:volume,intervalS:8,ratio,gasLoadPaLps:gasLoad,speedLps:speed});
-  note('result',`恒定气负荷下 P(t)=Q/S+A·exp(−St/V)。相邻压差比 r=${ratio.toFixed(5)}，S=−V·ln(r)/Δt≈${speed.toFixed(3)} L/s。标记压力位于铭牌所示平台内。`,true,6);
+  summary.readings.push({kind:'Data processing',volumeL:volume,intervalS:8,ratio,gasLoadPaLps:gasLoad,speedLps:speed});
+  note('result',`For constant gas load, P(t) = Q/S + A·exp(−St/V). The ratio of consecutive pressure differences is r = ${ratio.toFixed(5)}, giving S = −V·ln(r)/Δt ≈ ${speed.toFixed(3)} L/s. The marked pressure lies on the plateau specified on the nameplate.`,true,6);
   yield {action:'answer',speed};
  }
  const iterator=actions();

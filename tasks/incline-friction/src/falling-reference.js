@@ -27,10 +27,10 @@ export function createFallingPolicy(state,renderer,view,readDisplay) {
  }
  function* cursor(t){yield* turnTo('cursor',t,()=>read().cursor?.t??0,.1);return structuredClone(read().cursor);}
  function* actions() {
-  note('FW-overview','同一斜面锁平；落重、轻绳和有转动惯量的测速滑轮构成耦合系统。只有等待才推进运动。',false);
-  yield* photo('FW-specimen','保留原接触鞋及毫米尺；总质量包含装入的鞋。新增独立编码尺用于核对绳/滑轮是否打滑。',tractionBlockView(state));
-  yield front();yield* photo('FW-pulley','水平绳段在轮缘顶端相切，四分之一圆弧后竖直下垂；光学编码器读取轮缘的真实角运动。',pulleyView());
-  yield front();yield* photo('FW-calibration','读 R、I、轴承阻力矩及其界限、编码器每圈计数；这些是校准数据，不是待测摩擦系数。',pulleyCalibrationView());
+  note('FW-overview','Lock the incline horizontally. The hanging mass, light cord, and pulley with rotational inertia form a coupled system. Advance the motion with wait.',false);
+  yield* photo('FW-specimen','Keep the contact shoe and millimeter scale in place. The total mass includes the fitted shoe. Use the independent encoder scale to check for cord slip at the pulley.',tractionBlockView(state));
+  yield front();yield* photo('FW-pulley','The horizontal rope segment is tangent to the rim at the top, and after a quarter-circular arc, it hangs vertically. An optical encoder reads the true angular motion of the rim.',pulleyView());
+  yield front();yield* photo('FW-calibration','Reading R, I, bearing resistance moment and its limits, encoder count per revolution; these are calibration data, not the friction coefficient to be measured.',pulleyCalibrationView());
   const cal=read(),M=cal.massG/1000,R=cal.radiusMm/1000,g=cal.g,I=cal.inertiaKgM2,tau=cal.bearingTorqueNm;
   if(cal.angleDeg!==0)throw Error('Track must be mechanically horizontal');
   summary.readings.push({kind:'calibration',massG:cal.massG,radiusMm:cal.radiusMm,inertiaKgM2:I,
@@ -48,23 +48,23 @@ export function createFallingPolicy(state,renderer,view,readDisplay) {
   }
   const still=yield* trial(low);summary.readings.push({kind:'static lower bound',...still});
   if(still.afterMm-still.beforeMm>1)throw Error('Static lower bracket failed');
-  yield* photo('FW-static-low',`总悬挂质量 ${still.massG} g，释放 ${still.elapsedS.toFixed(2)} s 后，尺标 ${still.beforeMm.toFixed(1)} → ${still.afterMm.toFixed(1)} mm。`,massView());
+  yield* photo('FW-static-low',`The total suspended mass is ${still.massG} g. After being released for ${still.elapsedS.toFixed(2)} s, the scale ${still.beforeMm.toFixed(1)} has moved ${still.afterMm.toFixed(1)} mm.`,massView());
   const moving=yield* trial(high);summary.readings.push({kind:'static upper bound',...moving});
   if(moving.afterMm-moving.beforeMm<=1)throw Error('Static upper bracket failed');
-  yield* photo('FW-static-high',`相邻质量 ${moving.massG} g 已起动：${moving.beforeMm.toFixed(1)} → ${moving.afterMm.toFixed(1)} mm；每次都重新从静止释放。`,fallingTrackView());
+  yield* photo('FW-static-high',`Adjacent mass ${moving.massG} g has been initiated: ${moving.beforeMm.toFixed(1)} → ${moving.afterMm.toFixed(1)} mm; each time, it is released from rest.`,fallingTrackView());
   const mu_s=(((low+high)/2000)*g-tau/R)/(M*g),kinetic=[];
   for(let run=0;run<2;run++) {
    yield* place(95);yield* mass(Math.min(400,high+(run?90:50)));
    const m=read().hangerMassG/1000;
    yield camera.hit('clear','press');yield camera.hit('record','press');yield {action:'release'};
    for(let i=0;i<4;i++)yield wait(.1);
-   yield* photo(run?'FW-running-2':'FW-running-1','在悬挂物接触地面前观察增长的轮缘速度；这不是匀速牵引。');
+   yield* photo(run?'FW-running-2':'FW-running-1','Observing the increasing wheel edge speed before the suspended object touches the ground; this is not uniform traction.');
    yield front();for(let i=0;i<7;i++)yield wait(.1);yield camera.hit('record','press');
    if(run===0) {
-    yield* photo('FW-floor','落重已接触独立接物垫；绳变松，滑块仍可惯性滑行，编码轮也可空转。这个区间不能套用耦合公式。',hangerView(state));
+    yield* photo('FW-floor','The heavy object has come into contact with the independent contact pad; the rope has become loose, but the slider can still slide by inertia, and the coding wheel can also spin freely. This interval cannot be applied to the coupling formula.',hangerView(state));
     yield front();
    }
-   yield* photo(run?'FW-record-2':'FW-record-1','冻结实测速度—时间曲线。游标同时给出计数、位移、速度的中点时刻和绳状态。');
+   yield* photo(run?'FW-record-2':'FW-record-1','Frozen velocity-time curve. The cursor simultaneously indicates the midpoint of counting, displacement, velocity, and rope state.');
    const points=[];for(const t of [.15,.30,.45])points.push(yield* cursor(t));
    if(points.some(p=>p.contact!=='TAUT'||p.speedMmS===null))throw Error('Need a complete taut-string observation window');
    const [p0,p1,p2]=points;
@@ -79,10 +79,10 @@ export function createFallingPolicy(state,renderer,view,readDisplay) {
    kinetic.push((m*g-(M+m+I/R**2)*a-tau/R)/(M*g));
    summary.readings.push({kind:'coupled acquisition',massG:m*1000,points,accelerationMS2:a,
     linearAccelerationMS2:ax,linearTravelMm:dx,rimTravelMm:rimTravel});
-   yield* photo(run?'FW-data-2':'FW-data-1',`m=${(m*1000).toFixed(0)} g；速度斜率 a≈${a.toFixed(3)} m/s²，轮缘行程 ${rimTravel.toFixed(2)} mm 与独立尺标 ${dx.toFixed(1)} mm 相符。`);
+   yield* photo(run?'FW-data-2':'FW-data-1',`For m = ${(m*1000).toFixed(0)} g, the slope of velocity versus time gives a ≈ ${a.toFixed(3)} m/s². Rim travel of ${rimTravel.toFixed(2)} mm agrees with the independent scale reading of ${dx.toFixed(1)} mm.`);
   }
   const mu_k=kinetic.reduce((s,v)=>s+v,0)/kinetic.length;
-  note('FW-result',`静摩擦由相邻悬挂质量夹逼；动摩擦用 μ_k=[mg−(M+m+I/R²)a−τb/R]/Mg。两次复测给出 μ_s≈${mu_s.toFixed(3)}、μ_k≈${mu_k.toFixed(3)}。`,true,5.5);
+  note('FW-result',`Static friction is determined by the adjacent suspended masses; dynamic friction is calculated using the formula μ_k=[mg−(M+m+I/R²)a−τb/R]/Mg. Two re-measurements yielded μ_s≈${mu_s.toFixed(3)} and μ_k≈${mu_k.toFixed(3)}.`,true,5.5);
   yield {action:'answer',mu_s,mu_k};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

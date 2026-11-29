@@ -15,26 +15,26 @@ export function createPolicy(state, renderer, view, read) {
   if(view().zoom<pose.zoom-.001)yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
  }
  function* actions() {
-  note('overview','杨氏双缝：保留初始屏偏角，以实测条纹位置及几何标定测量缝距',false);
-  yield* photo('source','读取激光器的波长铭牌；勿直视出光口',sourceView(state));
+  note('overview','Young\'s Double Slit Experiment: Maintaining the initial screen deviation angle, measuring the slit spacing based on the observed fringe positions and geometric calibration.',false);
+  yield* photo('source','Reading the wavelength label of the laser; do not look directly at the light outlet.',sourceView(state));
   const wavelengthNm=display().wavelengthNm;
   yield front();
   if(!display().power)yield camera.hit('power','press');
-  yield* photo('slit','读取 SLIT X 与固定 MASK AZIMUTH；光轴原点和试片法线基准分别标示',slitView(state));
+  yield* photo('slit','Reading SLIT X and fixed MASK AZIMUTH; the optical axis origin and the test piece normal reference are marked separately.',slitView(state));
   const {slitOffsetMM,foilYawDeg}=display();
   yield front();
   // Public, specimen-independent rail setting. This is still a single-L span.
   yield* set('distance',state.variant==='bench'?800:550,'distanceMM',G.distance.pitch);
-  yield* photo('screen','倾斜屏的接触探头：X 是屏面切向坐标，L 和 YAW 位于仪表底行',screenView(state));
+  yield* photo('screen','Tilt screen contact probe: X is the screen surface tangential coordinate, L and YAW are located in the bottom row of the instrument.',screenView(state));
   const {distanceMM,screenYawDeg}=display();
   const calibrated={wavelengthNm,distanceMM,slitOffsetMM,screenYawDeg,foilYawDeg};
   summary.readings.push({kind:'geometry',...calibrated});
   yield front();
-  yield* photo('calibration','控制盒铭牌与光路标定：已知波长、轴向 L、屏法线零位',consoleView(state));
+  yield* photo('calibration','Control Box Nameplate and Light Path Calibration: Given wavelength, axial length L, and screen normal zero position',consoleView(state));
   yield front();
-  yield* photo('fringes','原尺寸条纹、接触取样头与毫米尺；屏偏转未被相机缩放改变',fringeView(state));
+  yield* photo('fringes','Inspect the fringes at their physical scale, the contact sampling head, and the millimeter ruler. Camera zoom leaves the screen tilt fixed.',fringeView(state));
   yield front();
-  yield* photo('scan','在 -6 至 +6 mm 内逐步转动 X SCAN，记录原生编码器和整数光强',screenView(state));
+  yield* photo('scan','Step the X SCAN control from −6 to +6 mm. Record the encoder reading and integer intensity at each position.',screenView(state));
   yield* set('probe',-6,'probeMM',G.probe.pitch);
   const samples=[];
   for(let i=0;i<=150;i++) {
@@ -53,10 +53,10 @@ export function createPolicy(state, renderer, view, read) {
   const first=Math.round(peaks[0]*100)/100,last=Math.round(peaks.at(-1)*100)/100;
   yield* set('probe',first,'probeMM',G.probe.pitch);
   const left=display();
-  yield* photo('left','左端亮纹：X = '+left.probeMM.toFixed(2)+' mm，I = '+left.counts,screenView(state));
+  yield* photo('left','Left bright fringe at X = '+left.probeMM.toFixed(2)+' mm, I = '+left.counts,screenView(state));
   yield* set('probe',last,'probeMM',G.probe.pitch);
   const right=display(), intervals=peaks.length-1;
-  yield* photo('right','右端亮纹：X = '+right.probeMM.toFixed(2)+' mm，I = '+right.counts+'；共 '+intervals+' 个亮纹间隔',screenView(state));
+  yield* photo('right','Right bright fringe at X = '+right.probeMM.toFixed(2)+' mm, I = '+right.counts+', spanning '+intervals+' bright-fringe intervals.',screenView(state));
   // Arithmetic only from visible calibration and encoder readings. The
   // tangent component of (outgoing - incoming) wavevector is evaluated in
   // the MATERIAL foil plane, not assumed to be along bench X. Its constant
@@ -69,7 +69,7 @@ export function createPolicy(state, renderer, view, read) {
   const angularSpan=tau(right.probeMM)-tau(left.probeMM);
   const spacing=intervals*wavelengthNm*1e-6/angularSpan;
   summary.readings.push({kind:'scan',samples},{kind:'endpoints',left,right,intervals,angularSpan});
-  note('result','屏面原始读数已记录；保持该屏距，依据已标定几何提交测量结果',true,6);
+  note('result','The original reading on the screen has been recorded; maintain this screen distance and submit the measurement results based on the calibrated geometry.',true,6);
   yield {action:'answer',spacing};
  }
  const iterator=actions();

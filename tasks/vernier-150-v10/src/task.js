@@ -166,7 +166,7 @@ export default {id:ID,canvas:CANVAS,async create({seed=1,canvas=null,config={},p
   reopenForOperator(){const previous={answer:clone(answer),result:clone(result)};answer=null;result=null;return previous;},
   render(){renderer.render({opening,locked,pose,held,camera,supportTop,screwValue,power,displayZero});},
   destroy(){renderer?.destroy();physics.destroy();},
-  controls:{hint:'碰撞计量试验版：左键拖动物体；Option/Alt 拖动沿视线移动；Shift 拖动旋转；右键环绕，滚轮缩放。松开鼠标即释放。move 表单可选择 world / camera；螺钉使用 turn 表单。',buttons:[{label:'Front',action:{action:'front'}},{label:'Release',key:' ',action:{action:'release'}}]},
+  controls:{hint:'Drag with the left mouse button to move an object. Hold Option/Alt while dragging to move along the line of sight, or Shift to rotate. Right-drag to orbit and scroll to zoom. Release the mouse button to let go. The move form supports world and camera coordinates. Use turn for screws.',buttons:[{label:'Front',action:{action:'front'}},{label:'Release',key:' ',action:{action:'release'}}]},
   gesture(e){if(e.type==='pick')return {action:'pick',x:e.x,y:e.y};if(e.type==='orbit')return {action:'look',horizontal:-e.dx*100,vertical:e.dy*100};
    if(e.type==='zoom')return {action:'look',zoom:Math.exp(-Math.sign(e.delta)*.2)};
    if(e.type==='release')return {action:'release'};

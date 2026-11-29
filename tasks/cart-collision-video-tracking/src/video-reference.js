@@ -44,38 +44,38 @@ export function createVideoPolicy(state,renderer,view,read) {
    sample['u'+cart]=r.cursorUPX;sample['v'+cart]=r.cursorVPX;
    sample['x'+cart]=map.x(r.cursorUPX,r.cursorVPX);
    summary.points.push({cart,frame:r.frame,timeS:r.timeS,uPX:r.cursorUPX,vPX:r.cursorVPX});
-   note(chosen.name+cart,`回放帧 ${r.frame}，t=${r.timeS.toFixed(3)} s；${cart} 圆心处手动游标 U=${r.cursorUPX} px、V=${r.cursorVPX} px`,false);
+   note(chosen.name+cart,`Replaying frame ${r.frame}, t=${r.timeS.toFixed(3)} s; at the center of ${cart}, manual cursor U=${r.cursorUPX} px, V=${r.cursorVPX} px.`,false);
   }
   summary.readings.push(sample);return sample;
  }
  function* actions() {
-  note('overview','广角等距镜头、同高标尺、轴套轮式小车与非接触磁阻尼组件',false);
+  note('overview','Wide-angle equidistant lens, same height scale, shaft wheeled cart and non-contact magnetic damping component',false);
   const cv=VIDEO_CLOSEUPS.camera;
-  note('camera-optics','侧置 EQ CAM 铭牌与镜头；镜头为等距角度投影');
+  note('camera-optics','Side-mounted EQ CAM nameplate and lens; the lens is an equidistant angular projection.');
   yield camera.lookAt(cv.target,cv.horizontal,cv.vertical,cv.zoom);
   yield {action:'front'};
-  note('journal-view','轮套、固定轴与支架近景；转动部件保留轴向间隙');
+  note('journal-view','Close-up view of the wheel hub, fixed shaft, and bracket; the rotating component retains an axial gap.');
   yield {action:'look',focus_x:.318,focus_y:.666,horizontal:57,vertical:-10,zoom:6.6666666667};
   yield {action:'front'};
-  note('brake-A','A 小车的 MAG BRAKE 标记、跨越导体的支架与非接触磁极');
+  note('brake-A','The MAG BRAKE mark on the small car, the bracket that spans the conductor, and the non-contact magnetic pole');
   yield {action:'look',focus_x:.309,focus_y:.625,horizontal:-38,vertical:35,zoom:6.6666666667};
   yield {action:'front'};
-  note('brake-B','B 小车的 MAG BRAKE 标记、跨越导体的支架与非接触磁极');
+  note('brake-B','The MAG BRAKE mark on the B car, the bracket that spans the conductor, and the non-contact magnetic pole');
   yield {action:'look',focus_x:.505,focus_y:.642,horizontal:-38,vertical:35,zoom:6.6666666667};
   yield {action:'front'};
   yield camera.hit('spring','turn',20);
-  note('preload','发射器达到原有 75 mm 行程端；未搬动车辆',false);
+  note('preload','The launcher has reached the 75 mm travel stop. The carts remain in place.',false);
   yield camera.hit('record','press');yield camera.hit('launch','press');
-  note('motion','受控时钟推进两秒实际运动；不要求实时点击碰撞瞬间');
+  note('motion','The controlled clock advances by two seconds for actual movement; real-time clicking at the moment of collision is not required.');
   yield {action:'wait',seconds:2};yield camera.hit('record','press');
   const close=VIDEO_CLOSEUPS.recorder;
-  note('playback','录像机近景：上方磁阻尼标定，下沿原始 X:(U,V) 行标定和等距镜头 f/U0/V0 铭牌；游标不跟车');
+  note('playback','On the recorder, check the magnetic damping calibration above and the X:(U,V) row calibration and equidistant-lens f/U0/V0 data below. The cursor stays fixed as the cart moves.');
   yield camera.lookAt(close.target,close.horizontal,close.vertical,close.zoom);
   const certificate=read().calibration,optics=read().opticalCalibration;
   const map=coordinateMap(certificate,optics),brakeCalibration=read().brakeCalibration;
   summary.calibration={certificate,optics,a:map.a,b:map.b,origin:map.origin,brakeCalibration};
-  yield* seek(31);note('contact-before','帧 31：两车仍在接近；时钟 0.620 s',false);
-  yield* seek(32);note('contact-after','帧 32：两车已分离；时钟 0.640 s',false);
+  yield* seek(31);note('contact-before','Frame 31: Two vehicles are still approaching each other; time elapsed: 0.620 seconds.',false);
+  yield* seek(32);note('contact-after','Frame 32: The two vehicles have separated; time elapsed 0.640 seconds.',false);
   const samples=[];for(const chosen of FRAMES)samples.push(yield* measure(chosen,map));
   const before=samples.slice(0,4),after=samples.slice(4),b0=before.reduce((s,p)=>s+p.xB,0)/before.length;
   if(before.some(p=>Math.abs(p.xB-b0)>1.5))throw Error('B was not observed stationary');
@@ -86,7 +86,7 @@ export function createVideoPolicy(state,renderer,view,read) {
   if(result.maxFitResidualMM>1.5||Math.abs(arithmetic.e-result.e)>.03)
    throw Error('Independent measured-trajectory reductions disagree');
   summary.calculation={...result,calculatorCrossCheck:arithmetic,velocityUnit:'m/s'};
-  note('result','画面仍为帧 69 的 B 游标；结果由所取位置、帧时钟和印刷标定另行计算',true,5.5);
+  note('result','The image is still in frame 69; the results are calculated separately based on the selected position, frame clock, and printing calibration.',true,5.5);
   yield {action:'answer',e:result.e};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};

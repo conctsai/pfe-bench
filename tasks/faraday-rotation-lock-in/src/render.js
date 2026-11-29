@@ -232,7 +232,7 @@ export function makeRenderer(canvas,state,renderSize,readDisplay){
  const plaque=panel(root,L.plate.size,L.plate.center,plate);if(plaque)plaque.castShadow=false;
  box(root,[490,30,1.3],[600,-250,.8],bodyMat);
  label(`FR–532   /   FARADAY ROTATION   /   ${compact?'MODULE':'BENCH'}`,[460,10],[600,-245,1.6],'#eceddf');
- label('法拉第磁致旋光',[333,8],[600,-256,1.6],'#eceddf');
+ label('Magneto-optic rotation in glass',[333,8],[600,-256,1.6],'#eceddf');
 
  // Optical rail module: all elements share the same longitudinal axis.
  const [cx,cy,cz]=L.axis,railTop=L.rail.center[2]+L.rail.size[2]/2;

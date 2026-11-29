@@ -9,26 +9,26 @@
         },
         "horizontal": {
           "type": "number",
-          "description": "度，相对当前环绕。"
+          "description": "Rotation in degrees relative to the current camera orbit."
         },
         "vertical": {
           "type": "number",
-          "description": "度，相对当前环绕。"
+          "description": "Rotation in degrees relative to the current camera orbit."
         },
         "zoom": {
           "type": "number",
-          "description": "无量纲相对倍率，>1 拉近。",
+          "description": "Relative zoom factor. Values above 1 zoom in.",
           "exclusiveMinimum": 0
         },
         "focus_x": {
           "type": "number",
-          "description": "图片归一化坐标，把该点移到画面中心。",
+          "description": "Normalized image coordinate of the point to center.",
           "minimum": 0,
           "maximum": 1
         },
         "focus_y": {
           "type": "number",
-          "description": "图片归一化坐标，把该点移到画面中心。",
+          "description": "Normalized image coordinate of the point to center.",
           "minimum": 0,
           "maximum": 1
         }
@@ -58,13 +58,13 @@
         },
         "x": {
           "type": "number",
-          "description": "图片归一化坐标。",
+          "description": "Normalized image coordinate.",
           "minimum": 0,
           "maximum": 1
         },
         "y": {
           "type": "number",
-          "description": "图片归一化坐标。",
+          "description": "Normalized image coordinate.",
           "minimum": 0,
           "maximum": 1
         }
@@ -84,15 +84,15 @@
         },
         "right": {
           "type": "number",
-          "description": "mm，相对当前手的位置；带确定性噪声。"
+          "description": "Displacement in millimeters relative to the current hand position, with deterministic noise."
         },
         "down": {
           "type": "number",
-          "description": "mm，相对当前手的位置；带确定性噪声。"
+          "description": "Displacement in millimeters relative to the current hand position, with deterministic noise."
         },
         "lift": {
           "type": "number",
-          "description": "mm，相对当前手的位置；带确定性噪声。"
+          "description": "Displacement in millimeters relative to the current hand position, with deterministic noise."
         },
         "frame": {
           "type": "string",
@@ -100,7 +100,7 @@
             "world",
             "camera"
           ],
-          "description": "world：固定世界轴；camera：当前画面右、下、朝向镜头。省略为 world。"
+          "description": "Use world for fixed world axes or camera for axes pointing right, down, and toward the camera. The default is world."
         }
       },
       "required": [
@@ -119,15 +119,15 @@
         },
         "pitch": {
           "type": "number",
-          "description": "度，相对当前姿态；带确定性噪声。"
+          "description": "Rotation in degrees relative to the current orientation, with deterministic noise."
         },
         "yaw": {
           "type": "number",
-          "description": "度，相对当前姿态；带确定性噪声。"
+          "description": "Rotation in degrees relative to the current orientation, with deterministic noise."
         },
         "roll": {
           "type": "number",
-          "description": "度，相对当前姿态；带确定性噪声。"
+          "description": "Rotation in degrees relative to the current orientation, with deterministic noise."
         }
       },
       "required": [
@@ -158,19 +158,19 @@
         },
         "x": {
           "type": "number",
-          "description": "图片归一化坐标。",
+          "description": "Normalized image coordinate.",
           "minimum": 0,
           "maximum": 1
         },
         "y": {
           "type": "number",
-          "description": "图片归一化坐标。",
+          "description": "Normalized image coordinate.",
           "minimum": 0,
           "maximum": 1
         },
         "turns": {
           "type": "number",
-          "description": "圈，正为顺时针；带回程差（有此特性的仪器）和确定性噪声。"
+          "description": "Number of turns, clockwise positive. Includes deterministic noise and backlash where modeled."
         }
       },
       "required": [
@@ -189,19 +189,19 @@
         },
         "x": {
           "type": "number",
-          "description": "图片归一化坐标。",
+          "description": "Normalized image coordinate.",
           "minimum": 0,
           "maximum": 1
         },
         "y": {
           "type": "number",
-          "description": "图片归一化坐标。",
+          "description": "Normalized image coordinate.",
           "minimum": 0,
           "maximum": 1
         },
         "duration": {
           "type": "number",
-          "description": "秒，默认点按。",
+          "description": "Press duration in seconds. Defaults to a tap.",
           "minimum": 0
         }
       },
@@ -220,7 +220,7 @@
         },
         "seconds": {
           "type": "number",
-          "description": "等待秒数，仿真时间流逝。",
+          "description": "Elapsed simulation time in seconds.",
           "minimum": 0
         }
       },

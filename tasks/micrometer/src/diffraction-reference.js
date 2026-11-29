@@ -32,21 +32,21 @@ export function createDiffractionPolicy(state,renderer,view,read){
  function* photo(name,caption,pose=detectorView()){
   note(name,caption);yield camera.lookAt(pose.target,pose.horizontal,pose.vertical,pose.zoom);
  }
- note('overview','细丝非接触测径：扩束激光、细丝、傅里叶透镜与焦平面相机；暗纹不是几何阴影。',false);
+ note('overview','Measure wire diameter by diffraction using an expanded laser beam, a Fourier lens, and a focal-plane camera.',false);
  function* actions(){
-  yield* photo('wire-mount','细丝竖直夹持，光轴穿过中段；机械刻度没有给出丝径。',specimenView());
+  yield* photo('wire-mount','The thin wire is clamped vertically, with the optical axis passing through the middle section; the mechanical scale does not indicate the diameter of the wire.',specimenView());
   yield front();
   if(!read().power)yield camera.hit('laser','press');
   yield wait(.8);
-  yield* photo('uncalibrated-plane','初始探测面不在后焦面，衍射图样随传播距离改变。先读波长、焦距和位置标尺。');
+  yield* photo('uncalibrated-plane','The initial detection surface is not at the rear focal plane, resulting in a diffraction pattern that changes with propagation distance. First, read the wavelength, focal length, and position scale.');
   yield front();
   yield* target('focus',read().focalMm);
   yield* target('wire',0);
   yield wait(.20);
-  yield* photo('carriage-motion','电动探测器按真实时间移动；SET 是指令，L 才是实际透镜—探测面距离。',opticsView());
+  yield* photo('carriage-motion','The electric detector moves at real time; SET refers to the command, while L represents the actual distance between the lens and the detection surface.',opticsView());
   yield wait(1.8);yield wait(.6);
   yield front();
-  yield* photo('calibrated-plane','λ = 632.8 nm，后焦距 f = 500.00 mm，像素宽 2.50 µm。中心直通光可能饱和，不把它两侧的窄凹口编号。');
+  yield* photo('calibrated-plane','The wavelength is 632.8 nm, the back focal length f = 500.00 mm, and the pixel width is 2.50 µm. Direct light may saturate the center. Exclude the narrow dips immediately beside it when numbering the diffraction minima.');
   let r=read(),minima=observedMinima(r),attempts=0;
   while(Math.min(minima.positive.length,minima.negative.length)<5){
    if(attempts++>5)throw Error('Too few resolved orders in the observed camera image');
@@ -64,7 +64,7 @@ export function createDiffractionPolicy(state,renderer,view,read){
    r=read();
    const pair={order,A:r.A.x,B:r.B.x,ADU_A:r.A.adu,ADU_B:r.B.adu,focalMm:r.focusMm,wavelengthNm:r.wavelengthNm};
    pairs.push(pair);summary.readings.push(pair);
-   yield* photo('signed-order-'+order,'第 ±'+order+' 级暗纹：A = '+r.A.x.toFixed(4)+' mm，B = '+r.B.x.toFixed(4)+' mm。读两侧位置以消去中心偏置。');
+   yield* photo('signed-order-'+order,'Order ±'+order+'-order dark fringe. A = '+r.A.x.toFixed(4)+' mm, B = '+r.B.x.toFixed(4)+' mm. Read both sides to cancel the center offset.');
    yield wait(.35);
   }
   const numerator=pairs.reduce((v,p)=>v+p.order*(p.B-p.A),0);
@@ -72,7 +72,7 @@ export function createDiffractionPolicy(state,renderer,view,read){
   const slope=numerator/denominator;
   const D=Number((r.wavelengthNm*1e-6*r.focalMm/slope).toFixed(4));
   summary.readings.push({slopeMmPerOrder:slope,D});
-  note('result','对多个带符号级次拟合 y = y₀ + s m；s = '+slope.toFixed(5)+' mm/级。傅里叶后焦面中 D = λf/s，得 D = '+D.toFixed(4)+' mm。',true,6);
+  note('result','Fit y = y₀ + s m to several signed orders. The slope s = '+slope.toFixed(5)+' mm/order. At the Fourier back focal plane, D = λf/s, giving D = '+D.toFixed(4)+' mm.',true,6);
   yield {action:'answer',D};
  }
  const iterator=actions();return {next:()=>iterator.next().value??null};
