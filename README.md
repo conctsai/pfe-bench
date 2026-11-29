@@ -1,4 +1,4 @@
-# Physics First Exam
+# Physics First Exam: Can Frontier Agents Complete Foundational Physics Experiments?
 
 <p align="center">
   <a href="tasks/catalog.json"><img src="https://img.shields.io/badge/Dataset-110_labs-176B67?style=for-the-badge" alt="Browse the 110 experiments"></a>
