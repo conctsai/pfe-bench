@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-2EA44F?style=for-the-badge" alt="Apache License 2.0"></a>
 </p>
 
-**Physics First Exam (PFE)** is a benchmark of 110 interactive 3D experiments in mechanics, optics, electromagnetism, thermodynamics, and modern physics. Agents use visual feedback to operate instruments and collect measurements. To pass an experiment, an agent must report every requested quantity within its specified tolerance.
+**Physics First Exam (PFE)** is a benchmark of 110 interactive 3D experiments in mechanics, optics, electromagnetism, thermodynamics, and modern physics. Given an experimental goal, a vision-language agent inspects the current RGB frame and chooses its next action. The sandbox executes the action, updates the physics simulation, and returns a new frame. This loop continues until the agent submits its measurements or reaches the tool-call limit.
 
 [![Figure 1 from the Physics First Exam manuscript. The upper panel shows the model comparison. The lower panel shows 15 laboratory scenes across five disciplines.](docs/assets/pfe-overview.png)](docs/assets/pfe-overview.png)
 
