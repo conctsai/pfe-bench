@@ -4,9 +4,10 @@
   <a href="tasks/catalog.json"><img src="https://img.shields.io/badge/Dataset-110_labs-176B67?style=for-the-badge" alt="Browse the 110 experiments"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/Quick_start-Replay_a_lab-23578A?style=for-the-badge" alt="Replay an experiment locally"></a>
   <a href="docs/model-evaluation.md"><img src="https://img.shields.io/badge/Evaluation-Run_a_model-614B89?style=for-the-badge" alt="Run a model on PFE"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-2EA44F?style=for-the-badge" alt="Apache License 2.0"></a>
 </p>
 
-**Physics First Exam (PFE)** asks whether frontier agents can complete foundational physics experiments. Each of its 110 interactive 3D labs gives the agent a measurement goal and a view of the apparatus. To measure a hollow cylinder, for example, the agent must close the caliper to check its zero offset, measure the outer diameter, inner diameter, and length, then submit all three values in millimeters.
+**Physics First Exam (PFE)** is a benchmark of 110 interactive 3D experiments in mechanics, optics, electromagnetism, thermodynamics, and modern physics. Agents use visual feedback to operate instruments and collect measurements. To pass an experiment, an agent must report every requested quantity within its specified tolerance.
 
 [![Figure 1 from the Physics First Exam manuscript. The upper panel shows the model comparison. The lower panel shows 15 laboratory scenes across five disciplines.](docs/assets/pfe-overview.png)](docs/assets/pfe-overview.png)
 
@@ -59,7 +60,7 @@ The agent receives a task instruction and a 1280 × 720 RGB image. It locates ap
 
 The 11 operations in Figure 1 comprise the ten action names and the calculator. The MCP bridge groups the ten actions under `act` and provides `observe` for requesting a frame.
 
-The verifier checks each submitted quantity against a tolerance set by the experiment. All requested quantities must pass for the episode to score `1`. The paper reports the fraction of experiments passed, overall and by discipline.
+The paper reports the fraction of experiments passed, overall and by discipline.
 
 The paper uses **one attempt and 500 cumulative tool calls per experiment**, with high reasoning effort and automatic context compaction at 95,000 tokens. Observations and calculations count toward the budget alongside actions. The launcher supports Codex and Claude Code. [Run a model](docs/model-evaluation.md)
 
@@ -88,3 +89,7 @@ Shared components live in [core](core/) and [experiments](experiments/). The [se
   note   = {Manuscript}
 }
 ```
+
+## License
+
+The benchmark code and task data are released under the [Apache License 2.0](LICENSE). The bundled libraries include their own license notices for [Three.js](core/lib3d/vendor/THREE_LICENSE.txt) and [Rapier](core/lib3d/vendor/LICENSE-rapier).
