@@ -1,770 +1,770 @@
 {
   "vernier-150-v10": {
     "discipline": "Mechanics",
-    "title_zh": "圆筒尺寸测量",
+    "title": "Hollow-cylinder dimensions with a vernier caliper",
     "folder": "core",
     "factory": null,
     "reference_actions": 89
   },
   "pendulum-adjustable": {
     "discipline": "Mechanics",
-    "title_zh": "外星单摆测重力加速度",
+    "title": "Gravitational acceleration with an adjustable pendulum",
     "folder": "pendulum",
     "factory": "createPendulumTask",
     "reference_actions": 198
   },
   "pendulum-damping": {
     "discipline": "Mechanics",
-    "title_zh": "单摆黏性阻尼测量",
+    "title": "Viscous damping of a pendulum",
     "folder": "pendulum",
     "factory": "createPendulumTask",
     "reference_actions": 244
   },
   "micrometer": {
     "discipline": "Mechanics",
-    "title_zh": "螺旋测微器测细丝直径",
+    "title": "Wire diameter with a micrometer",
     "folder": "micrometer",
     "factory": "createMicrometerTask",
     "reference_actions": 32
   },
   "micrometer-wire-diffraction": {
     "discipline": "Mechanics",
-    "title_zh": "细丝直径测量（衍射法）",
+    "title": "Wire diameter by diffraction",
     "folder": "micrometer",
     "factory": "createMicrometerTask",
     "reference_actions": 73
   },
   "sound-pulse-transit": {
     "discipline": "Mechanics",
-    "title_zh": "声速测量",
+    "title": "Speed of sound by pulse transit time",
     "folder": "sound",
     "factory": "createSoundTask",
     "reference_actions": 63
   },
   "viscosity": {
     "discipline": "Mechanics",
-    "title_zh": "落球法测液体粘度",
+    "title": "Liquid viscosity by the falling-sphere method",
     "folder": "viscosity",
     "factory": "createViscosityTask",
     "reference_actions": 178
   },
   "airtrack-loads": {
     "discipline": "Mechanics",
-    "title_zh": "气垫导轨多载荷质量与重力测量",
+    "title": "Glider mass and gravitational acceleration on an air track",
     "folder": "airtrack",
     "factory": "createAirtrackTask",
     "reference_actions": 92
   },
   "string-stiffness": {
     "discipline": "Mechanics",
-    "title_zh": "驻波法测刚性弦的线密度与抗弯刚度",
+    "title": "Linear density and flexural rigidity of a vibrating string",
     "folder": "string",
     "factory": "createStringTask",
     "reference_actions": 115
   },
   "trifilar": {
     "discipline": "Mechanics",
-    "title_zh": "三线摆测转动惯量",
+    "title": "Moment of inertia with a trifilar pendulum",
     "folder": "trifilar",
     "factory": "createTrifilarTask",
     "reference_actions": 202
   },
   "trifilar-offset": {
     "discipline": "Mechanics",
-    "title_zh": "三线摆偏轴质量与惯量测量",
+    "title": "Mass and centroidal moment of inertia with an offset trifilar pendulum",
     "folder": "trifilar-offset",
     "factory": "createOffsetTask",
     "reference_actions": 55
   },
   "torsion-wire": {
     "discipline": "Mechanics",
-    "title_zh": "扭摆测金属丝剪切模量",
+    "title": "Shear modulus of a wire with a torsion pendulum",
     "folder": "torsion-wire",
     "factory": "createTorsionTask",
     "reference_actions": 157
   },
   "young": {
     "discipline": "Mechanics",
-    "title_zh": "光杠杆测杨氏模量",
+    "title": "Young’s modulus with an optical lever",
     "folder": "young",
     "factory": "createYoungTask",
     "reference_actions": 154
   },
   "capillary-tension": {
     "discipline": "Mechanics",
-    "title_zh": "液体表面张力测量",
+    "title": "Surface tension by capillary rise",
     "folder": "capillary-tension",
     "factory": "createCapillaryTensionTask",
     "reference_actions": 25
   },
   "cart-collision-video-tracking": {
     "discipline": "Mechanics",
-    "title_zh": "双滑块碰撞恢复系数测量",
+    "title": "Coefficient of restitution from video of a cart collision",
     "folder": "cart-collision",
     "factory": "createCartCollisionTask",
     "reference_actions": 50
   },
   "hydrostatic-density": {
     "discipline": "Mechanics",
-    "title_zh": "固体和液体密度测量",
+    "title": "Solid and liquid densities by hydrostatic weighing",
     "folder": "hydrostatic-density",
     "factory": "createHydrostaticDensityTask",
     "reference_actions": 249
   },
   "doppler-sound-alternate": {
     "discipline": "Mechanics",
-    "title_zh": "超声多普勒测声速",
+    "title": "Speed of sound by the ultrasonic Doppler effect",
     "folder": "doppler-sound",
     "factory": "createDopplerSoundTask",
     "reference_actions": 41
   },
   "kater-pendulum": {
     "discipline": "Mechanics",
-    "title_zh": "开特摆测重力加速度",
+    "title": "Gravitational acceleration with Kater’s reversible pendulum",
     "folder": "kater-pendulum",
     "factory": "createKaterPendulumTask",
     "reference_actions": 227
   },
   "magnetic-pendulum-video-field-scan": {
     "discipline": "Mechanics",
-    "title_zh": "磁力摆（暂取磁阻尼摆）",
+    "title": "Magnetic damping of solid and slotted pendulum plates",
     "folder": "magnetic-pendulum",
     "factory": "createExperimentTask",
     "reference_actions": 211
   },
   "incline-friction": {
     "discipline": "Mechanics",
-    "title_zh": "斜面滑块的静摩擦与动摩擦",
+    "title": "Static and kinetic friction on an inclined plane",
     "folder": "incline-friction",
     "factory": "createExperimentTask",
     "reference_actions": 119
   },
   "poiseuille-flow": {
     "discipline": "Mechanics",
-    "title_zh": "泊肃叶管流",
+    "title": "Liquid viscosity by Poiseuille flow",
     "folder": "poiseuille-flow",
     "factory": "createExperimentTask",
     "reference_actions": 236
   },
   "driven-torsion": {
     "discipline": "Mechanics",
-    "title_zh": "波尔受迫振动",
+    "title": "Resonance frequency and quality factor of a driven torsion oscillator",
     "folder": "driven-torsion",
     "factory": "createExperimentTask",
     "reference_actions": 130
   },
   "ring-detachment": {
     "discipline": "Mechanics",
-    "title_zh": "圆环拉脱法测表面张力",
+    "title": "Surface tension by ring detachment",
     "folder": "ring-detachment",
     "factory": "createExperimentTask",
     "reference_actions": 164
   },
   "flexural-modulus-elastic-clamp": {
     "discipline": "Mechanics",
-    "title_zh": "共振法测动态杨氏模量",
+    "title": "Dynamic Young’s modulus from flexural resonance",
     "folder": "flexural-modulus",
     "factory": "createExperimentTask",
     "reference_actions": 155
   },
   "coupled-pendulums": {
     "discipline": "Mechanics",
-    "title_zh": "耦合摆与拍",
+    "title": "Coupling-spring stiffness in a pair of pendulums",
     "folder": "coupled-pendulums",
     "factory": "createExperimentTask",
     "reference_actions": 232
   },
   "orifice-drainage": {
     "discipline": "Mechanics",
-    "title_zh": "容器排水",
+    "title": "Discharge coefficient of a draining orifice",
     "folder": "orifice-drainage",
     "factory": "createExperimentTask",
     "reference_actions": 147
   },
   "cavendish-balance": {
     "discipline": "Mechanics",
-    "title_zh": "卡文迪许扭秤",
+    "title": "Attracting mass with a Cavendish torsion balance",
     "folder": "cavendish-balance",
     "factory": "createExperimentTask",
     "reference_actions": 102
   },
   "gyroscope-precession": {
     "discipline": "Mechanics",
-    "title_zh": "陀螺进动",
+    "title": "Rotor moment of inertia from gyroscopic precession",
     "folder": "gyroscope-precession",
     "factory": "createExperimentTask",
     "reference_actions": 102
   },
   "lens-autocollimation": {
     "discipline": "Optics",
-    "title_zh": "凸透镜焦距测量",
+    "title": "Focal length of a converging lens by autocollimation",
     "folder": "optics",
     "factory": "createOpticsTask",
     "reference_actions": 198
   },
   "concave-lens": {
     "discipline": "Optics",
-    "title_zh": "凹透镜负焦距测量",
+    "title": "Signed focal length of a diverging lens",
     "folder": "optics",
     "factory": "createOpticsTask",
     "reference_actions": 52
   },
   "polarization": {
     "discipline": "Optics",
-    "title_zh": "偏振器透振轴偏移与消光比",
+    "title": "Polarizer axis offset and analyzer extinction ratio",
     "folder": "optics",
     "factory": "createOpticsTask",
     "reference_actions": 154
   },
   "diffraction": {
     "discipline": "Optics",
-    "title_zh": "单缝衍射测初始缝宽",
+    "title": "Initial slit width by single-slit diffraction",
     "folder": "diffraction",
     "factory": "createDiffractionTask",
     "reference_actions": 147
   },
   "michelson-doublet": {
     "discipline": "Optics",
-    "title_zh": "迈克耳孙干涉仪测双谱线间距",
+    "title": "Spectral doublet separation by Michelson interferometry",
     "folder": "michelson",
     "factory": "createMichelsonTask",
     "reference_actions": 206
   },
   "newtonrings": {
     "discipline": "Optics",
-    "title_zh": "牛顿环测曲率半径",
+    "title": "Lens radius of curvature from Newton’s rings",
     "folder": "newtonrings",
     "factory": "createNewtonringsTask",
     "reference_actions": 41
   },
   "newtonrings-liquid": {
     "discipline": "Optics",
-    "title_zh": "牛顿环测液体折射率",
+    "title": "Liquid refractive index from Newton’s rings",
     "folder": "newtonrings",
     "factory": "createNewtonringsTask",
     "reference_actions": 102
   },
   "grating-spacing": {
     "discipline": "Optics",
-    "title_zh": "分光计测光栅间距",
+    "title": "Grating period with a spectrometer",
     "folder": "spectrometer",
     "factory": "createSpectrometerTask",
     "reference_actions": 139
   },
   "waveplate-senarmont": {
     "discipline": "Optics",
-    "title_zh": "波片相位延迟量测量",
+    "title": "Waveplate retardance by Sénarmont compensation",
     "folder": "waveplate",
     "factory": "createWaveplateTask",
     "reference_actions": 81
   },
   "stokes": {
     "discipline": "Optics",
-    "title_zh": "测量光束的斯托克斯参数",
+    "title": "Normalized Stokes parameters by polarimetry",
     "folder": "waveplate",
     "factory": "createWaveplateTask",
     "reference_actions": 53
   },
   "stokes-rotating-retarder": {
     "discipline": "Optics",
-    "title_zh": "测量光束的斯托克斯参数",
+    "title": "Normalized Stokes parameters with a rotating retarder",
     "folder": "waveplate",
     "factory": "createWaveplateTask",
     "reference_actions": 70
   },
   "fresnel-biprism-conjugate-images": {
     "discipline": "Optics",
-    "title_zh": "菲涅耳双棱镜测波长",
+    "title": "Wavelength with a Fresnel biprism and conjugate images",
     "folder": "fresnel-biprism",
     "factory": "createFresnelBiprismTask",
     "reference_actions": 231
   },
   "abbe-index": {
     "discipline": "Optics",
-    "title_zh": "阿贝折射仪测液体折射率",
+    "title": "Liquid refractive index with an Abbe refractometer",
     "folder": "abbe-index",
     "factory": "createAbbeIndexTask",
     "reference_actions": 152
   },
   "telescope-magnification-pupil-ratio": {
     "discipline": "Optics",
-    "title_zh": "望远镜角放大率测量",
+    "title": "Telescope angular magnification from the pupil diameter ratio",
     "folder": "telescope-magnification",
     "factory": "createTelescopeMagnificationTask",
     "reference_actions": 188
   },
   "microscope-magnification": {
     "discipline": "Optics",
-    "title_zh": "复合显微镜角放大率测量",
+    "title": "Angular magnification of a compound microscope",
     "folder": "microscope-magnification",
     "factory": "createMicroscopeMagnificationTask",
     "reference_actions": 87
   },
   "fourier-spatial-filter": {
     "discipline": "Optics",
-    "title_zh": "4f 空间滤波测截止频率",
+    "title": "Spatial cutoff frequency of a 4f optical filter",
     "folder": "fourier-spatial-filter",
     "factory": "createFourierSpatialFilterTask",
     "reference_actions": 160
   },
   "monochromator-calibration": {
     "discipline": "Optics",
-    "title_zh": "单色仪定标与未知光谱线波长测量",
+    "title": "Emission wavelength with a calibrated monochromator",
     "folder": "monochromator-calibration",
     "factory": "createMonochromatorCalibrationTask",
     "reference_actions": 247
   },
   "young-double-slit": {
     "discipline": "Optics",
-    "title_zh": "杨氏双缝",
+    "title": "Slit separation in Young’s double-slit experiment",
     "folder": "young-double-slit",
     "factory": "createExperimentTask",
     "reference_actions": 172
   },
   "liquid-crystal-eo": {
     "discipline": "Optics",
-    "title_zh": "液晶电光效应",
+    "title": "Electro-optic response voltages of a liquid-crystal cell",
     "folder": "liquid-crystal-eo",
     "factory": "createExperimentTask",
     "reference_actions": 214
   },
   "air-wedge": {
     "discipline": "Optics",
-    "title_zh": "空气劈尖干涉",
+    "title": "Spacer thickness by air-wedge interferometry",
     "folder": "air-wedge",
     "factory": "createExperimentTask",
     "reference_actions": 30
   },
   "fiber-attenuation-otdr": {
     "discipline": "Optics",
-    "title_zh": "光纤传输损耗",
+    "title": "Optical fiber attenuation by time-domain reflectometry",
     "folder": "fiber-attenuation",
     "factory": "createExperimentTask",
     "reference_actions": 247
   },
   "fabry-perot-finesse": {
     "discipline": "Optics",
-    "title_zh": "法布里–珀罗腔精细度",
+    "title": "Finesse of a Fabry–Pérot cavity",
     "folder": "fabry-perot-finesse",
     "factory": "createExperimentTask",
     "reference_actions": 114
   },
   "modulated-light-speed-delay-substitution": {
     "discipline": "Optics",
-    "title_zh": "调制光相位法测速",
+    "title": "Speed of modulated light by delay substitution",
     "folder": "modulated-light-speed",
     "factory": "createExperimentTask",
     "reference_actions": 99
   },
   "sugar-polarimetry": {
     "discipline": "Optics",
-    "title_zh": "旋光法测糖浓度",
+    "title": "Sugar concentration by polarimetry",
     "folder": "sugar-polarimetry",
     "factory": "createExperimentTask",
     "reference_actions": 245
   },
   "acousto-optic-diffraction-bragg-matching": {
     "discipline": "Optics",
-    "title_zh": "声光衍射",
+    "title": "Acoustic wave speed in an acousto-optic crystal",
     "folder": "acousto-optic-diffraction",
     "factory": "createExperimentTask",
     "reference_actions": 142
   },
   "faraday-rotation-lock-in": {
     "discipline": "Optics",
-    "title_zh": "法拉第磁致旋光",
+    "title": "Verdet constant from Faraday rotation",
     "folder": "faraday-rotation",
     "factory": "createExperimentTask",
     "reference_actions": 83
   },
   "bridge": {
     "discipline": "Electromagnetism",
-    "title_zh": "惠斯通电桥测电阻",
+    "title": "Unknown resistance with a Wheatstone bridge",
     "folder": "bridge",
     "factory": "createBridgeTask",
     "reference_actions": 147
   },
   "kelvin-resistance": {
     "discipline": "Electromagnetism",
-    "title_zh": "四端低电阻测量",
+    "title": "Specimen and lead resistance by four-terminal measurement",
     "folder": "kelvin-resistance",
     "factory": "createKelvinTask",
     "reference_actions": 224
   },
   "potentiometer": {
     "discipline": "Electromagnetism",
-    "title_zh": "电位差计测电动势",
+    "title": "Cell electromotive force with a potentiometer",
     "folder": "potentiometer",
     "factory": "createPotentiometerTask",
     "reference_actions": 164
   },
   "oscilloscope-xy": {
     "discipline": "Electromagnetism",
-    "title_zh": "示波器三组信号测频",
+    "title": "Three signal frequencies with an XY oscilloscope",
     "folder": "oscilloscope",
     "factory": "createOscilloscopeTask",
     "reference_actions": 105
   },
   "field-differential-probe": {
     "discipline": "Electromagnetism",
-    "title_zh": "静电场分量测量",
+    "title": "Electric-field components with a differential probe",
     "folder": "field",
     "factory": "createFieldTask",
     "reference_actions": 103
   },
   "hall": {
     "discipline": "Electromagnetism",
-    "title_zh": "霍尔效应测磁场与载流子浓度",
+    "title": "Magnetic field and carrier concentration from the Hall effect",
     "folder": "hall",
     "factory": "createHallTask",
     "reference_actions": 170
   },
   "rlc-analog": {
     "discipline": "Electromagnetism",
-    "title_zh": "RLC 测电感与串联电阻",
+    "title": "Coil inductance and series resistance in an RLC circuit",
     "folder": "rlc",
     "factory": "createRlcTask",
     "reference_actions": 120
   },
   "rlc-capacitor": {
     "discipline": "Electromagnetism",
-    "title_zh": "双踪法测电容与等效串联电阻",
+    "title": "Capacitance and equivalent series resistance by dual-trace measurement",
     "folder": "rlc",
     "factory": "createRlcTask",
     "reference_actions": 235
   },
   "mutual-inductance": {
     "discipline": "Electromagnetism",
-    "title_zh": "双线圈互感测量",
+    "title": "Mutual inductance at two coil positions",
     "folder": "mutual-inductance",
     "factory": "createMutualTask",
     "reference_actions": 35
   },
   "hysteresis-ballistic-dc": {
     "discipline": "Electromagnetism",
-    "title_zh": "磁滞回线测剩磁与矫顽力",
+    "title": "Remanence and coercivity from a magnetic hysteresis loop",
     "folder": "hysteresis",
     "factory": "createHysteresisTask",
     "reference_actions": 227
   },
   "rc-transient-constant-current": {
     "discipline": "Electromagnetism",
-    "title_zh": "RC 暂态法测电容",
+    "title": "Zero-bias capacitance from a constant-current transient",
     "folder": "rc-transient",
     "factory": "createRCTransientTask",
     "reference_actions": 240
   },
   "ac-inductance-hay-bridge": {
     "discipline": "Electromagnetism",
-    "title_zh": "交流电桥测电感及损耗",
+    "title": "Coil inductance and winding resistance with an AC bridge",
     "folder": "ac-inductance",
     "factory": "createACInductanceTask",
     "reference_actions": 247
   },
   "thermistor-beta": {
     "discipline": "Electromagnetism",
-    "title_zh": "热敏电阻温度特性测量",
+    "title": "Thermistor beta parameter and resistance at 25 °C",
     "folder": "thermistor-beta",
     "factory": "createThermistorBetaTask",
     "reference_actions": 64
   },
   "diode-iv": {
     "discipline": "Electromagnetism",
-    "title_zh": "二极管伏安特性测量",
+    "title": "Diode ideality factor and reverse saturation current",
     "folder": "diode-iv",
     "factory": "createDiodeIVTask",
     "reference_actions": 248
   },
   "meter-conversion-half-deflection": {
     "discipline": "Electromagnetism",
-    "title_zh": "表头参数测量与量程改装",
+    "title": "Galvanometer characterization and range extension",
     "folder": "meter-conversion",
     "factory": "createMeterConversionTask",
     "reference_actions": 101
   },
   "gmr-ratio": {
     "discipline": "Electromagnetism",
-    "title_zh": "巨磁电阻比与饱和磁场测量",
+    "title": "Giant magnetoresistance ratio and saturation field",
     "folder": "gmr-ratio",
     "factory": "createGMRRatioTask",
     "reference_actions": 56
   },
   "microwave-bragg": {
     "discipline": "Electromagnetism",
-    "title_zh": "微波布拉格衍射测晶面间距",
+    "title": "Lattice plane spacing by microwave Bragg diffraction",
     "folder": "microwave-bragg",
     "factory": "createMicrowaveBraggTask",
     "reference_actions": 246
   },
   "loaded-slidewire": {
     "discipline": "Electromagnetism",
-    "title_zh": "滑线电阻器的有载分压",
+    "title": "End-to-end resistance of a loaded slide wire",
     "folder": "loaded-slidewire",
     "factory": "createExperimentTask",
     "reference_actions": 25
   },
   "silicon-photovoltaic": {
     "discipline": "Electromagnetism",
-    "title_zh": "硅光电池",
+    "title": "Maximum power and optimum load of a silicon photovoltaic cell",
     "folder": "silicon-photovoltaic",
     "factory": "createExperimentTask",
     "reference_actions": 79
   },
   "bridge-rectifier": {
     "discipline": "Electromagnetism",
-    "title_zh": "桥式整流与电容滤波",
+    "title": "DC output and ripple of a filtered bridge rectifier",
     "folder": "bridge-rectifier",
     "factory": "createExperimentTask",
     "reference_actions": 35
   },
   "ferroelectric-loop": {
     "discipline": "Electromagnetism",
-    "title_zh": "铁电体电滞回线",
+    "title": "Remanent polarization and coercive field of a ferroelectric",
     "folder": "ferroelectric-loop",
     "factory": "createExperimentTask",
     "reference_actions": 202
   },
   "geomagnetic-horizontal-needle-period": {
     "discipline": "Electromagnetism",
-    "title_zh": "地磁水平分量",
+    "title": "Horizontal geomagnetic field from a needle’s oscillation period",
     "folder": "geomagnetic-horizontal",
     "factory": "createExperimentTask",
     "reference_actions": 247
   },
   "schering-bridge": {
     "discipline": "Electromagnetism",
-    "title_zh": "交流电桥测电容损耗",
+    "title": "Capacitance and dielectric loss with a Schering bridge",
     "folder": "schering-bridge",
     "factory": "createExperimentTask",
     "reference_actions": 154
   },
   "pn-temperature-coefficient": {
     "discipline": "Electromagnetism",
-    "title_zh": "变温 PN 结",
+    "title": "Temperature coefficient of a PN junction’s forward voltage",
     "folder": "pn-temperature-coefficient",
     "factory": "createExperimentTask",
     "reference_actions": 134
   },
   "induction-flux": {
     "discipline": "Electromagnetism",
-    "title_zh": "法拉第电磁感应",
+    "title": "Magnetic flux change from Faraday induction",
     "folder": "induction-flux",
     "factory": "createExperimentTask",
     "reference_actions": 237
   },
   "dielectric-relaxation-time-domain-reflection": {
     "discipline": "Electromagnetism",
-    "title_zh": "介电谱",
+    "title": "Dielectric relaxation time from a reflected pulse",
     "folder": "dielectric-relaxation",
     "factory": "createExperimentTask",
     "reference_actions": 248
   },
   "thermocouple": {
     "discipline": "Thermodynamics",
-    "title_zh": "热电偶定标与温度测量",
+    "title": "Bath temperature with a calibrated thermocouple",
     "folder": "thermocouple",
     "factory": "createThermocoupleTask",
     "reference_actions": 162
   },
   "thermocouple-step": {
     "discipline": "Thermodynamics",
-    "title_zh": "热电偶阶跃响应时间",
+    "title": "Thermocouple step-response times",
     "folder": "thermocouple",
     "factory": "createThermocoupleTask",
     "reference_actions": 172
   },
   "calorimetry": {
     "discipline": "Thermodynamics",
-    "title_zh": "混合法测金属比热容",
+    "title": "Specific heat capacity by the method of mixtures",
     "folder": "calorimetry",
     "factory": "createCalorimetryTask",
     "reference_actions": 243
   },
   "calorimetry-electrical-heating": {
     "discipline": "Thermodynamics",
-    "title_zh": "电加热法测金属比热容",
+    "title": "Specific heat capacity by electrical heating",
     "folder": "calorimetry",
     "factory": "createCalorimetryTask",
     "reference_actions": 190
   },
   "conductivity-digital": {
     "discipline": "Thermodynamics",
-    "title_zh": "稳态法测导热系数",
+    "title": "Thermal conductivity by steady-state heat flow",
     "folder": "conductivity",
     "factory": "createConductivityTask",
     "reference_actions": 102
   },
   "phase-change-round": {
     "discipline": "Thermodynamics",
-    "title_zh": "电加热量热法测熔点与熔化潜热",
+    "title": "Melting temperature and latent heat of fusion by calorimetry",
     "folder": "phase-change",
     "factory": "createPhaseChangeTask",
     "reference_actions": 95
   },
   "thermal-expansion": {
     "discipline": "Thermodynamics",
-    "title_zh": "固体线膨胀系数测量",
+    "title": "Linear thermal expansion by mechanical displacement measurement",
     "folder": "thermal-expansion",
     "factory": "createThermalExpansionTask",
     "reference_actions": 36
   },
   "thermal-expansion-optical-lever": {
     "discipline": "Thermodynamics",
-    "title_zh": "固体线膨胀系数测量",
+    "title": "Linear thermal expansion with an optical lever",
     "folder": "thermal-expansion",
     "factory": "createThermalExpansionTask",
     "reference_actions": 208
   },
   "gas-adiabatic-ruchardt": {
     "discipline": "Thermodynamics",
-    "title_zh": "气体绝热指数测量",
+    "title": "Gas heat-capacity ratio by the Rüchardt method",
     "folder": "gas-adiabatic",
     "factory": "createGasAdiabaticTask",
     "reference_actions": 249
   },
   "heat-engine-pv": {
     "discipline": "Thermodynamics",
-    "title_zh": "热机循环测净功",
+    "title": "Net work of a Stirling cycle from a pressure–volume diagram",
     "folder": "heat-engine-pv",
     "factory": "createHeatEnginePVTask",
     "reference_actions": 249
   },
   "cooling-specific-heat": {
     "discipline": "Thermodynamics",
-    "title_zh": "冷却法测金属比热容",
+    "title": "Specific heat capacity from a cooling curve",
     "folder": "cooling-specific-heat",
     "factory": "createCoolingSpecificHeatTask",
     "reference_actions": 25
   },
   "greybody-emissivity-band-reflectometer": {
     "discipline": "Thermodynamics",
-    "title_zh": "热辐射与黑体参照",
+    "title": "Effective emissivity with a band reflectometer",
     "folder": "greybody-emissivity",
     "factory": "createExperimentTask",
     "reference_actions": 249
   },
   "brownian-diffusion": {
     "discipline": "Thermodynamics",
-    "title_zh": "显微布朗运动",
+    "title": "Diffusion coefficient from microscopic Brownian motion",
     "folder": "brownian-diffusion",
     "factory": "createExperimentTask",
     "reference_actions": 204
   },
   "curie-thermomagnetism": {
     "discipline": "Thermodynamics",
-    "title_zh": "热磁法测居里温度",
+    "title": "Curie temperature by thermomagnetic measurement",
     "folder": "curie-thermomagnetism",
     "factory": "createExperimentTask",
     "reference_actions": 248
   },
   "refrigerator-cop": {
     "discipline": "Thermodynamics",
-    "title_zh": "制冷机",
+    "title": "Refrigerator coefficient of performance",
     "folder": "refrigerator-cop",
     "factory": "createExperimentTask",
     "reference_actions": 192
   },
   "franckhertz": {
     "discipline": "Modern physics",
-    "title_zh": "弗兰克–赫兹测激发能",
+    "title": "First excitation energy by the Franck–Hertz method",
     "folder": "franckhertz",
     "factory": "createFranckhertzTask",
     "reference_actions": 244
   },
   "oildrop": {
     "discipline": "Modern physics",
-    "title_zh": "模拟环境中油滴测基本电荷",
+    "title": "Elementary charge by the Millikan oil-drop method",
     "folder": "oildrop",
     "factory": "createOildropTask",
     "reference_actions": 239
   },
   "photoelectric": {
     "discipline": "Modern physics",
-    "title_zh": "光电效应测普朗克常量与逸出功",
+    "title": "Planck’s constant and photocathode work function from the photoelectric effect",
     "folder": "photoelectric",
     "factory": "createPhotoelectricTask",
     "reference_actions": 242
   },
   "zeemanem-scanning-etalon": {
     "discipline": "Modern physics",
-    "title_zh": "汞反常塞曼测电子荷质比",
+    "title": "Electron charge-to-mass ratio from the Zeeman effect",
     "folder": "zeemanem",
     "factory": "createZeemanemTask",
     "reference_actions": 96
   },
   "halflife": {
     "discipline": "Modern physics",
-    "title_zh": "放射源半衰期测量",
+    "title": "Half-life of a radioactive source",
     "folder": "halflife",
     "factory": "createHalflifeTask",
     "reference_actions": 92
   },
   "electron-diffraction": {
     "discipline": "Modern physics",
-    "title_zh": "电子衍射测晶面间距",
+    "title": "Crystal plane spacings by electron diffraction",
     "folder": "electron-diffraction",
     "factory": "createElectronDiffractionTask",
     "reference_actions": 39
   },
   "cw-nmr": {
     "discipline": "Modern physics",
-    "title_zh": "连续波核磁共振测旋磁比",
+    "title": "Gyromagnetic ratio by continuous-wave NMR absorption",
     "folder": "cw-nmr",
     "factory": "createCwNmrTask",
     "reference_actions": 249
   },
   "cw-nmr-alternate": {
     "discipline": "Modern physics",
-    "title_zh": "连续波核磁共振测旋磁比",
+    "title": "Gyromagnetic ratio by continuous-wave NMR dispersion",
     "folder": "cw-nmr",
     "factory": "createCwNmrTask",
     "reference_actions": 249
   },
   "cw-nmr-field-sweep": {
     "discipline": "Modern physics",
-    "title_zh": "连续波核磁共振测旋磁比",
+    "title": "Gyromagnetic ratio by field-swept continuous-wave NMR",
     "folder": "cw-nmr",
     "factory": "createCwNmrTask",
     "reference_actions": 208
   },
   "rutherford-scattering": {
     "discipline": "Modern physics",
-    "title_zh": "卢瑟福 α 散射",
+    "title": "Differential cross section for Rutherford alpha scattering",
     "folder": "rutherford-scattering",
     "factory": "createExperimentTask",
     "reference_actions": 68
   },
   "hydrogen-deuterium": {
     "discipline": "Modern physics",
-    "title_zh": "氢氘原子光谱",
+    "title": "Deuterium-to-hydrogen intensity ratio for a Balmer line",
     "folder": "hydrogen-deuterium",
     "factory": "createExperimentTask",
     "reference_actions": 243
   },
   "powder-xrd": {
     "discipline": "Modern physics",
-    "title_zh": "粉末 X 射线衍射",
+    "title": "Cubic lattice constant by powder X-ray diffraction",
     "folder": "powder-xrd",
     "factory": "createExperimentTask",
     "reference_actions": 155
   },
   "powder-xrd-debye-film": {
     "discipline": "Modern physics",
-    "title_zh": "粉末 X 射线衍射",
+    "title": "Cubic lattice constant by Debye–Scherrer film diffraction",
     "folder": "powder-xrd",
     "factory": "createExperimentTask",
     "reference_actions": 74
   },
   "geiger-dead-time": {
     "discipline": "Modern physics",
-    "title_zh": "G–M 计数器统计与死时间",
+    "title": "Dead time of a Geiger–Müller counter",
     "folder": "geiger-dead-time",
     "factory": "createExperimentTask",
     "reference_actions": 142
   },
   "vacuum-pumping-speed-steady-throughput": {
     "discipline": "Modern physics",
-    "title_zh": "真空获得与测量",
+    "title": "Effective vacuum pumping speed by steady throughput",
     "folder": "vacuum-pumping-speed",
     "factory": "createExperimentTask",
     "reference_actions": 241

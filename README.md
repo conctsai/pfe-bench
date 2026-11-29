@@ -1,16 +1,18 @@
 # Physics First Exam
 
-**Can frontier agents complete foundational physics experiments?** Physics First Exam (PFE) puts an agent in 110 interactive 3D undergraduate physics labs. Each task gives the agent a measurement goal, an unconfigured experimental setup, and a camera. The agent must decide what to measure, operate the apparatus, read its scales, and submit a numerical result.
+<p align="center">
+  <a href="tasks/catalog.json"><img src="https://img.shields.io/badge/Dataset-110_labs-176B67?style=for-the-badge" alt="Browse the 110 experiments"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Quick_start-Replay_a_lab-23578A?style=for-the-badge" alt="Replay an experiment locally"></a>
+  <a href="docs/model-evaluation.md"><img src="https://img.shields.io/badge/Evaluation-Run_a_model-614B89?style=for-the-badge" alt="Run a model on PFE"></a>
+</p>
 
-For example, closing a vernier caliper reveals its zero offset. An agent that measures the specimen without first checking the closed jaws carries that offset into every reading. Other experiments introduce random variation, such as Brownian motion in the Millikan oil-drop experiment. Selected tasks also change a physical parameter, so a familiar textbook constant must be measured in the simulated lab.
+**Physics First Exam (PFE)** asks whether frontier agents can complete foundational physics experiments. Each of its 110 interactive 3D labs gives the agent a measurement goal and a view of the apparatus. To measure a hollow cylinder, for example, the agent must close the caliper to check its zero offset, measure the outer diameter, inner diameter, and length, then submit all three values in millimeters.
 
-![Distribution of 110 experiments across five disciplines and the instruments used in PFE](docs/assets/task-distribution.png)
+[![Figure 1 from the Physics First Exam manuscript. The upper panel shows the model comparison. The lower panel shows 15 laboratory scenes across five disciplines.](docs/assets/pfe-overview.png)](docs/assets/pfe-overview.png)
 
-The benchmark spans **mechanics (28)**, **optics (26)**, **electromagnetism (26)**, **thermodynamics (15)**, and **modern physics (15)**. It includes 38 instrument classes, 78 specialized apparatus classes, and 1,056 interactive scene objects. Browse the [task catalog](tasks/catalog.json).
+## Quick start
 
-## Run an experiment
-
-The local service uses Python, Playwright, and Chromium. The following commands assume Python 3.12 on macOS or Linux. Replaying a reference requires no model account or API key.
+Use Python 3.12 on macOS or Linux. A reference replay runs locally without a model account or API key.
 
 ```bash
 git clone https://github.com/conctsai/pfe-bench.git
@@ -22,9 +24,7 @@ python -m playwright install chromium
 python server/service.py
 ```
 
-On a fresh Linux system, use `python -m playwright install --with-deps chromium` to install the browser's system dependencies. The service listens on loopback. The default operator, agent, and renderer ports are 18780, 18781, and 18782 respectively. On headless hosts without working hardware WebGL, set `ULAB_CHROME_ARGS='["--use-angle=swiftshader","--enable-unsafe-swiftshader"]'` in the service environment.
-
-In a second terminal at the repository root, replay the capillary surface-tension experiment twice. The second command performs the same measurements and changes only the submitted answer.
+In a second terminal, open the same checkout and replay the surface-tension experiment.
 
 ```bash
 source .venv/bin/activate
@@ -32,69 +32,59 @@ python tools/replay.py capillary-tension
 python tools/replay.py capillary-tension --wrong-answer
 ```
 
-Both commands send 25 actions through the agent API and check the returned 1280 × 720 PNG at each step. The expected scores are `1` for the reference and `0` for the wrong answer. Replace `capillary-tension` with another ID from the catalog to run that experiment.
+Both runs make the same measurements. The first submits the reference answer and scores `1`. The second changes only the final answer and scores `0`. Each takes 25 actions. To try another lab, pass its ID from the [task catalog](tasks/catalog.json).
 
-## Agent interface and scoring
+<details>
+<summary>Linux browser setup and service ports</summary>
 
-The agent receives the task instruction, a 1280 × 720 RGB view, and the current step and episode status. It locates controls in normalized image coordinates. The simulation clock stays paused between turns, so model latency does not change a measurement.
-
-| MCP tool | What the agent can do |
-| --- | --- |
-| `observe` | Inspect the current frame and step. |
-| `act` | Move the camera with `look` or `front`. Manipulate apparatus with `pick`, `move`, `rotate`, `release`, `turn`, or `press`. Advance simulated time with `wait` or submit estimates with `answer`. |
-| `calculate` | Evaluate arithmetic and scientific functions, or reduce columns of readings the agent supplies. |
-
-Each task defines the quantities and units required by its final `answer`. The external verifier assigns a binary score. Passing requires every requested quantity to fall within its task-specific tolerance. The paper reports pass rate across tasks and within each discipline.
-
-The paper uses one attempt per task, high reasoning effort, a 95,000-token automatic context-compaction threshold, and **500 cumulative tool calls**. Calls to `observe`, `act`, and `calculate` all consume budget. Reference-action files contain only the actions sent to the simulator.
-
-## Run a model
-
-The native trial launcher supports Codex with a Responses API endpoint and Claude Code with a Messages API endpoint. Install the native client for the protocol you use. On macOS the launcher uses Seatbelt. Linux requires a separate sandbox user and a runtime template. [Linux setup](tools/linux/README.md)
-
-Save a request specification as `runs/spec.json`. For example, this configures the Codex launcher for a vision-capable model on the Responses API.
+On a fresh Linux system, run `python -m playwright install --with-deps chromium` to install Chromium and its system dependencies. If a headless host lacks working hardware WebGL, start the service with software rendering.
 
 ```bash
-mkdir -p runs
-cat > runs/spec.json <<'JSON'
-{
-  "url": "https://api.openai.com/v1/responses",
-  "body": {
-    "model": "YOUR_MODEL_ID",
-    "reasoning": {"effort": "high"},
-    "max_output_tokens": 32000
-  }
+ULAB_CHROME_ARGS='["--use-angle=swiftshader","--enable-unsafe-swiftshader"]' python server/service.py
+```
+
+The service binds to loopback. The operator API, agent API, and renderer use ports 18780, 18781, and 18782, respectively.
+
+</details>
+
+## How an experiment runs
+
+The agent receives a task instruction and a 1280 × 720 RGB image. It locates apparatus in image coordinates, adjusts its setup, and reads the resulting frames. An instrument can have a systematic zero offset or show random fluctuations. Some labs also change a physical constant, so the agent must infer its value from measurements.
+
+| MCP tool | Operation |
+| --- | --- |
+| `observe` | Inspect the current frame and episode status. |
+| `act` | Aim the camera with `look` and `front`. Handle the apparatus with `pick`, `move`, `rotate`, `release`, `turn`, and `press`. Advance simulated time with `wait` or submit measurements with `answer`. |
+| `calculate` | Perform arithmetic, evaluate scientific functions, or reduce columns of readings. |
+
+The 11 operations in Figure 1 comprise the ten action names and the calculator. The MCP bridge groups the ten actions under `act` and provides `observe` for requesting a frame.
+
+The verifier checks each submitted quantity against a tolerance set by the experiment. All requested quantities must pass for the episode to score `1`. The paper reports the fraction of experiments passed, overall and by discipline.
+
+The paper uses **one attempt and 500 cumulative tool calls per experiment**, with high reasoning effort and automatic context compaction at 95,000 tokens. Observations and calculations count toward the budget alongside actions. The launcher supports Codex and Claude Code. [Run a model](docs/model-evaluation.md)
+
+## The benchmark
+
+| Discipline | Labs | Examples |
+| --- | ---: | --- |
+| Mechanics | 28 | [Cart collisions](tasks/cart-collision-video-tracking/), [string stiffness](tasks/string-stiffness/), [vernier calipers](tasks/vernier-150-v10/) |
+| Optics | 26 | [Grating spectrometry](tasks/grating-spacing/), [Michelson interferometry](tasks/michelson-doublet/), [Newton’s rings](tasks/newtonrings/) |
+| Electromagnetism | 26 | [Oscilloscope frequency measurements](tasks/oscilloscope-xy/), [microwave Bragg diffraction](tasks/microwave-bragg/), [Hall effect](tasks/hall/) |
+| Thermodynamics | 15 | [Gas heat-capacity ratio](tasks/gas-adiabatic-ruchardt/), [Stirling cycles](tasks/heat-engine-pv/), [calorimetry](tasks/calorimetry/) |
+| Modern physics | 15 | [Electron diffraction](tasks/electron-diffraction/), [Franck–Hertz experiment](tasks/franckhertz/), [photoelectric effect](tasks/photoelectric/) |
+
+The labs span 38 instrument classes, 78 specialized apparatus classes, and 1,056 interactive scene objects. Each task directory contains the experimental configuration, prompt, action schema, simulator and scoring source, reference actions, and a wrong-answer control. [Instrument and apparatus breakdown](docs/assets/task-distribution.png)
+
+Shared components live in [core](core/) and [experiments](experiments/). The [server](server/) hosts the worlds and the [harness](harness/) connects agents to them.
+
+## Citation
+
+```bibtex
+@unpublished{caiPhysicsFirstExam,
+  title  = {Physics First Exam: Can Frontier Agents Complete Foundational Physics Experiments?},
+  author = {Zhengzhou Cai and Yuxin Chen and Jiazhou Xu and Shugui Liu and
+            Rui Wang and Xierui Song and Xiangnan He and Xiang Wang and
+            An Zhang and Tat-Seng Chua},
+  note   = {Manuscript}
 }
-JSON
 ```
-
-For Claude Code, use a Messages endpoint ending in `/v1/messages`. Set `body.model` to the provider's model ID and `body.max_tokens` to the output limit. The launcher selects the native client from the endpoint.
-
-Set `ULAB_GATEWAY_TOKEN` in the operator's environment to a credential for that endpoint. With the service running, select a fresh output directory for the trial.
-
-```bash
-python server/run_gateway_trial.py \
-  --spec runs/spec.json \
-  --config tasks/capillary-tension/config.json \
-  --out runs/capillary-trial
-```
-
-The launcher exports the prompt and MCP bridge to a fresh agent workspace. The operator retains the simulator, reference policy, verifier, and provider credential. Read the outcome and tool count in `runs/capillary-trial/summary.json`.
-
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| [tasks/](tasks/) | One directory per released experiment. Each includes its configuration, prompt, action schema, simulation and scoring source, reference actions, and a wrong-answer control. |
-| [core/](core/) and [experiments/](experiments/) | Shared Three.js and physics components and simulator dependencies. Task-specific source lives in `tasks/<id>/src/`. |
-| [server/](server/) | Browser worlds, operator and agent endpoints, session creation, and the native trial launcher. |
-| [harness/](harness/) | MCP bridge, calculator, tool-call accounting, and model API adapters. |
-| [tools/replay.py](tools/replay.py) | Command-line replay of a released task through the agent API. |
-
-## Paper
-
-*Physics First Exam: Can Frontier Agents Complete Foundational Physics Experiments?*
-
-Zhengzhou Cai, Yuxin Chen, Jiazhou Xu, Shugui Liu, Rui Wang, Xierui Song, Xiangnan He, Xiang Wang, An Zhang, and Tat-Seng Chua.
-
-The paper compares nine model–harness pairs. GPT-6-Astra with Codex achieves the highest reported pass rate at **50.0%**. All evaluated open-weight pairs score below 12%. The failure analysis finds that weaker agents often struggle to read or control the apparatus, while stronger agents more often leave measurement errors uncorrected.
