@@ -92,7 +92,7 @@ Shared components live in [core](core/) and [experiments](experiments/). The [se
 ## Citation
 
 ```bibtex
-@unpublished{caiPhysicsFirstExam,
+@unpublished{cai2026pfe,
   title  = {Physics First Exam: Can Frontier Agents Complete Foundational Physics Experiments?},
   author = {Zhengzhou Cai and Yuxin Chen and Jiazhou Xu and Shugui Liu and
             Rui Wang and Xierui Song and Xiangnan He and Xiang Wang and
