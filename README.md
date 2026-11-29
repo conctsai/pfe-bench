@@ -8,7 +8,7 @@
 
 **Physics First Exam (PFE)** is a physically grounded benchmark that recreates 110 foundational undergraduate-level physics experiments from five disciplines as interactive 3D laboratories driven by code. We reconstruct real laboratory apparatus that must be configured, calibrated, and read repeatedly, and allow agents to operate it only through a unified visual interface without privileged access.
 
-Given an experimental goal, the agent observes the rendered RGB frame and acts directly in image coordinates, whether turning an instrument knob or aligning optical elements to bring interference fringes into focus. This requires sound experimental design, fine-grained visual reading and physical manipulation of apparatus, systematic error mitigation, and rigorous data analysis. An external verifier accepts the final answer only if every requested physical quantity falls within its task-specific error tolerance.
+Given an experimental goal, the agent designs its own measurement procedure and carries it out using only what it can see in the lab. In an optics experiment, for example, it may need to align optical elements to bring interference fringes into focus before it can measure their spacing. The agent analyzes its readings and accounts for systematic errors to estimate the requested physical quantities. An external verifier accepts the answer only if every estimate falls within its specified tolerance.
 
 [![Figure 1 from the Physics First Exam manuscript. The upper panel shows the model comparison. The lower panel shows 15 laboratory scenes across five disciplines.](docs/assets/pfe-overview.png)](docs/assets/pfe-overview.png)
 
