@@ -1,0 +1,8 @@
+{
+  "task": "airtrack-loads",
+  "seed": 1,
+  "instrument": {
+    "timer": "dual"
+  },
+  "execution": {}
+}

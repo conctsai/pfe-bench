@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "look"
+        },
+        "horizontal": {
+          "type": "number",
+          "description": "度，相对当前环绕。"
+        },
+        "vertical": {
+          "type": "number",
+          "description": "度，相对当前环绕。"
+        },
+        "zoom": {
+          "type": "number",
+          "description": "无量纲相对倍率，>1 拉近。",
+          "exclusiveMinimum": 0
+        },
+        "focus_x": {
+          "type": "number",
+          "description": "图片归一化坐标，把该点移到画面中心。",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "focus_y": {
+          "type": "number",
+          "description": "图片归一化坐标，把该点移到画面中心。",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "front"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "pick"
+        },
+        "x": {
+          "type": "number",
+          "description": "图片归一化坐标。",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "description": "图片归一化坐标。",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "action",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "move"
+        },
+        "right": {
+          "type": "number",
+          "description": "mm，相对当前手的位置；带确定性噪声。"
+        },
+        "down": {
+          "type": "number",
+          "description": "mm，相对当前手的位置；带确定性噪声。"
+        },
+        "lift": {
+          "type": "number",
+          "description": "mm，相对当前手的位置；带确定性噪声。"
+        },
+        "frame": {
+          "type": "string",
+          "enum": [
+            "world",
+            "camera"
+          ],
+          "description": "world：固定世界轴；camera：当前画面右、下、朝向镜头。省略为 world。"
+        }
+      },
+      "required": [
+        "action",
+        "right",
+        "down",
+        "lift"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "rotate"
+        },
+        "pitch": {
+          "type": "number",
+          "description": "度，相对当前姿态；带确定性噪声。"
+        },
+        "yaw": {
+          "type": "number",
+          "description": "度，相对当前姿态；带确定性噪声。"
+        },
+        "roll": {
+          "type": "number",
+          "description": "度，相对当前姿态；带确定性噪声。"
+        }
+      },
+      "required": [
+        "action",
+        "pitch",
+        "yaw",
+        "roll"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "release"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "turn"
+        },
+        "x": {
+          "type": "number",
+          "description": "图片归一化坐标。",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "description": "图片归一化坐标。",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "turns": {
+          "type": "number",
+          "description": "圈，正为顺时针；带回程差（有此特性的仪器）和确定性噪声。"
+        }
+      },
+      "required": [
+        "action",
+        "x",
+        "y",
+        "turns"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "press"
+        },
+        "x": {
+          "type": "number",
+          "description": "图片归一化坐标。",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "description": "图片归一化坐标。",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "duration": {
+          "type": "number",
+          "description": "秒，默认点按。",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "action",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "wait"
+        },
+        "seconds": {
+          "type": "number",
+          "description": "等待秒数，仿真时间流逝。",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "action",
+        "seconds"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

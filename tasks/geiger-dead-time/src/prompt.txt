@@ -1,0 +1,1 @@
+Measure the detector's non-extending dead time at 950 V. Report deadTime in microseconds (µs).

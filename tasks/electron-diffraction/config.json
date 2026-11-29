@@ -1,0 +1,8 @@
+{
+  "task": "electron-diffraction",
+  "seed": 1,
+  "instrument": {
+    "variant": "grid"
+  },
+  "execution": {}
+}

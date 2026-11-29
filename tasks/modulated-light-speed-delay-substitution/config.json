@@ -1,0 +1,8 @@
+{
+  "task": "modulated-light-speed",
+  "seed": 3,
+  "instrument": {
+    "design": "delay-substitution"
+  },
+  "execution": {}
+}

@@ -1,0 +1,5 @@
+export {SCOPE,SOURCE_A,SOURCE_B} from '../oscilloscope/geometry.js';
+import {KNOBS as BASE} from '../oscilloscope/geometry.js';
+export const KNOBS={...BASE,frequency:{...BASE.frequency,min:5,max:200,rate:10},frequencyFine:{...BASE.frequencyFine,min:5,max:200,rate:.1},amplitude:{...BASE.amplitude,label:'I PEAK',min:0,max:1.2,rate:.1},resistance:{p:[-95,25],r:6,label:'R INT',min:1e5,max:2e6,rate:1e5}};delete KNOBS.phase;
+export const SWITCHES={triggerSource:{p:[7,141],label:'TRIG SOURCE',values:['CH1','CH2']},coupling1:{p:[50,141],label:'CH1 CPL',values:['DC','GND']},coupling2:{p:[95,141],label:'CH2 CPL',values:['DC','GND']},trace:{p:[140,141],label:'TRACE',values:['CH1','CH2','DUAL']},triggerMode:{p:[7,111],label:'TRIGGER',values:['AUTO','NORMAL']},mode:{p:[50,111],label:'DISPLAY',values:['TIME','XY']},slope:{p:[95,111],label:'SLOPE',values:['+','−']},polarity:{p:[140,25],label:'SECONDARY',values:['+','−']},channel2:{p:[-50,25],label:'CH2 POINT',values:['INT','RAW']}};
+export {clearanceAudit} from '../rlc/geometry.js';

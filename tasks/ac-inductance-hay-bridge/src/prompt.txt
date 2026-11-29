@@ -1,0 +1,1 @@
+Measure the coil's intrinsic winding inductance and DC winding resistance at 20.0 C in free space. Return L in mH and R in ohms.

@@ -1,0 +1,8 @@
+{
+  "task": "oscilloscope-xy",
+  "seed": 1,
+  "instrument": {
+    "kind": "analog"
+  },
+  "execution": {}
+}

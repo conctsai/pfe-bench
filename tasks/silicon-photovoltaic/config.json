@@ -1,0 +1,8 @@
+{
+  "task": "silicon-photovoltaic",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

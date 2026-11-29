@@ -1,0 +1,1 @@
+Measure the intrinsic fiber attenuation at 850 nm and 20 degrees Celsius, straight and unstrained. Submit attenuation (dB/km).

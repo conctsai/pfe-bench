@@ -1,0 +1,9 @@
+{
+  "task": "geomagnetic-horizontal",
+  "seed": 3,
+  "instrument": {
+    "variant": "needle-period",
+    "hardening": true
+  },
+  "execution": {}
+}

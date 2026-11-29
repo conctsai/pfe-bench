@@ -1,0 +1,3 @@
+Measure the frequencies of the three output settings on source A. Submit {f1,f2,f3} in Hz in selector order.
+
+Use observe for an image, act for one action, and calculate for arithmetic. Actions: look, front, pick, move, rotate, release, turn, press, wait, answer. Image coordinates range from 0 to 1.

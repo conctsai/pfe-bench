@@ -1,0 +1,46 @@
+export const C=299792458,MU0=1.25663706212e-6,KZEEMAN=13.9962449171e9,AIR=1.000277,LAMBDA_AIR=643.8e-9,FOV=20,SCAN_PITCH=.5,FOCAL=250;
+// Anhysteretic magnetic circuit: finite air gap plus a saturating iron return.
+// B_core(H) = mu0[H + Ms tanh(H/H0)], and NI = H*l + B*g/mu0.
+export function magneticField(s,current=s.actualCurrent){const sign=Math.sign(current),mmf=s.turns*Math.abs(current);let lo=0,hi=mmf/.38;for(let i=0;i<64;i++){const H=(lo+hi)/2,B=MU0*(H+1.2e6*Math.tanh(H/500));if(H*.38+B*.028/MU0>mmf)hi=H;else lo=H;}return sign*MU0*((lo+hi)/2+1.2e6*Math.tanh((lo+hi)/1000));}
+export function lines(s){const B=magneticField(s),nu0=C/(LAMBDA_AIR*AIR),out=[];for(let upper=-2;upper<=2;upper++)for(let lower=-1;lower<=1;lower++){const q=upper-lower;if(Math.abs(q)>1)continue;const strength=Math.abs(upper)===2?1:Math.abs(upper)===1?.5:lower===0?2/3:1/6;out.push({upper,lower,q,frequency:nu0+KZEEMAN*B*q,strength});}return out;}
+export function transmission(phase,R){return (1-R)**2/(1+R*R-2*R*Math.cos(phase));}
+export function rayCos(s,u,v){const a=s.tiltU*Math.PI/180,b=s.tiltV*Math.PI/180,n=[Math.sin(a),Math.cos(a)*Math.cos(b),Math.cos(a)*Math.sin(b)],r=Math.hypot(u,FOCAL,v);return (u*n[0]+FOCAL*n[1]+v*n[2])/r;}
+export function polarization(s,u,v){const den=Math.hypot(u,FOCAL,v),k=[u/den,FOCAL/den,v/den];if(!s.analyzerIn)return {pi:1-k[2]**2,sigma:(1+k[2]**2)/2};const a=s.analyzer*Math.PI/180,raw=[Math.sin(a),0,Math.cos(a)],dot=raw.reduce((sum,x,i)=>sum+x*k[i],0),axis=raw.map((x,i)=>x-dot*k[i]),norm=Math.hypot(...axis),z=axis[2]/norm;return {pi:z*z,sigma:(1-z*z)/2};}
+const tableCache=new WeakMap(),NPHASE=8192,NCOS=5,COSMIN=.985;
+const sinc=x=>Math.abs(x)<1e-9?1:Math.sin(x)/x;
+function kernel(s,wavelength=LAMBDA_AIR){const key=[s.gap,s.wedgeU,s.wedgeV,s.reflectivity,s.linewidth,wavelength].join();if(tableCache.get(s)?.key===key)return tableCache.get(s);const values=[],nu=C/(wavelength*AIR),count=Math.ceil(Math.log(1e-11)/Math.log(s.reflectivity)),norm=(1-s.reflectivity)/(1+s.reflectivity);
+ // The Fourier series of the Airy law can be averaged analytically over a
+ // uniformly illuminated rectangular pupil and a Gaussian emission line.
+ // The two sinc factors are the true local wedge-gap distribution; Gaussian
+ // damping is the exact spectral convolution. This avoids pupil aliasing.
+ for(let j=0;j<NCOS;j++){const cs=COSMIN+(1-COSMIN)*j/(NCOS-1),factor=4*Math.PI*AIR*cs/C,au=factor*nu*6e-9*s.wedgeU,av=factor*nu*6e-9*s.wedgeV,sigma=factor*s.gap*.001*s.linewidth,weights=new Float64Array(count+1);for(let m=1;m<=count;m++)weights[m]=2*s.reflectivity**m*sinc(m*au)*sinc(m*av)*Math.exp(-.5*(m*sigma)**2);const row=new Float32Array(NPHASE);for(let i=0;i<NPHASE;i++){const co=Math.cos(i/NPHASE*2*Math.PI);let c0=1,c1=co,sum=1;for(let m=1;m<=count;m++){sum+=weights[m]*c1;const c2=2*co*c1-c0;c0=c1;c1=c2;}row[i]=Math.max(0,norm*sum);}values.push(row);
+ }const t={key,values};tableCache.set(s,t);return t;}
+function lookup(t,phase,cos){let x=((phase/(2*Math.PI)%1+1)%1)*NPHASE,i=Math.floor(x),f=x-i,y=Math.max(0,Math.min(NCOS-1,(cos-COSMIN)/(1-COSMIN)*(NCOS-1))),j=Math.min(NCOS-2,Math.floor(y)),g=y-j;const read=r=>r[i]*(1-f)+r[(i+1)%NPHASE]*f;return read(t.values[j])*(1-g)+read(t.values[j+1])*g;}
+export function spectrum(s){const groups=new Map();for(const l of lines(s)){const row=groups.get(l.q)??{q:l.q,frequency:l.frequency,strength:0};row.strength+=l.strength;groups.set(l.q,row);}return [...groups.values()].map(x=>({...x,strength:x.strength/(5/3)}));}
+const profileCache=new WeakMap();
+// Optional high-resolution angular transmission table. Only explicit callers
+// enable it; the accepted Cd path continues using the original phase lookup.
+function profiles(s,t,steps){const key=[t.key,steps,...t.components.flatMap(x=>[x.frequency,x.strength,x.q])].join();const old=profileCache.get(s);if(old?.key===key)return old;const pi=new Float32Array(steps+1),sigma=new Float32Array(steps+1),factor=4*Math.PI*AIR*s.gap*.001/C;for(let i=0;i<=steps;i++){const cs=COSMIN+(1-COSMIN)*i/steps;let p=0,g=0;for(const line of t.components){const a=line.strength*lookup(t,factor*line.frequency*cs,cs);if(line.q===0)p+=a;else g+=a;}pi[i]=p;sigma[i]=g;}const out={key,pi,sigma,steps};profileCache.set(s,out);return out;}
+function angularSampler(s,t){const table=t.profiles,a=s.tiltU*Math.PI/180,b=s.tiltV*Math.PI/180,nx=Math.sin(a),ny=Math.cos(a)*Math.cos(b),nz=Math.cos(a)*Math.sin(b),ax=Math.sin(s.analyzer*Math.PI/180),az=Math.cos(s.analyzer*Math.PI/180),inserted=s.analyzerIn,lamp=s.lamp;
+ return (u,v)=>{const r2=u*u+v*v;if(!lamp||r2>324)return 0;const inv=1/Math.sqrt(r2+FOCAL*FOCAL),cs=(u*nx+FOCAL*ny+v*nz)*inv,kz=v*inv,x=Math.max(0,Math.min(table.steps,(cs-COSMIN)/(1-COSMIN)*table.steps)),i=Math.min(table.steps-1,Math.floor(x)),f=x-i,A=table.pi[i]*(1-f)+table.pi[i+1]*f,B=table.sigma[i]*(1-f)+table.sigma[i+1]*f;let pi,sigma;if(inserted){const dot=(ax*u+az*v)*inv,z=az-dot*kz;pi=z*z/(1-dot*dot);sigma=(1-pi)/2;}else{pi=1-kz*kz;sigma=(1+kz*kz)/2;}return Math.exp(-r2/(2*14**2))*(pi*A+sigma*B);};
+}
+function profileValue(table,cos){const x=Math.max(0,Math.min(table.steps,(cos-COSMIN)/(1-COSMIN)*table.steps)),i=Math.min(table.steps-1,Math.floor(x)),f=x-i;return [table.pi[i]*(1-f)+table.pi[i+1]*f,table.sigma[i]*(1-f)+table.sigma[i+1]*f];}
+export function irradiance(s,u,v,t=kernel(s)){if(!s.lamp||u*u+v*v>18*18)return 0;const cs=rayCos(s,u,v),{pi,sigma}=polarization(s,u,v),components=t.components??spectrum(s),factor=4*Math.PI*AIR*s.gap*.001*cs/C;if(t.profiles){const [a,b]=profileValue(t.profiles,cs);return Math.exp(-(u*u+v*v)/(2*14**2))*(pi*a+sigma*b);}let out=0;for(const line of components)out+=line.strength*(line.q===0?pi:sigma)*lookup(t,factor*line.frequency,cs);return Math.exp(-(u*u+v*v)/(2*14**2))*out;}
+// Direct, independent reference for LUT/pupil/spectral integration validation.
+export function directIrradiance(s,u,v,pupil=61,spectral=81){
+ if(!s.lamp||u*u+v*v>18*18)return 0;
+ const cs=rayCos(s,u,v),{pi,sigma}=polarization(s,u,v),nu0=C/(LAMBDA_AIR*AIR),split=KZEEMAN*magneticField(s),nodes=[];
+ // Independent composite midpoint integration of a normal density over ±7σ.
+ // Do not reuse the analytic Fourier coefficients or its interpolation table.
+ if(s.linewidth===0)nodes.push([0,1]);else for(let j=0;j<spectral;j++){const f=((j+.5)/spectral*14-7);nodes.push([f,Math.exp(-f*f/2)/Math.sqrt(2*Math.PI)*14/spectral]);}
+ const nx=s.wedgeU===0?1:pupil,nz=s.wedgeV===0?1:pupil;let sum=0;
+ for(const [q,weight]of [[-1,sigma],[0,pi],[1,sigma]]){if(weight<1e-15)continue;for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
+ const gap=(s.gap+(s.wedgeU*((a+.5)/nx*12-6)+s.wedgeV*((b+.5)/nz*12-6))*1e-6)*.001;
+ for(const [f,w]of nodes){const nu=nu0+q*split+f*s.linewidth;sum+=weight*w/(nx*nz)*transmission(4*Math.PI*AIR*gap*nu*cs/C,s.reflectivity);}
+ }}return sum*Math.exp(-(u*u+v*v)/(2*14**2));
+}
+function blur(data,n,sigma){if(sigma<.2)return data;const r=Math.ceil(3*sigma),w=[];let total=0;for(let i=-r;i<=r;i++){const x=Math.exp(-i*i/(2*sigma*sigma));w.push(x);total+=x;}const tmp=new Float32Array(data.length),out=new Float32Array(data.length);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let a=0;for(let j=-r;j<=r;j++)a+=data[y*n+Math.min(n-1,Math.max(0,x+j))]*w[j+r];tmp[y*n+x]=a/total;}for(let y=0;y<n;y++)for(let x=0;x<n;x++){let a=0;for(let j=-r;j<=r;j++)a+=tmp[Math.min(n-1,Math.max(0,y+j))*n+x]*w[j+r];out[y*n+x]=a/total;}return out;}
+export function scopeImage(s,n=768,optics={}){const data=new Float32Array(n*n),t={...kernel(s,optics.wavelength),components:optics.components??spectrum(s)};if(optics.profileSteps)t.profiles=profiles(s,t,optics.profileSteps);const sample=t.profiles?angularSampler(s,t):(u,v)=>irradiance(s,u,v,t);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=s.scan+(x+.5-n/2)*FOV/n,v=s.row-(y+.5-n/2)*FOV/n;data[y*n+x]=sample(u,v);}const out=blur(data,n,Math.hypot(optics.psf??.018,.035*s.focus)*n/FOV),pixels=new Uint8ClampedArray(n*n);for(let i=0;i<pixels.length;i++)pixels[i]=Math.round(255*Math.min(1,.006+out[i]*1.7));return {width:n,height:n,pixels,fov:FOV};}
+export function reading(s){const r=s.instrument.readout==='mechanical'?.01:.001;return Math.round((s.scan+20+s.zeroOffset-s.digitalZero)/r)*r;}
+export function peakPositions(image){const n=image.width,line=new Float64Array(n),cy=n/2|0;for(let x=0;x<n;x++)for(let y=2;y<=4;y++)line[x]+=image.pixels[(cy+y)*n+x]/3;const peaks=[];for(let x=2;x<n-2;x++)if(line[x]>=line[x-1]&&line[x]>line[x+1]&&line[x]>25){const c=line[x-1]-2*line[x]+line[x+1],d=c<0?Math.max(-.5,Math.min(.5,.5*(line[x-1]-line[x+1])/c)):0;if(!peaks.length||x+d-peaks.at(-1)>3)peaks.push(x+d);}return {peaks,line};}
+export function ringPlan(image){const n=image.width,{peaks}=peakPositions(image),right=peaks.filter(x=>x>n/2+30),r=right.map(p=>(p+.5-n/2)*image.fov/n),candidates=[];for(let i=1;i<r.length-2;i++){const d=r[i+1]**2-r[i]**2,g=r[i+2]**2-r[i+1]**2;if(d>0&&d<g*.85&&r[i]>3&&r[i+2]<8)candidates.push(i);}if(!candidates.length)throw Error('Resolved sigma doublets are required; inspect focus, parallelism and polarization');const i=candidates[0],positive=[right[i],right[i+1],right[i+2]],left=positive.map(x=>peaks.filter(p=>p<n/2-5).reduce((a,b)=>Math.abs(a-(n-1-x))<Math.abs(b-(n-1-x))?a:b));return {offsets:[left[2],left[1],left[0],...positive].map(p=>(p+.5-n/2)*image.fov/n),pairIndex:i};}

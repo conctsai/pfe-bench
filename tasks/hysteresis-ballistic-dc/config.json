@@ -1,0 +1,25 @@
+{
+  "task": "hysteresis",
+  "seed": 3,
+  "instrument": {
+    "design": "ballistic-dc",
+    "hardening": true
+  },
+  "execution": {},
+  "initial": {
+    "historyAm": [
+      480,
+      -200,
+      135,
+      -55,
+      0
+    ],
+    "eddyTau": 0.55,
+    "offsetUV": 48,
+    "flux": 0.008,
+    "knobs": {
+      "current": 0.14,
+      "slew": 0.6
+    }
+  }
+}

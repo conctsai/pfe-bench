@@ -1,0 +1,1 @@
+Measure the specimen resistance and the combined series resistance of the two force leads at 20 °C. Report R and R_leads in milliohms.

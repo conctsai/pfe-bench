@@ -1,0 +1,8 @@
+{
+  "task": "powder-xrd",
+  "seed": 3,
+  "instrument": {
+    "variant": "debye-film"
+  },
+  "execution": {}
+}

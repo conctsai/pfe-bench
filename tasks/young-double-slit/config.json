@@ -1,0 +1,8 @@
+{
+  "task": "young-double-slit",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

@@ -1,0 +1,3 @@
+For parallel polarizer and analyzer axes, measure the cell RMS voltages at 10% and 90% of the optical photocurrent span between 0 and 8 V RMS. Submit v10 (V), v90 (V).
+
+Use observe for an image, act for one action, and calculate for arithmetic. Actions: look, front, pick, move, rotate, release, turn, press, wait, answer. Image coordinates range from 0 to 1.

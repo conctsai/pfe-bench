@@ -1,0 +1,9 @@
+{
+  "task": "heat-engine-pv",
+  "seed": 1,
+  "instrument": {
+    "variant": "xy",
+    "hardening": true
+  },
+  "execution": {}
+}

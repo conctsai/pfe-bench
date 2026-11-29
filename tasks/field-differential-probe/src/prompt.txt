@@ -1,0 +1,3 @@
+Measure the electric-field components at P under the voltage marked beside P. Submit {"action":"answer","Ex":number,"Ey":number} in V/m.
+
+Use observe for an image, act for one action, and calculate for arithmetic. Actions: look, front, pick, move, rotate, release, turn, press, wait, answer. Image coordinates range from 0 to 1.

@@ -1,0 +1,8 @@
+{
+  "task": "acousto-optic-diffraction",
+  "seed": 3,
+  "instrument": {
+    "design": "bragg-matching"
+  },
+  "execution": {}
+}

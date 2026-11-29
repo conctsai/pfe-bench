@@ -1,0 +1,1 @@
+Measure the refrigerator coefficient of performance at the marked reference condition, with electrical input at the module terminals. Submit cop (dimensionless).

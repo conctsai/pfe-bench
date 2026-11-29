@@ -1,0 +1,8 @@
+{
+  "task": "grating-spacing",
+  "seed": 1,
+  "instrument": {
+    "readout": "mechanical"
+  },
+  "execution": {}
+}

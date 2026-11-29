@@ -1,0 +1,4 @@
+export const SCOPE_Y=-210;
+export const FRAME_PARTS=[{size:[128,16,10],pos:[0,-40,40]},{size:[128,30,10],pos:[0,50,40]},{size:[12,82,10],pos:[-58,9,40]},{size:[12,82,10],pos:[58,9,40]}];
+export const STOP_PARTS=[-1,1].map(sign=>({size:[6,112,10],pos:[sign*79.001,9,45]}));
+export const CONTROLS={lamp:{p:[-112,174,28],type:'press'},magnet:{p:[110,174,28],type:'press'},current:{p:[110,174,70],type:'turn'},reverse:{p:[145,174,28],type:'press'},analyzer:{p:[-66,135,65],type:'turn'},filter:{p:[-66,135,40],type:'press'},gap:{p:[-35,65,55],type:'turn'},wedgeU:{p:[35,65,55],type:'turn'},wedgeV:{p:[0,65,100],type:'turn'},tiltU:{p:[-44,65,20],type:'turn'},tiltV:{p:[44,65,20],type:'turn'},scan:{p:[105,-298,28],type:'turn'},row:{p:[35,-175,70],type:'turn'},focus:{p:[30,-210,180],type:'turn'},zero:{p:[-90,-277,56],type:'press'}};

@@ -1,0 +1,8 @@
+{
+  "task": "gmr-ratio",
+  "seed": 1,
+  "instrument": {
+    "variant": "spin-valve"
+  },
+  "execution": {}
+}

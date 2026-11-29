@@ -1,0 +1,9 @@
+{
+  "task": "mutual-inductance",
+  "seed": 1,
+  "instrument": {
+    "kind": "analog",
+    "coils": "compact"
+  },
+  "execution": {}
+}

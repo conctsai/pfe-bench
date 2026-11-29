@@ -1,0 +1,8 @@
+{
+  "task": "microscope-magnification",
+  "seed": 1,
+  "instrument": {
+    "variant": "monocular"
+  },
+  "execution": {}
+}

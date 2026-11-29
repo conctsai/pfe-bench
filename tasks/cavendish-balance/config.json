@@ -1,0 +1,8 @@
+{
+  "task": "cavendish-balance",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

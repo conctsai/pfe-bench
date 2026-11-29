@@ -1,0 +1,8 @@
+{
+  "task": "abbe-index",
+  "seed": 1,
+  "instrument": {
+    "variant": "scale"
+  },
+  "execution": {}
+}

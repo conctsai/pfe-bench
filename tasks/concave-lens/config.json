@@ -1,0 +1,9 @@
+{
+  "task": "concave-lens",
+  "seed": 1,
+  "instrument": {
+    "mount": "fine",
+    "diameter": 50
+  },
+  "execution": {}
+}

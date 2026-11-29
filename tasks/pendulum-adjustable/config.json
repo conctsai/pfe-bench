@@ -1,0 +1,10 @@
+{
+  "task": "pendulum",
+  "seed": 1,
+  "instrument": {
+    "timer": "digital",
+    "bob": "brass",
+    "suspension": "adjustable"
+  },
+  "execution": {}
+}

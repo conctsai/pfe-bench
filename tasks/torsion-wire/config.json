@@ -1,0 +1,9 @@
+{
+  "task": "torsion-wire",
+  "seed": 1,
+  "instrument": {
+    "gauge": "digital",
+    "timer": "lcd"
+  },
+  "execution": {}
+}

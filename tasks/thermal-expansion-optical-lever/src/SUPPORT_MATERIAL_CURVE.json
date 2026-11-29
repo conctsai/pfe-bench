@@ -1,0 +1,62 @@
+{
+  "definition": "Prescribed teaching-simulation support material; cumulative strain relative to22 C; public typical curve background, not measured apparatus/batch certification",
+  "temperatureRangeC": [
+    19,
+    85
+  ],
+  "referenceForTabulationC": 22,
+  "interpolation": "piecewise linear cumulative strain; subtract epsilon(original ambient) for manufactured reference geometry",
+  "points": [
+    {
+      "temperatureC": 19.0,
+      "strainPpm": -0.03796
+    },
+    {
+      "temperatureC": 20.0,
+      "strainPpm": -0.02582
+    },
+    {
+      "temperatureC": 22.0,
+      "strainPpm": 0.0
+    },
+    {
+      "temperatureC": 25.0,
+      "strainPpm": 0.03516
+    },
+    {
+      "temperatureC": 30.0,
+      "strainPpm": 0.06572
+    },
+    {
+      "temperatureC": 40.0,
+      "strainPpm": 0.01641
+    },
+    {
+      "temperatureC": 50.0,
+      "strainPpm": -0.18192
+    },
+    {
+      "temperatureC": 60.0,
+      "strainPpm": -0.46267
+    },
+    {
+      "temperatureC": 70.0,
+      "strainPpm": -0.79676
+    },
+    {
+      "temperatureC": 80.0,
+      "strainPpm": -1.19756
+    },
+    {
+      "temperatureC": 85.0,
+      "strainPpm": -1.40943
+    }
+  ],
+  "maximumAllowedFullRangeSpanPpm": 2,
+  "nominalTabulatedSpanPpm": 1.47515,
+  "coolingConvention": "Same single-valued law as heating; explicit rate-independent teaching approximation, not certified real history/relaxation behavior",
+  "newRngDraws": 0,
+  "sourcePdf": "SCHOTT ZERODUR product catalog, page37 Figure3",
+  "sourcePdfSha256": "a70ebc5b99daf91298a90e880718fa8e4c96401a37b98e39b702c551b4e6939a",
+  "sourceUrl": "https://media.schott.com/api/public/content/d41d125428344bc8a1fa6e9eb6ba3e8a?v=4a3a108e&download=true"
+}

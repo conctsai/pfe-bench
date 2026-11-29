@@ -1,0 +1,17 @@
+{
+  "task": "curie-thermomagnetism",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {},
+  "initial": {
+    "temperatureK": 645,
+    "setpointK": 640,
+    "acAm": 30,
+    "biasAm": 160,
+    "heater": true,
+    "channel": "sample",
+    "range": "fine"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "task": "microwave-bragg",
+  "seed": 1,
+  "instrument": {
+    "variant": "wire-grid",
+    "hardening": true
+  },
+  "execution": {},
+  "initial": {
+    "crystalDeg": 19,
+    "receiverDeg": 48,
+    "crystalZero": 5.2,
+    "receiverZero": -4.3,
+    "sampleMode": "LATTICE"
+  }
+}

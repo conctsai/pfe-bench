@@ -1,0 +1,1 @@
+Measure the sample gas heat-capacity ratio Cp/Cv at 293.15 K. Return {"action":"answer","gamma":number}, with gamma dimensionless.

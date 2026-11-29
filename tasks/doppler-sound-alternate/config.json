@@ -1,0 +1,8 @@
+{
+  "task": "doppler-sound",
+  "seed": 4,
+  "instrument": {
+    "variant": "echo"
+  },
+  "execution": {}
+}

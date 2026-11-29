@@ -1,0 +1,9 @@
+{
+  "task": "thermal-expansion",
+  "seed": 3,
+  "instrument": {
+    "variant": "optical-lever",
+    "thermalMode": "end-sink-array"
+  },
+  "execution": {}
+}

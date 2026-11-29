@@ -1,0 +1,9 @@
+{
+  "task": "trifilar",
+  "seed": 1,
+  "instrument": {
+    "timer": "digital",
+    "case": "brushed"
+  },
+  "execution": {}
+}

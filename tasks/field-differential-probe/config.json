@@ -1,0 +1,8 @@
+{
+  "task": "field",
+  "seed": 3,
+  "instrument": {
+    "design": "differential-probe"
+  },
+  "execution": {}
+}

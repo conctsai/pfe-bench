@@ -1,0 +1,9 @@
+{
+  "task": "rlc-capacitor",
+  "seed": 1,
+  "instrument": {
+    "kind": "analog",
+    "package": "can"
+  },
+  "execution": {}
+}

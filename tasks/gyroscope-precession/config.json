@@ -1,0 +1,8 @@
+{
+  "task": "gyroscope-precession",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

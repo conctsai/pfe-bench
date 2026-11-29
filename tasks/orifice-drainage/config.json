@@ -1,0 +1,17 @@
+{
+  "task": "orifice-drainage",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "initial": {
+    "headMm": 65,
+    "gate": 0.35,
+    "carriageMm": 580,
+    "catchMassG": 850,
+    "pump": true,
+    "timerRunning": true,
+    "elapsedS": 73.5
+  },
+  "execution": {}
+}

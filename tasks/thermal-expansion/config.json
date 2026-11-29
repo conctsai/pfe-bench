@@ -1,0 +1,6 @@
+{
+  "task": "thermal-expansion",
+  "seed": 1,
+  "instrument": "mechanical",
+  "execution": {}
+}

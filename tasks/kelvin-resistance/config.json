@@ -1,0 +1,27 @@
+{
+  "task": "kelvin-resistance",
+  "seed": 1,
+  "instrument": {
+    "kind": "digital",
+    "sample": "strip"
+  },
+  "execution": {},
+  "initial": {
+    "sampleTemperatureC": 52,
+    "leadTemperatureC": 37,
+    "thermalOhm": 1500,
+    "leadThermalOhm": 800,
+    "thermalTauS": 18,
+    "leadThermalTauS": 35,
+    "sampleAlpha": 0.009,
+    "leadAlpha": 0.0039,
+    "voltageGain": 1.14,
+    "emfDriftMVperS": 0.018,
+    "seebeckMVperC": 0.18,
+    "manualContacts": true,
+    "inputOhm": 20000,
+    "thermalCouplingWperK": 0.0003,
+    "noiseMV": 0.025,
+    "noiseA": 2.5e-05
+  }
+}

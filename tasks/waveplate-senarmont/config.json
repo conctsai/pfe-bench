@@ -1,0 +1,8 @@
+{
+  "task": "waveplate",
+  "seed": 3,
+  "instrument": {
+    "design": "senarmont"
+  },
+  "execution": {}
+}

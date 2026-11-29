@@ -1,0 +1,15 @@
+{
+  "task": "franckhertz",
+  "seed": 1,
+  "instrument": {
+    "meter": "digital",
+    "voltageCalibration": "multipoint"
+  },
+  "execution": {},
+  "initial": {
+    "voltageRipple": 5.5,
+    "retardingVoltage": 0.35,
+    "acceleratingVoltage": 44,
+    "heaterVoltage": 6.6
+  }
+}

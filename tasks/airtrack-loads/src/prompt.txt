@@ -1,0 +1,3 @@
+Measure the glider mass m in kg and local gravitational acceleration g in m/s². Submit {"action":"answer","m":number,"g":number}.
+
+Use observe for an image, act for one action, and calculate for arithmetic. Actions: look, front, pick, move, rotate, release, turn, press, wait, answer. Image coordinates range from 0 to 1.

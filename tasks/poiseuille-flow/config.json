@@ -1,0 +1,19 @@
+{
+  "initial": {
+    "collecting": true,
+    "elapsedS": 211,
+    "pressureZeroPa": 180,
+    "rippleFraction": 0.32,
+    "ripplePeriodS": 13,
+    "ripplePhaseDeg": 100,
+    "setpointPa": 1800,
+    "sourceGain": 0.84,
+    "volumeML": 37
+  },
+  "instrument": {
+    "variant": "bench"
+  },
+  "seed": 1,
+  "task": "poiseuille-flow",
+  "execution": {}
+}

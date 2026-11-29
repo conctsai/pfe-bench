@@ -1,0 +1,3 @@
+Measure the specimen’s static and kinetic friction coefficients. Submit {"action":"answer","mu_s":number,"mu_k":number}.
+
+Use observe for an image, act for one action, and calculate for arithmetic. Actions: look, front, pick, move, rotate, release, turn, press, wait, answer. Image coordinates range from 0 to 1.

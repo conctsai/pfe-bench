@@ -1,0 +1,8 @@
+{
+  "task": "hall",
+  "seed": 1,
+  "instrument": {
+    "meter": "digital"
+  },
+  "execution": {}
+}

@@ -1,0 +1,21 @@
+import {common,keys,number} from '../shared/validate.js';
+import {random} from '../optics/physics.js';
+import {KNOBS,SWITCHES,clearanceAudit} from './geometry.js';
+import {makePreisach,majorLoop,initializeMagnet,evolve,TAU,TIMES,VOLTS,clamp,settings,acquire,traces,traceReadback} from './physics.js';
+export function createHysteresisWorld(config){
+ const seed=common(config,'hysteresis'),rng=random(seed),instrument=keys(config.instrument??{},['kind'],'instrument'),initial=keys(config.initial??{},['Bs','coercivity','coerciveSpread','biasSpread','relaxation','magnetization','phase','knobs','switches','power','output'],'initial'),kind=instrument.kind??'analog';if(!['analog','digital'].includes(kind))throw Error('Invalid instrument kind');
+ const material={Bs:number(initial.Bs??(.85+rng()*.5),.7,1.5,'Bs'),coercivity:number(initial.coercivity??(85+rng()*75),60,200,'coercivity'),coerciveSpread:number(initial.coerciveSpread??(20+rng()*20),10,60,'coerciveSpread'),biasSpread:number(initial.biasSpread??(35+rng()*30),20,80,'biasSpread'),relaxation:number(initial.relaxation??2e-6,.5e-6,5e-6,'relaxation')},model=makePreisach(material),major=majorLoop(model),initialMag=initial.magnetization??(rng()<.5?'positive':'negative');if(!['positive','negative','demagnetized'].includes(initialMag))throw Error('Invalid magnetization');
+ const history=initialMag==='positive'?[1000,0]:initialMag==='negative'?[-1000,0]:Array.from({length:80},(_,j)=>(j%2?1:-1)*1000*.9**j);
+ const coil={N1:200,N2:200,length:.2,area:1e-4,sense:1,C:1e-6,driverTau:.001,radialWidth:.0025,height:.04};
+ const s={task:'hysteresis',seed,instrument:{kind},material,truth:{Br:major.Br,Hc:major.Hc,quasistaticLoss:major.loss,referenceField:1000},coil,magnet:initializeMagnet(model,history),knobs:{time:7,volts1:8,volts2:6,triggerLevel:.2,variable:.3+rng()*.3,vertical:-1+rng()*2,horizontal:-1+rng()*2,focus:.25,intensity:.4,frequency:20+rng()*25,frequencyFine:0,amplitude:.15+rng()*.2,resistance:6e5+rng()*8e5},switches:{coupling1:'GND',coupling2:'DC',mode:'TIME',trace:'CH1',triggerSource:'CH2',triggerMode:'AUTO',slope:'+',polarity:rng()<.5?'+':'−',channel2:'RAW'},power:initial.power??true,output:initial.output??false,running:true,current:0,time:0,drivePhase:number(initial.phase??rng()*TAU,-1000,1000,'phase'),history:[[0,0,0,0]],action_index:0,phase:'active',result:null,clicks:[],evidence:[],capture:null};
+ if(typeof s.power!=='boolean'||typeof s.output!=='boolean')throw Error('Invalid power/output');
+ for(const[id,v]of Object.entries(keys(initial.knobs??{},Object.keys(KNOBS),'knobs'))){const k=KNOBS[id];if(k.link)throw Error('Use frequency initial knob');s.knobs[id]=number(v,k.min??0,id==='time'?TIMES.length-1:id.startsWith('volts')?VOLTS.length-1:k.max,id);}
+ for(const[id,v]of Object.entries(keys(initial.switches??{},Object.keys(SWITCHES),'switches'))){if(!SWITCHES[id].values.includes(v))throw Error('Invalid '+id);s.switches[id]=v;}
+ s.shaftTurns={frequency:s.knobs.frequency/10,frequencyFine:0};s.capture=acquire(s);
+ function save(){s.evidence.push({step:s.action_index,time:s.time,settings:settings(s),readback:traceReadback(s),frequency:Number(s.knobs.frequency.toFixed(1)),resistance:Number((s.knobs.resistance/1000).toFixed(1))*1000});if(s.evidence.length>1500)s.evidence.splice(0,300);}
+ function turn(id,turns){const k=KNOBS[id];if(!k)return;const key=k.link??id,old=s.knobs[key],v=clamp(old+turns*k.rate,k.min??0,id==='time'?TIMES.length-1:id.startsWith('volts')?VOLTS.length-1:k.max);s.knobs[key]=v;if(key==='frequency')s.shaftTurns[id]+=(v-old)/k.rate;save();}
+ function press(id){if(id==='power')s.power=!s.power;else if(id==='output')s.output=!s.output;else if(id==='run'&&kind==='digital')s.running=!s.running;else if(SWITCHES[id]){const k=SWITCHES[id];s.switches[id]=k.values[(k.values.indexOf(s.switches[id])+1)%k.values.length];}save();}
+ function advance(dt){evolve(s,model,dt);if(s.running||kind==='analog')s.capture=acquire(s);save();}
+ function answer(a){const errors={Br:Math.abs(a.Br-s.truth.Br)/s.truth.Br,Hc:Math.abs(a.Hc-s.truth.Hc)/s.truth.Hc},ok=[a.Br,a.Hc].every(Number.isFinite)&&errors.Br<=.05&&errors.Hc<=.05;s.result={submitted:a,errors,score:ok?1:0};s.phase=ok?'success':'failure';}
+ save();return {state:s,model,turn,press,advance,answer,traces:()=>traces(s),readback:()=>traceReadback(s),audit:clearanceAudit,destroy(){}};
+}

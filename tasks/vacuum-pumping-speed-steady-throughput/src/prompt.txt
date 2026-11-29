@@ -1,0 +1,1 @@
+Measure the unrestricted chamber-port effective pumping speed, including the connecting line, at an absolute pressure of 12.000 Pa. Submit speed in L/s.

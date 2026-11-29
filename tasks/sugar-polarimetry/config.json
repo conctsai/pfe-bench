@@ -1,0 +1,14 @@
+{
+  "task": "sugar-polarimetry",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench",
+    "windowCalibration": true
+  },
+  "execution": {},
+  "initial": {
+    "cell": "sample",
+    "angleDeg": 0,
+    "jacketC": 24
+  }
+}

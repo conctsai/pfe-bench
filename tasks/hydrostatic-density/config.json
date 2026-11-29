@@ -1,0 +1,11 @@
+{
+  "task": "hydrostatic-density",
+  "seed": 1,
+  "instrument": {
+    "variant": "digital"
+  },
+  "initial": {
+    "x": 130
+  },
+  "execution": {}
+}

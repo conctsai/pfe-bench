@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "look"
+        },
+        "horizontal": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Relative rotation in degrees."
+        },
+        "vertical": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Relative rotation in degrees."
+        },
+        "zoom": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "minimum": 0.1,
+          "maximum": 10,
+          "description": "Relative magnification factor."
+        },
+        "focus_x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normalized image coordinate."
+        },
+        "focus_y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normalized image coordinate."
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "front"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "pick"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normalized image coordinate."
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normalized image coordinate."
+        }
+      },
+      "required": [
+        "action",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "move"
+        },
+        "right": {
+          "type": "number",
+          "minimum": -250,
+          "maximum": 250,
+          "description": "Relative translation in millimeters."
+        },
+        "down": {
+          "type": "number",
+          "minimum": -250,
+          "maximum": 250,
+          "description": "Relative translation in millimeters."
+        },
+        "lift": {
+          "type": "number",
+          "minimum": -250,
+          "maximum": 250,
+          "description": "Relative translation in millimeters."
+        },
+        "frame": {
+          "type": "string",
+          "enum": [
+            "world",
+            "camera"
+          ],
+          "description": "Coordinate frame; defaults to world."
+        }
+      },
+      "required": [
+        "action",
+        "right",
+        "down",
+        "lift"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "rotate"
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Relative rotation in degrees."
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Relative rotation in degrees."
+        },
+        "roll": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Relative rotation in degrees."
+        }
+      },
+      "required": [
+        "action",
+        "pitch",
+        "yaw",
+        "roll"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "release"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "turn"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normalized image coordinate."
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normalized image coordinate."
+        },
+        "turns": {
+          "type": "number",
+          "minimum": -20,
+          "maximum": 20,
+          "description": "Revolutions; positive is clockwise."
+        }
+      },
+      "required": [
+        "action",
+        "x",
+        "y",
+        "turns"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "press"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normalized image coordinate."
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Normalized image coordinate."
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds."
+        }
+      },
+      "required": [
+        "action",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "wait"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120,
+          "description": "Seconds."
+        }
+      },
+      "required": [
+        "action",
+        "seconds"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "answer"
+        },
+        "verdet": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "action",
+        "verdet"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

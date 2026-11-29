@@ -1,0 +1,3 @@
+Measure the melting temperature and specific latent heat of fusion of specimen X. Submit {"action":"answer","Tm":number,"L":number}, in °C and J/kg respectively.
+
+Use observe for an image, act for one action, and calculate for arithmetic. Actions: look, front, pick, move, rotate, release, turn, press, wait, answer. Image coordinates range from 0 to 1.

@@ -1,0 +1,14 @@
+{
+  "task": "fiber-attenuation",
+  "seed": 3,
+  "instrument": {
+    "variant": "otdr",
+    "internalEvents": true,
+    "bidirectionalProfile": true,
+    "metrology": true
+  },
+  "execution": {},
+  "initial": {
+    "pulseNs": 500
+  }
+}

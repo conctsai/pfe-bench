@@ -1,0 +1,8 @@
+{
+  "task": "stokes",
+  "seed": 3,
+  "instrument": {
+    "design": "rotating-retarder"
+  },
+  "execution": {}
+}

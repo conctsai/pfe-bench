@@ -1,0 +1,1 @@
+Measure the solid specimen and test-liquid densities at 20 degrees Celsius. Return {"action":"answer","rhoSolid":number,"rhoLiquid":number} in kg/m³.

@@ -1,0 +1,8 @@
+{
+  "task": "thermistor-beta",
+  "seed": 1,
+  "instrument": {
+    "variant": "digital"
+  },
+  "execution": {}
+}

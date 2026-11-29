@@ -1,0 +1,17 @@
+{
+  "initial": {
+    "heaterDepth": 16,
+    "jacketClosure": 15,
+    "outputOn": false,
+    "probeDepth": 58,
+    "temperature": 35,
+    "thermalConductivity": 12,
+    "voltage": 15
+  },
+  "instrument": {
+    "design": "electrical-heating"
+  },
+  "seed": 3,
+  "task": "calorimetry",
+  "execution": {}
+}

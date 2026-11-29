@@ -1,0 +1,8 @@
+{
+  "task": "photoelectric",
+  "seed": 1,
+  "instrument": {
+    "meter": "digital"
+  },
+  "execution": {}
+}

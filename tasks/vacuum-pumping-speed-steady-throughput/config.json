@@ -1,0 +1,19 @@
+{
+  "task": "vacuum-pumping-speed",
+  "seed": 3,
+  "instrument": {
+    "design": "steady-throughput",
+    "nonideal": true,
+    "coupled": true
+  },
+  "execution": {},
+  "initial": {
+    "pressurePa": 24,
+    "gaugePa": 18,
+    "meterTemperatureK": 280,
+    "outgasAmplitudeQ": 0.85,
+    "outgasTauS": 220,
+    "pumpRolloffPa": 25,
+    "lineTransitionPa": 8
+  }
+}

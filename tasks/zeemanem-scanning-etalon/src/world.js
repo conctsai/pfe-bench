@@ -1,0 +1,7 @@
+import {createZeemanWorld} from '../zeeman/world.js';import {common,keys,number} from '../shared/validate.js';import {random} from '../optics/physics.js';import {hallReading,hallSensitivity,REAL_EM} from './physics.js';
+export async function createZeemanemWorld(config){const seed=common(config,'zeemanem'),initial=keys(config.initial??{},['em','hallDensity','hallOffset','turns','current','scan','row','focus','gap','wedgeU','wedgeV','tiltU','tiltV','analyzer','analyzerIn','zeroOffset','backlash','lamp','magnet','reverse','linewidth'],'initial'),base={...initial},rng=random((seed^0x51ad0c3)>>>0);let sampled;do{sampled=1.2e11+1.3e11*rng();}while(Math.abs(sampled/REAL_EM-1)<.12);
+ const em=number(initial.em??sampled,1.2e11,2.5e11,'em'),hallDensity=number(initial.hallDensity??(7e20+4e20*rng()),5e20,1.5e21,'hallDensity'),hallOffset=number(initial.hallOffset??(rng()-.5)*.4,-1,1,'hallOffset');for(const k of ['em','hallDensity','hallOffset'])delete base[k];base.linewidth??=2e8;
+ const w=await createZeemanWorld({...config,task:'zeeman',initial:base}),s=w.state;s.task='zeemanem';s.em=em;s.hallDensity=hallDensity;s.hallOffset=hallOffset;s.reflectivity=s.instrument.etalon==='air3'?.95:.96;
+ function answer(a){const relativeError=Math.abs(a.em-em)/em,ok=Number.isFinite(a.em)&&relativeError<=.05;s.result={submitted:a,relativeError,tolerance:.05,score:ok?1:0};s.phase=ok?'success':'failure';}
+ return {...w,answer,truth:()=>em,hallReading:()=>hallReading(s),hallSensitivity:()=>hallSensitivity(s)};
+}

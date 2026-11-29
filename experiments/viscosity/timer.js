@@ -1,0 +1,14 @@
+// Reuses the native dial layout and hand geometry of the pendulum stopwatch.
+import {THREE} from '../shared/stage.js';
+import {hardware} from '../shared/hardware.js';
+import {TIMER} from './geometry.js';
+export function makeTimer(stage,s,placement=TIMER){
+ const {root,materials:m,ring,box,cylinder,texture,panel,register}=stage,h=hardware(stage),timer=new THREE.Group();timer.position.set(placement.x,placement.y,placement.z);timer.scale.setScalar(placement.scale??1);timer.rotation.x=Math.PI/2;root.add(timer);h.housing(timer,[172,174,50],[0,0,-26],m.black,9);ring(timer,69,75,3,[0,12,1],m.steel,'z');
+ const dial=texture(512,512,c=>{c.clearRect(0,0,512,512);c.fillStyle='#f0ecdf';c.beginPath();c.arc(256,256,256,0,Math.PI*2);c.fill();c.translate(256,256);c.fillStyle='#25323a';c.strokeStyle='#25323a';c.lineWidth=1.5;c.textAlign='center';c.textBaseline='middle';c.font='24px sans-serif';for(let n=0;n<300;n++){const a=n*Math.PI/150-Math.PI/2,r=n%5===0?230:237;c.beginPath();c.moveTo(r*Math.cos(a),r*Math.sin(a));c.lineTo(245*Math.cos(a),245*Math.sin(a));c.stroke();if(n%25===0)c.fillText(n/5,198*Math.cos(a),198*Math.sin(a));}c.translate(0,-92);c.font='18px sans-serif';for(let n=0;n<30;n++){const a=n*Math.PI/15-Math.PI/2;c.beginPath();c.moveTo(43*Math.cos(a),43*Math.sin(a));c.lineTo(49*Math.cos(a),49*Math.sin(a));c.stroke();if(n%5===0)c.fillText(n,65*Math.cos(a),65*Math.sin(a));}});
+ const face=panel(timer,[132,132],[0,12,3],dial);if(face){face.visible=s.instrument.timer==='analog';face.material.transparent=true;face.material.alphaTest=.1;face.castShadow=false;}
+ const needle=new THREE.Group();needle.position.set(0,12,4);timer.add(needle);box(needle,[.65,60,.8],[0,30,0],m.ink);cylinder(needle,3,1,[0,0,0],m.black);needle.visible=s.instrument.timer==='analog';
+ const minute=new THREE.Group();minute.position.set(0,35.72,3.6);timer.add(minute);box(minute,[.6,12,.5],[0,6,0],m.ink);minute.visible=s.instrument.timer==='analog';
+ const digit=texture(768,360,()=>{}),display=panel(timer,[120,55],[0,12,4],digit);if(display)display.visible=s.instrument.timer==='digital';
+ for(const [id,x,label]of [['timer:start',-40,'▶ / ■'],['timer:reset',40,'0']]){const g=new THREE.Group();g.position.set(x,-65,3);timer.add(g);cylinder(g,10,6,[0,0,0],m.metal);register(id,g,['press']);h.print(timer,label,[28,8],[x,-47,3.5],'#c3cbd0');}
+ let previous=-1;return ()=>{needle.rotation.z=-2*Math.PI*s.clock/60;minute.rotation.z=-2*Math.PI*s.clock/1800;if(digit&&previous!==s.clock){previous=s.clock;const c=digit.canvas.getContext('2d');c.fillStyle='#1a2c25';c.fillRect(0,0,768,360);c.fillStyle='#c5dfbc';c.textAlign='center';c.textBaseline='middle';c.font='94px monospace';const centis=Math.floor((s.clock+1e-7)*100);c.fillText(String(Math.floor(centis/6000)).padStart(2,'0')+':'+String(Math.floor(centis/100)%60).padStart(2,'0')+'.'+String(centis%100).padStart(2,'0'),384,170);digit.texture.needsUpdate=true;}};
+}

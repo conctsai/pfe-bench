@@ -1,0 +1,8 @@
+{
+  "task": "monochromator-calibration",
+  "seed": 1,
+  "instrument": {
+    "variant": "micrometer"
+  },
+  "execution": {}
+}

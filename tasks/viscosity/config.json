@@ -1,0 +1,8 @@
+{
+  "task": "viscosity",
+  "seed": 1,
+  "instrument": {
+    "diameterMeasurement": "micrometer"
+  },
+  "execution": {}
+}

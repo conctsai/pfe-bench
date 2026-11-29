@@ -1,0 +1,10 @@
+{
+  "task": "young",
+  "seed": 1,
+  "instrument": {
+    "readout": "laser",
+    "lever": "compact",
+    "diameterMeasurement": "micrometer"
+  },
+  "execution": {}
+}

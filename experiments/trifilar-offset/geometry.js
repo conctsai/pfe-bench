@@ -1,0 +1,12 @@
+export const OFFSETS=[35,75];
+export const RAIL_ANGLE=Math.PI/6;
+export const LEAD=2.5;
+export const MAX_ANGLE=7.5;
+export const CARRIAGE={length:20,width:52,height:14,z:17};
+export const RODS={side:16,radius:3,screw:2.5,clearance:.16};
+export const STOP_LENGTH=6;
+export const STOP_CENTRES=[OFFSETS[0]-CARRIAGE.length/2-STOP_LENGTH/2,OFFSETS[1]+CARRIAGE.length/2+STOP_LENGTH/2];
+export const DOCK={travel:14,engage:7.5,guard:6.8,y:-149,z:10,width:2.5,length:22,clearance:.28};
+export const VANE={radius:138,width:1.4};
+export const CLOCK=[315,-62,431];
+export const PLATE=[-320,32.25,175];

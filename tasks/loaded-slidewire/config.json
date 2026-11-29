@@ -1,0 +1,13 @@
+{
+  "initial": {
+    "contactResistanceOhm": 140,
+    "loaded": false,
+    "position": 100
+  },
+  "instrument": {
+    "variant": "board"
+  },
+  "seed": 1,
+  "task": "loaded-slidewire",
+  "execution": {}
+}

@@ -1,0 +1,14 @@
+{
+  "task": "kater-pendulum",
+  "seed": 1,
+  "instrument": {
+    "variant": "gate",
+    "supportTorque": 0.85,
+    "supportTorqueB": 1.1
+  },
+  "execution": {},
+  "initial": {
+    "massMM": 390,
+    "amplitudeDeg": 16
+  }
+}

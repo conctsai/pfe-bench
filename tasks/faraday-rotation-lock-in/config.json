@@ -1,0 +1,8 @@
+{
+  "task": "faraday-rotation",
+  "seed": 3,
+  "instrument": {
+    "variant": "lock-in"
+  },
+  "execution": {}
+}

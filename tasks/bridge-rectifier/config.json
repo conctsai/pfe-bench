@@ -1,0 +1,8 @@
+{
+  "task": "bridge-rectifier",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

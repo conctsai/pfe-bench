@@ -1,0 +1,8 @@
+{
+  "task": "capillary-tension",
+  "seed": 1,
+  "instrument": {
+    "form": "meter-stick"
+  },
+  "execution": {}
+}

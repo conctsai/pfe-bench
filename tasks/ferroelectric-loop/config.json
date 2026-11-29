@@ -1,0 +1,8 @@
+{
+  "task": "ferroelectric-loop",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

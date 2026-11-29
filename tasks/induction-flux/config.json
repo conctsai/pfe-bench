@@ -1,0 +1,10 @@
+{
+  "task": "induction-flux",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench",
+    "hardening": true,
+    "minimal": true
+  },
+  "execution": {}
+}

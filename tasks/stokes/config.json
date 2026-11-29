@@ -1,0 +1,9 @@
+{
+  "task": "stokes",
+  "seed": 1,
+  "instrument": {
+    "mount": "direct",
+    "meter": "analog"
+  },
+  "execution": {}
+}

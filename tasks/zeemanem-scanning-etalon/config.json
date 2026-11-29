@@ -1,0 +1,8 @@
+{
+  "task": "zeemanem",
+  "seed": 3,
+  "instrument": {
+    "design": "scanning-etalon"
+  },
+  "execution": {}
+}

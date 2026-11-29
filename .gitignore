@@ -1,0 +1,11 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+private-runs/
+runs/
+.env
+.env.*
+connection.json
+operator-token
+.pfe-runtime/

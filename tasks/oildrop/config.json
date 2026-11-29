@@ -1,0 +1,8 @@
+{
+  "task": "oildrop",
+  "seed": 1,
+  "instrument": {
+    "readout": "digital"
+  },
+  "execution": {}
+}

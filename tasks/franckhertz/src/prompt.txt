@@ -1,0 +1,1 @@
+Measure the first excitation energy of gas X in eV. Submit {"action":"answer","E":number}.

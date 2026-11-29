@@ -1,0 +1,425 @@
+[
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.5001557592367477,
+    "focus_y": 0.46817075270991204,
+    "horizontal": -8,
+    "vertical": 26,
+    "zoom": 4.45054945054945
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.663401149115941,
+    "focus_y": 0.33216361311210896,
+    "horizontal": -70,
+    "vertical": -26,
+    "zoom": 6.263736263736264
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "wait",
+    "seconds": 5
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": -4.5
+  },
+  {
+    "action": "wait",
+    "seconds": 3
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": 4.5
+  },
+  {
+    "action": "wait",
+    "seconds": 3
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": 4.5
+  },
+  {
+    "action": "wait",
+    "seconds": 3
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": 4.5
+  },
+  {
+    "action": "wait",
+    "seconds": 3
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.1799148540023749,
+    "y": 0.6245330892151532,
+    "turns": 0.7999999999999998
+  },
+  {
+    "action": "press",
+    "x": 0.25239825215860817,
+    "y": 0.6420659440046023
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": -10.015
+  },
+  {
+    "action": "wait",
+    "seconds": 6
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.24773273324531364,
+    "focus_y": 0.5643413634594676,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 3.4065934065934065
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": 9
+  },
+  {
+    "action": "wait",
+    "seconds": 6
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.24773273324531364,
+    "focus_y": 0.5643413634594676,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 3.4065934065934065
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "press",
+    "x": 0.300637996510032,
+    "y": 0.6524511045232448
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": -9
+  },
+  {
+    "action": "wait",
+    "seconds": 6
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.24773273324531364,
+    "focus_y": 0.5643413634594676,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 3.4065934065934065
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": 9
+  },
+  {
+    "action": "wait",
+    "seconds": 6
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.24773273324531364,
+    "focus_y": 0.5643413634594676,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 3.4065934065934065
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.1799148540023749,
+    "y": 0.6245330892151532,
+    "turns": 4.8
+  },
+  {
+    "action": "press",
+    "x": 0.3007102690580401,
+    "y": 0.6529055947688385
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": -9
+  },
+  {
+    "action": "wait",
+    "seconds": 6
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.24773273324531364,
+    "focus_y": 0.5643413634594676,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 3.4065934065934065
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": 9
+  },
+  {
+    "action": "wait",
+    "seconds": 6
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.24773273324531364,
+    "focus_y": 0.5643413634594676,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 3.4065934065934065
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "press",
+    "x": 0.300637996510032,
+    "y": 0.6524511045232448
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": -9
+  },
+  {
+    "action": "wait",
+    "seconds": 6
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.24773273324531364,
+    "focus_y": 0.5643413634594676,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 3.4065934065934065
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "turn",
+    "x": 0.48035183323763947,
+    "y": 0.6891639144535809,
+    "turns": 9
+  },
+  {
+    "action": "wait",
+    "seconds": 6
+  },
+  {
+    "action": "look",
+    "focus_x": 0.6154572783270273,
+    "focus_y": 0.6391549116855141,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 2.3626373626373622
+  },
+  {
+    "action": "front"
+  },
+  {
+    "action": "look",
+    "focus_x": 0.24773273324531364,
+    "focus_y": 0.5643413634594676,
+    "horizontal": -8,
+    "vertical": 23,
+    "zoom": 3.4065934065934065
+  },
+  {
+    "action": "answer",
+    "verdet": 43.60640643020069
+  }
+]

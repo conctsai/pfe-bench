@@ -1,0 +1,1 @@
+Measure the sample's gyromagnetic-ratio magnitude. Submit {"action":"answer","gamma":number} in MHz/T.

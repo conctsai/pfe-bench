@@ -1,0 +1,17 @@
+{
+  "task": "pendulum-damping",
+  "seed": 1,
+  "instrument": {
+    "timer": "digital",
+    "bob": "brass",
+    "quadraticDrag": 0.55,
+    "bearingFriction": 0.002,
+    "transverseRatio": 3,
+    "angleScaleZero": 1.1
+  },
+  "execution": {},
+  "initial": {
+    "angle": 20,
+    "azimuth": 32
+  }
+}

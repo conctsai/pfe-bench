@@ -1,0 +1,1 @@
+Measure the signed per-turn magnetic flux change Φ_B−Φ_A along the marked positive coil normal. Submit fluxChange (µWb).

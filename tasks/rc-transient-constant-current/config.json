@@ -1,0 +1,19 @@
+{
+  "task": "rc-transient",
+  "seed": 3,
+  "instrument": {
+    "design": "constant-current"
+  },
+  "execution": {},
+  "initial": {
+    "leakageOhm": 1200000,
+    "currentUA": 3,
+    "complianceV": 3,
+    "voltageV": 1.25,
+    "timebaseIndex": 3,
+    "voltsIndex": 2,
+    "hardened": true,
+    "probeRange": 0,
+    "guardGapMm": 3
+  }
+}

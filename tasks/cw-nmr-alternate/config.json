@@ -1,0 +1,13 @@
+{
+  "task": "cw-nmr",
+  "seed": 4,
+  "instrument": {
+    "variant": "dispersion"
+  },
+  "initial": {
+    "residualFieldT": -0.021,
+    "setFieldT": 0.445,
+    "frequencyMHz": 3.5
+  },
+  "execution": {}
+}

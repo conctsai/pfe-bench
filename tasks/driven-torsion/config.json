@@ -1,0 +1,8 @@
+{
+  "task": "driven-torsion",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

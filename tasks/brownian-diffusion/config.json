@@ -1,0 +1,8 @@
+{
+  "task": "brownian-diffusion",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

@@ -1,0 +1,8 @@
+{
+  "task": "ring-detachment",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

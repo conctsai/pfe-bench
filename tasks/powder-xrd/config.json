@@ -1,0 +1,11 @@
+{
+  "initial": {
+    "specimenOffsetMm": 1
+  },
+  "instrument": {
+    "variant": "bench"
+  },
+  "seed": 1,
+  "task": "powder-xrd",
+  "execution": {}
+}

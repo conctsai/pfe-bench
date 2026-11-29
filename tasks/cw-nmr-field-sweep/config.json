@@ -1,0 +1,13 @@
+{
+  "initial": {
+    "frequencyMHz": 24,
+    "residualFieldT": 0.024,
+    "setFieldT": 0.29
+  },
+  "instrument": {
+    "design": "field-sweep"
+  },
+  "seed": 3,
+  "task": "cw-nmr",
+  "execution": {}
+}

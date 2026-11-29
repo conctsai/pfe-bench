@@ -1,0 +1,8 @@
+{
+  "task": "cooling-specific-heat",
+  "seed": 1,
+  "instrument": {
+    "variant": "natural"
+  },
+  "execution": {}
+}

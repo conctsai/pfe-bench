@@ -1,0 +1,22 @@
+{
+  "task": "calorimetry",
+  "seed": 1,
+  "instrument": {
+    "thermometer": "digital",
+    "vessel": "jacketed"
+  },
+  "execution": {},
+  "initial": {
+    "thermalConductivity": 14,
+    "lossCoefficient": 1.05,
+    "waterTemperature": 30,
+    "metalTemperature": 22,
+    "pose": {
+      "x": -270,
+      "y": -65,
+      "z": 16.003
+    },
+    "rpm": 0,
+    "motorOn": false
+  }
+}

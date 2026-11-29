@@ -1,0 +1,8 @@
+{
+  "task": "liquid-crystal-eo",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

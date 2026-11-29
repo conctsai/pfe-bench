@@ -1,0 +1,9 @@
+{
+  "task": "string-stiffness",
+  "seed": 1,
+  "instrument": {
+    "frequency": "digital",
+    "specimen": "bare"
+  },
+  "execution": {}
+}

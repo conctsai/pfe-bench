@@ -1,0 +1,8 @@
+{
+  "seed": 1,
+  "instrument": {
+    "model": "vernier-150",
+    "vernierDivisions": 10
+  },
+  "execution": {}
+}

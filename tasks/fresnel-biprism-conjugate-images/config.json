@@ -1,0 +1,8 @@
+{
+  "task": "fresnel-biprism",
+  "seed": 3,
+  "instrument": {
+    "variant": "conjugate-images"
+  },
+  "execution": {}
+}

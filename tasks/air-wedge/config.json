@@ -1,0 +1,8 @@
+{
+  "task": "air-wedge",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

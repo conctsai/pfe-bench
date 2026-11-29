@@ -1,0 +1,11 @@
+{
+  "task": "flexural-modulus",
+  "seed": 3,
+  "instrument": {
+    "design": "elastic-clamp"
+  },
+  "initial": {
+    "springNM": 650
+  },
+  "execution": {}
+}

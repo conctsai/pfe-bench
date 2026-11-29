@@ -1,0 +1,3 @@
+Measure the movement’s coil resistance and full-scale current, then configure the meter for the indicated range. Submit {"action":"answer","Rg":number,"Ig":number,"Rx":number}, with Rg and Rx in ohms and Ig in µA.
+
+Use observe for an image, act for one action, and calculate for arithmetic. Actions: look, front, pick, move, rotate, release, turn, press, wait, answer. Image coordinates range from 0 to 1.

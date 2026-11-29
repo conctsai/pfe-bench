@@ -1,0 +1,8 @@
+{
+  "task": "sound",
+  "seed": 3,
+  "instrument": {
+    "design": "pulse-transit"
+  },
+  "execution": {}
+}

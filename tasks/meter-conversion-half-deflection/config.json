@@ -1,0 +1,8 @@
+{
+  "task": "meter-conversion",
+  "seed": 3,
+  "instrument": {
+    "design": "half-deflection"
+  },
+  "execution": {}
+}

@@ -1,0 +1,8 @@
+{
+  "task": "fabry-perot-finesse",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

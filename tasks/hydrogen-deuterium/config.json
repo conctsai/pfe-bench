@@ -1,0 +1,8 @@
+{
+  "task": "hydrogen-deuterium",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

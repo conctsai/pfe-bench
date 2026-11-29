@@ -1,0 +1,8 @@
+{
+  "task": "pn-temperature-coefficient",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

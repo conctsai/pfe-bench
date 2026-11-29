@@ -1,0 +1,9 @@
+{
+  "task": "conductivity",
+  "seed": 1,
+  "instrument": {
+    "meter": "digital",
+    "timer": "digital"
+  },
+  "execution": {}
+}

@@ -1,0 +1,8 @@
+{
+  "task": "lens",
+  "seed": 3,
+  "instrument": {
+    "design": "autocollimation"
+  },
+  "execution": {}
+}

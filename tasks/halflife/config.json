@@ -1,0 +1,9 @@
+{
+  "task": "halflife",
+  "seed": 1,
+  "instrument": {
+    "counter": "digital",
+    "timer": "digital"
+  },
+  "execution": {}
+}

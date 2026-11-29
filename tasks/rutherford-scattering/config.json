@@ -1,0 +1,8 @@
+{
+  "task": "rutherford-scattering",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

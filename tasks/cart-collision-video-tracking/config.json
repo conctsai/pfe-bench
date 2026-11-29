@@ -1,0 +1,8 @@
+{
+  "task": "cart-collision",
+  "seed": 3,
+  "instrument": {
+    "variant": "video-tracking"
+  },
+  "execution": {}
+}

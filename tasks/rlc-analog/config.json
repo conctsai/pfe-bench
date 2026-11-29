@@ -1,0 +1,8 @@
+{
+  "task": "rlc",
+  "seed": 1,
+  "instrument": {
+    "kind": "analog"
+  },
+  "execution": {}
+}

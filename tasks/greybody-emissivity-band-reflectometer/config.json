@@ -1,0 +1,16 @@
+{
+  "task": "greybody-emissivity",
+  "seed": 3,
+  "instrument": {
+    "design": "band-reflectometer"
+  },
+  "execution": {},
+  "initial": {
+    "sourceOn": true,
+    "driveW": 40,
+    "band": "B2",
+    "station": "SAMPLE",
+    "liftMM": 7.5,
+    "shutterOpen": true
+  }
+}

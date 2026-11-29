@@ -1,0 +1,8 @@
+{
+  "task": "micrometer",
+  "seed": 3,
+  "instrument": {
+    "design": "wire-diffraction"
+  },
+  "execution": {}
+}

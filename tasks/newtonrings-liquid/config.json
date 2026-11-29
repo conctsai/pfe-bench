@@ -1,0 +1,9 @@
+{
+  "task": "newtonrings-liquid",
+  "seed": 1,
+  "instrument": {
+    "readout": "mechanical",
+    "source": "sodium"
+  },
+  "execution": {}
+}

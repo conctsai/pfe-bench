@@ -1,0 +1,19 @@
+{
+  "initial": {
+    "frequencyMHz": 24,
+    "residualFieldT": 0.022,
+    "setFieldT": 0.285,
+    "tuneMHz": 19,
+    "hysteresisT": 0.024,
+    "hallGain": 1.14,
+    "hallOffsetT": -0.012,
+    "detectorTauS": 0.28
+  },
+  "instrument": {
+    "variant": "absorption",
+    "design": "history-reference"
+  },
+  "seed": 1,
+  "task": "cw-nmr",
+  "execution": {}
+}

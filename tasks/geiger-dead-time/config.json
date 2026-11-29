@@ -1,0 +1,15 @@
+{
+  "task": "geiger-dead-time",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench",
+    "design": "activated-geometry"
+  },
+  "execution": {},
+  "initial": {
+    "distanceAmm": 85,
+    "distanceBmm": 95,
+    "voltageV": 760,
+    "gateSeconds": 60
+  }
+}

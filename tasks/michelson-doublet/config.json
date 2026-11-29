@@ -1,0 +1,8 @@
+{
+  "task": "michelson-doublet",
+  "seed": 1,
+  "instrument": {
+    "readout": "mechanical"
+  },
+  "execution": {}
+}

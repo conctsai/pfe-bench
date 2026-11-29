@@ -1,0 +1,9 @@
+{
+  "task": "thermocouple-step",
+  "seed": 1,
+  "instrument": {
+    "meter": "digital",
+    "probe": "bead"
+  },
+  "execution": {}
+}

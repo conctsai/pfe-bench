@@ -1,0 +1,1 @@
+Measure the net work done by the gas per quasi-static Stirling cycle between 55 and 90 mL with the two reservoirs. Submit {"action":"answer","W":number} in joules.

@@ -1,0 +1,20 @@
+{
+  "task": "diode-iv",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {},
+  "initial": {
+    "leakageOhm": 800000,
+    "temperatureK": 325,
+    "thermalOhm": 85000,
+    "thermalTauS": 16,
+    "voltageOffsetV": 0.007,
+    "currentOffsetNA": 24,
+    "cubicLeakA": 1.8e-06,
+    "shutterMM": 18,
+    "meterErrors": true,
+    "photoResponse": true
+  }
+}

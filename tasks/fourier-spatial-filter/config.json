@@ -1,0 +1,8 @@
+{
+  "task": "fourier-spatial-filter",
+  "seed": 1,
+  "instrument": {
+    "variant": "iris"
+  },
+  "execution": {}
+}

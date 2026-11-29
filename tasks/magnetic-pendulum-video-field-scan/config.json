@@ -1,0 +1,8 @@
+{
+  "task": "magnetic-pendulum",
+  "seed": 3,
+  "instrument": {
+    "design": "video-field-scan"
+  },
+  "execution": {}
+}

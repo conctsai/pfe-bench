@@ -1,0 +1,9 @@
+{
+  "task": "gas-adiabatic",
+  "seed": 3,
+  "instrument": {
+    "variant": "ruchardt",
+    "hardening": true
+  },
+  "execution": {}
+}

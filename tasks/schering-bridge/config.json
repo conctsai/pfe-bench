@@ -1,0 +1,8 @@
+{
+  "task": "schering-bridge",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench"
+  },
+  "execution": {}
+}

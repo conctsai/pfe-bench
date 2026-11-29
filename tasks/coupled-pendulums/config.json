@@ -1,0 +1,17 @@
+{
+  "task": "coupled-pendulums",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench",
+    "lengthRatioB": 0.86,
+    "massRatioB": 1.55,
+    "armOffsetMm": 30,
+    "depthOffsetMm": 70
+  },
+  "execution": {},
+  "initial": {
+    "armMm": 170,
+    "angleA": 4.8,
+    "angleB": -1.2
+  }
+}

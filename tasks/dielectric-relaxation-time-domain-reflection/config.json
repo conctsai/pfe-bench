@@ -1,0 +1,10 @@
+{
+  "task": "dielectric-relaxation",
+  "seed": 3,
+  "instrument": {
+    "design": "time-domain-reflection",
+    "hardening": true,
+    "minimal": true
+  },
+  "execution": {}
+}

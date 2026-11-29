@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>PFE renderer</title></head>
+<body style="margin:0"><canvas id="scene" width="1280" height="720"></canvas>
+<script type="module">
+const canvas = document.querySelector('canvas');
+let env, policy;
+async function draw() {
+  env.render();
+  await new Promise(requestAnimationFrame);
+  env.render();
+  return canvas.toDataURL('image/png').split(',')[1];
+}
+window.runtime = {
+  async reset({ task, spec, config }) {
+    env?.destroy();
+    const root = './world/' + encodeURIComponent(task) + '/';
+    if (spec.factory === null) {
+      const {default: caliper} = await import(root + 'core/task.js');
+      const {createPolicy} = await import(root + 'reference/policy.js');
+      const {task: backend, ...settings} = config;
+      env = await caliper.create({config: settings, canvas});
+      policy = createPolicy();
+    } else {
+      const module = await import(root + 'experiments/' + spec.folder + '/task.js');
+      env = await module[spec.factory]({config, canvas});
+    }
+    return {image: await draw(), state: env.snapshot()};
+  },
+  async act(action) {
+    env.submit(action);
+    env.advance(1);
+    return {image: await draw(), phase: env.status().phase, step: env.snapshot().action_index};
+  },
+  image: () => canvas.toDataURL('image/png').split(',')[1],
+  snapshot: () => env.snapshot(),
+  reopen: () => env.reopenForOperator(),
+  nextReference: () => env.nextReference ? env.nextReference() : policy.next(env.snapshot()),
+};
+</script></body></html>

@@ -1,0 +1,3 @@
+Measure the normal-incidence retardance of plate X at the source wavelength. Submit {"action":"answer","delta":number} in degrees, in [0,180].
+
+Use observe for an image, act for one action, and calculate for arithmetic. Actions: look, front, pick, move, rotate, release, turn, press, wait, answer. Image coordinates range from 0 to 1.

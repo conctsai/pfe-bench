@@ -1,0 +1,8 @@
+{
+  "task": "telescope-magnification",
+  "seed": 3,
+  "instrument": {
+    "variant": "pupil-ratio"
+  },
+  "execution": {}
+}

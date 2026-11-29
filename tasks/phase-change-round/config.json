@@ -1,0 +1,8 @@
+{
+  "task": "phase-change",
+  "seed": 1,
+  "instrument": {
+    "crucible": "round"
+  },
+  "execution": {}
+}

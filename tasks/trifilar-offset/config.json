@@ -1,0 +1,9 @@
+{
+  "task": "trifilar-offset",
+  "seed": 1,
+  "instrument": {
+    "timer": "compact",
+    "case": "brushed"
+  },
+  "execution": {}
+}

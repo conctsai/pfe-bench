@@ -1,0 +1,9 @@
+{
+  "task": "refrigerator-cop",
+  "seed": 1,
+  "instrument": {
+    "variant": "bench",
+    "hardening": true
+  },
+  "execution": {}
+}
