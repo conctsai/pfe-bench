@@ -2,8 +2,7 @@
 
 <p align="center">
   <a href="tasks/catalog.json"><img src="https://img.shields.io/badge/Dataset-110_labs-176B67?style=for-the-badge" alt="Browse the 110 experiments"></a>
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Quick_start-Replay_a_lab-23578A?style=for-the-badge" alt="Replay an experiment locally"></a>
-  <a href="docs/model-evaluation.md"><img src="https://img.shields.io/badge/Evaluation-Run_a_model-614B89?style=for-the-badge" alt="Run a model on PFE"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Quick_start-Evaluate_a_model-23578A?style=for-the-badge" alt="Evaluate a model"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-2EA44F?style=for-the-badge" alt="Apache License 2.0"></a>
 </p>
 
@@ -13,7 +12,9 @@
 
 ## Quick start
 
-Use Python 3.12 on macOS or Linux. A reference replay runs locally without a model account or API key.
+Use Python 3.12 and a vision-capable model that supports tool calls. The commands below use the Codex CLI and the OpenAI Responses API. On macOS, install the CLI with `brew install --cask codex`. On Linux, prepare the [sandbox runtime](tools/linux/README.md) for the CLI. Claude Code and other compatible endpoints are covered in the [model evaluation guide](docs/model-evaluation.md).
+
+**1. Start the benchmark service.** Run these commands in the first terminal and leave the service running.
 
 ```bash
 git clone https://github.com/conctsai/pfe-bench.git
@@ -25,28 +26,38 @@ python -m playwright install chromium
 python server/service.py
 ```
 
-In a second terminal, open the same checkout and replay the surface-tension experiment.
+**2. Configure your model.** In a second terminal, open the same `pfe-bench` directory. Set `OPENAI_API_KEY` in your environment, then run
 
 ```bash
 source .venv/bin/activate
-python tools/replay.py capillary-tension
-python tools/replay.py capillary-tension --wrong-answer
+export ULAB_GATEWAY_TOKEN="$OPENAI_API_KEY"
+mkdir -p runs
+cp examples/responses.json runs/model.json
 ```
 
-Both runs make the same measurements. The first submits the reference answer and scores `1`. The second changes only the final answer and scores `0`. Each takes 25 actions. To try another lab, pass its ID from the [task catalog](tasks/catalog.json).
+Edit `runs/model.json` and replace `YOUR_MODEL_ID` with the model you want to evaluate.
 
-<details>
-<summary>Linux browser setup and service ports</summary>
-
-On a fresh Linux system, run `python -m playwright install --with-deps chromium` to install Chromium and its system dependencies. If a headless host lacks working hardware WebGL, start the service with software rendering.
+**3. Evaluate one experiment.** This launches the model on the capillary surface-tension task with the paper’s 500-tool-call budget.
 
 ```bash
-ULAB_CHROME_ARGS='["--use-angle=swiftshader","--enable-unsafe-swiftshader"]' python server/service.py
+python server/run_gateway_trial.py --spec runs/model.json \
+  --config tasks/capillary-tension/config.json --out runs/capillary-tension
 ```
 
-The service binds to loopback. The operator API, agent API, and renderer use ports 18780, 18781, and 18782, respectively.
+Read `score`, `toolCalls`, and `terminationReason` in `runs/capillary-tension/summary.json`. A score of `1` is a pass and `0` is a failure. A `null` score means the trial ended without a grade. Each trial needs a fresh output directory.
 
-</details>
+**4. Evaluate all 110 experiments.** The following runs one independent trial per task with the same model settings.
+
+```bash
+suite=$(mktemp -d "$PWD/runs/suite-XXXXXX")
+for config in tasks/*/config.json; do
+  task=$(basename "$(dirname "$config")")
+  python server/run_gateway_trial.py --spec runs/model.json \
+    --config "$config" --out "$suite/$task" || break
+done
+```
+
+Each task writes its own `summary.json` under `$suite`. [Calculate the overall and per-discipline pass rates](docs/model-evaluation.md#score-a-full-benchmark-run).
 
 ## How an experiment runs
 

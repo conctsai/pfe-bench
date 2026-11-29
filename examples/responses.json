@@ -1,0 +1,10 @@
+{
+  "url": "https://api.openai.com/v1/responses",
+  "body": {
+    "model": "YOUR_MODEL_ID",
+    "reasoning": {
+      "effort": "high"
+    },
+    "max_output_tokens": 32000
+  }
+}

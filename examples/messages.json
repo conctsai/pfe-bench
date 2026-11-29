@@ -1,0 +1,7 @@
+{
+  "url": "https://api.anthropic.com/v1/messages",
+  "body": {
+    "model": "YOUR_MODEL_ID",
+    "max_tokens": 32000
+  }
+}
