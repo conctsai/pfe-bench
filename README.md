@@ -6,9 +6,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-2EA44F?style=for-the-badge" alt="Apache License 2.0"></a>
 </p>
 
-**Physics First Exam (PFE)** recreates 110 foundational physics experiments across five disciplines as interactive 3D laboratories driven by code. The labs model realistic instrument behavior, including zero offsets and measurement noise. Agents operate the apparatus through an unprivileged visual interface.
+**Physics First Exam (PFE)** is a physically grounded benchmark that recreates 110 foundational undergraduate-level physics experiments from five disciplines as interactive 3D laboratories driven by code. We reconstruct real laboratory apparatus that must be configured, calibrated, and read repeatedly, and allow agents to operate it only through a unified visual interface without privileged access.
 
-Given an experimental goal, the agent designs a measurement procedure and uses its view of the lab to position the apparatus, adjust controls, and read instrument scales precisely. It uses calibration measurements to correct for systematic errors and analyzes the data to estimate the requested physical quantities. An external verifier awards a pass only if the agent reports every requested quantity within its specified tolerance.
+Given an experimental goal, the agent observes the rendered RGB frame and acts directly in image coordinates, whether turning an instrument knob or aligning optical elements to bring interference fringes into focus. This requires sound experimental design, fine-grained visual reading and physical manipulation of apparatus, systematic error mitigation, and rigorous data analysis. An external verifier accepts the final answer only if every requested physical quantity falls within its task-specific error tolerance.
 
 [![Figure 1 from the Physics First Exam manuscript. The upper panel shows the model comparison. The lower panel shows 15 laboratory scenes across five disciplines.](docs/assets/pfe-overview.png)](docs/assets/pfe-overview.png)
 
